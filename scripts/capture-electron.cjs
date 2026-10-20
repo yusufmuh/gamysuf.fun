@@ -91,7 +91,7 @@ app.whenReady().then(async()=>{
    await save('08-album.png');
    await win.loadURL(`${base}/studio`);
    await wait(800);
-   if(!await until(`document.querySelectorAll('.staff-game a[href$="/admin.html"]').length===${GAMES.length}`))throw new Error('Portal petugas tidak memuat semua game.');
+   if(!await until(`document.querySelectorAll('.staff-game').length===${GAMES.length}&&document.querySelectorAll('.staff-game a[href$="/admin.html"]').length===${GAMES.filter(game=>!game.publicOnly).length}`))throw new Error('Portal petugas tidak memuat semua game.');
    await save('09-staff-portal.png');
    await wait(1000);
    await save('10-studio.png');

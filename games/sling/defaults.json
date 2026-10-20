@@ -1,0 +1,248 @@
+{
+  "title": "Bipy Grand Line",
+  "products": [
+    {
+      "id": "bundling-1",
+      "name": "Bundling Paket 1",
+      "image": "/assets/products/bundling-1.webp",
+      "points": 500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "bundling-2",
+      "name": "Bundling Paket 2",
+      "image": "/assets/products/bundling-2.webp",
+      "points": 1500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "bundling-3",
+      "name": "Bundling Paket 3",
+      "image": "/assets/products/bundling-3.webp",
+      "points": 2500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "kuas-doraemon",
+      "name": "Kuas Set Doraemon",
+      "image": "/assets/products/kuas-doraemon.webp",
+      "points": 3500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "kuas-cony",
+      "name": "Kuas Set Cony",
+      "image": "/assets/products/kuas-cony.webp",
+      "points": 4500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "kuas-hello-kitty",
+      "name": "Kuas Set Hello Kitty",
+      "image": "/assets/products/kuas-hello-kitty.webp",
+      "points": 500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "saput-mickey",
+      "name": "Saput Mickey isi 4",
+      "image": "/assets/products/saput-mickey.webp",
+      "points": 1500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "foundation-04",
+      "name": "FOCALLURE Fluid Foundation 04 trial size",
+      "image": "/assets/products/foundation-04.jpg",
+      "points": 2500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "duo-m03",
+      "name": "PINKFLASH Duo Lipgloss M03",
+      "image": "/assets/products/duo.jpg",
+      "points": 3500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "stick-hs03",
+      "name": "PINKFLASH Duo Makeup Stick HS03",
+      "image": "/assets/products/stick.jpg",
+      "points": 4500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "foundation-03",
+      "name": "FOCALLURE Fluid Foundation 03 trial size",
+      "image": "/assets/products/foundation-03.jpg",
+      "points": 500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "powder-000",
+      "name": "PINKFLASH Pressed Powder 000",
+      "image": "/assets/products/powder-000.jpg",
+      "points": 1500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "creamy-rd01",
+      "name": "PINKFLASH Creamy Lipgloss RD01",
+      "image": "/assets/products/creamy-rd01.jpg",
+      "points": 2500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "creamy-or01",
+      "name": "PINKFLASH Creamy Lipgloss OR01",
+      "image": "/assets/products/creamy-or01.jpg",
+      "points": 3500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "glossy-g03",
+      "name": "PINKFLASH Lasting Glossy G03",
+      "image": "/assets/products/glossy-g03.jpg",
+      "points": 4500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "watery-nu02",
+      "name": "PINKFLASH Watery Lip Cream NU02",
+      "image": "/assets/products/watery-nu02.jpg",
+      "points": 500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "balm-pk01",
+      "name": "PINKFLASH Color Reviving Lip Balm PK01",
+      "image": "/assets/products/balm-pk01.jpg",
+      "points": 1500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "voucher-25",
+      "name": "Voucher 25%",
+      "image": "/assets/products/voucher-25.webp",
+      "points": 2500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "voucher-50",
+      "name": "Voucher 50%",
+      "image": "/assets/products/voucher-50.webp",
+      "points": 3500,
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "voucher-100k",
+      "name": "Voucher Rp100.000",
+      "image": "/assets/products/voucher-100k.webp",
+      "points": 4500,
+      "total": 0,
+      "enabled": true
+    }
+  ],
+  "fans": [
+    {
+      "id": "cinderella",
+      "name": "Cinderella’s Fit",
+      "description": "Membantu memakaikan sepatu saat tamu duduk.",
+      "alternative": "Pose dengan sepatu properti tanpa sentuhan.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "twirl",
+      "name": "Princess Twirl",
+      "description": "Dansa singkat dan putaran pelan.",
+      "alternative": "Dansa berdampingan tanpa bergandengan.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "whisper",
+      "name": "Blossom Whisper",
+      "description": "Bunga di dekat telinga untuk foto.",
+      "alternative": "Tamu memasang bunga sendiri.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "offering",
+      "name": "Sweet Offering",
+      "description": "Menyerahkan setangkai bunga.",
+      "alternative": "Bunga diserahkan melalui nampan.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "vow",
+      "name": "Knight’s Vow",
+      "description": "Gestur cium punggung tangan dengan persetujuan.",
+      "alternative": "Membungkuk hormat tanpa kontak.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "hug",
+      "name": "Warm Hug",
+      "description": "Pelukan singkat sesuai kenyamanan bersama.",
+      "alternative": "Pose hati berdampingan.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "pat",
+      "name": "Pat on Head",
+      "description": "Usapan kepala lembut dengan persetujuan.",
+      "alternative": "Gestur tangan di atas kepala tanpa kontak.",
+      "total": 0,
+      "weight": 1,
+      "enabled": true
+    }
+  ],
+  "hosts": [
+    {
+      "id": "zoro",
+      "name": "Zoro",
+      "performer": "limcosfit",
+      "image": "/assets/hosts/zoro-1.jpg",
+      "total": 0,
+      "enabled": true
+    },
+    {
+      "id": "sanji",
+      "name": "Sanji",
+      "performer": "gelardino99",
+      "image": "/assets/hosts/sanji-1.webp",
+      "total": 0,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Disalin dari "08 bipy-angrybird" oleh scripts/sync-games.cjs. Ubah game di folder aslinya, lalu jalankan npm run sync.

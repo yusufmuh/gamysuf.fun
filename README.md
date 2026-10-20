@@ -1,6 +1,6 @@
-# Gamysuf Arcade 1.13.0
+# Gamysuf Arcade 1.14.0
 
-Satu dashboard interaktif untuk enam entri game booth Bpedia, termasuk Game 7 dengan dua arena, berjalan di cloud (Hostinger Node.js):
+Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line dengan ketapel, roulette, dan pilihan momen, berjalan di cloud (Hostinger Node.js):
 
 | Game | Alamat | Event |
 |---|---|---|
@@ -10,6 +10,9 @@ Satu dashboard interaktif untuk enam entri game booth Bpedia, termasuk Game 7 de
 | Game 4 · Bipy Gacha Pop (gacha satu tap, 20 hadiah / 497 kapsul awal) | `/g/gacha/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 5 · Bipy Grand Line Desire (14 kartu BP06, 7 menu × Zoro/Sanji) | `/g/heart/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 7 · Bipy Domain Clash (13 Bipy; sekali klik atau sentuh; dua arena tanpa kartu) | `/g/domain/` | Trademark Market × JKTGO · 5–8 Nov 2026 |
+| Game 8 · Bipy Grand Line (Bipy Sling!, Roulette Fanservice, Pilih Momenmu) | `/g/sling/` | Demo online Bpedia |
+
+Game 8 menyertakan QR aplikasi Bpedia dan panduan registrasi, foto cosplay Zoro @limcosfit dan Sanji @gelardino99, serta 34 kartu album. Mode publik terpisah per pengunjung dan tidak membuka admin booth lokal. Detail implementasi, pemeriksaan dan status publikasi: [RELEASE-1.14.0.md](docs/RELEASE-1.14.0.md).
 
 Game 7 memiliki Infinity Convergence dan Spirit Absorption, Gojo biru-putih versus Suguru Geto ungu gelap, enam pose gerak, pilihan ilustrasi hidup/model GLB 3D, serta menu tujuh fanservice dan dua puluh beauty. Master Gojo/Geto baru dibuat di ChatGPT; Suguru Geto dan Kenjaku adalah varian berbeda. Musik memakai file lengkap milik pemilik. Narasi Jepang sintetis dan PV resmi ditandai sesuai asalnya. Stok dan kuota event baru mulai dari nol; penugasan awal limcosfit sebagai Geto dan geraldino sebagai Gojo dapat diubah petugas.
 

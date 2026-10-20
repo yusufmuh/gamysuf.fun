@@ -175,10 +175,11 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
  function recordResult(ctx,mount,route,text){
   try{
    const json=JSON.parse(text);
-   if(json.demo===false)return;
+   if((json.demo??json.ticket?.demo)===false)return;
    const outcome=mount.game.extract(route,json);
    if(!outcome)return;
-   const key=json.bonusRequestId||json.requestId||json.id;
+   const key=json.bonusRequestId||json.requestId||json.id||json.ticket?.id;
+   if(!key)return;
    players.record(ctx.vid,{slug:mount.game.slug,outcome:{...outcome,image:outcome.image?mount.prefix+outcome.image:null},requestKey:`${mount.game.slug}:${key}`,totalCards:totalCards(),builtinSlugs});
   }catch(error){console.error(`Gagal mencatat hasil ${mount.game.slug}: ${error.message}`);}
  }

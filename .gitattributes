@@ -1,0 +1,4 @@
+# Bundled dependencies retain upstream comment formatting.
+games/sling/public/js/*.js -whitespace linguist-generated=true
+games/sling/dist/*.cjs -whitespace linguist-generated=true
+games/sling/core/engine.cjs -whitespace linguist-generated=true

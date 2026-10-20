@@ -37,7 +37,7 @@
   $('stActive').textContent=stats.activeToday;
   $('stToday').textContent=stats.playsToday;
   $('stPlays').textContent=stats.plays;
-  $('builtinList').innerHTML=games.map(game=>`<div class="builtin"><div><b>${esc(game.title)}</b><small>${esc(game.event)} · ${game.cards} kartu · ${stats.byGame[game.slug]||0} main online · ${game.demoVisitors} mesin demo aktif</small><small><span class="pill ${game.mode==='live'?'live':''}">${game.mode==='live'?'RESMI':'DEMO'}</span>${game.paused?'<span class="pill warn">DIJEDA</span>':''}Login: ${esc(game.login)}</small></div><a class="btn btn-ghost btn-small" href="${esc(game.adminUrl)}" target="_blank" rel="noopener">Dashboard</a></div>`).join('');
+  $('builtinList').innerHTML=games.map(game=>`<div class="builtin"><div><b>${esc(game.title)}</b><small>${esc(game.event)} · ${game.cards} kartu · ${stats.byGame[game.slug]||0} main online · ${game.demoVisitors} mesin demo aktif</small><small><span class="pill ${game.mode==='live'?'live':''}">${game.mode==='live'?'RESMI':'DEMO'}</span>${game.paused?'<span class="pill warn">DIJEDA</span>':''}Login: ${esc(game.login)}</small></div><a class="btn btn-ghost btn-small" href="${esc(game.adminUrl)}" target="_blank" rel="noopener">${game.slug==='sling'?'Buka demo':'Dashboard'}</a></div>`).join('');
   $('annText').value=settings.announcement;
   $('annLink').value=settings.announcementLink;
   const options=[...games.map(game=>[game.slug,game.title]),...custom.filter(game=>game.published).map(game=>[game.id,game.title])];

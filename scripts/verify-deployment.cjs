@@ -151,6 +151,21 @@ async function main(){
   const files=execFileSync('git',['ls-tree','-r','--name-only','HEAD','games/domain'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);
   await verifyDomainRelease({base,files,checks,version:pkg.version,readCommitted:file=>execFileSync('git',['show',`HEAD:games/domain/${file}`],{cwd:root,maxBuffer:128*1024*1024})});
  }
+ if(GAMES.some(game=>game.slug==='sling')){
+  for(const file of ['style.css','v2.css','home-v4.css','home-v5.css','fan-v4.css','fan-v5.css','arena-v5.css','moment-reel.css','js/client.js','js/aim-worker.js']){
+   const committed=execFileSync('git',['show',`HEAD:games/sling/public/${file}`],{cwd:root,maxBuffer:10*1024*1024});
+   const expected=Buffer.from(rewriteOutgoing(committed.toString(),'\/g/sling'));
+   const actual=await read(`/g/sling/${file}?v=5.0.1`),check=checks.at(-1);
+   Object.assign(check,{localSha256:hash(expected),liveSha256:hash(actual),verification:'committed Sling runtime after prefix rewrite'});check.ok=check.localSha256===check.liveSha256;
+   if(!check.ok)throw new Error(`Sling ${file}: committed runtime mismatch`);
+  }
+  const qr=await read('/g/sling/assets/brand/bpedia-app-qr.png'),localQr=path.join(root,'games/sling/public/assets/brand/bpedia-app-qr.png');
+  const pixelEvidence=JSON.parse(execFileSync('python',['-c','import cv2,numpy as np,sys,json,hashlib; a=cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(),dtype=np.uint8),0); b=cv2.imread(sys.argv[1],0); print(json.dumps({"samePixels":bool(np.array_equal(a,b)),"decoded":cv2.QRCodeDetector().detectAndDecode(a)[0],"pixelSha256":hashlib.sha256(a.tobytes()).hexdigest()}))',localQr],{input:qr,encoding:'utf8'}));
+  Object.assign(checks.at(-1),{verification:'decoded QR pixels and exact payload',...pixelEvidence});
+  if(!pixelEvidence.samePixels||pixelEvidence.decoded!=='https://beautypediaofc.onelink.me/hebt/9fer7r7y')throw new Error('Public Sling QR differs from app download artwork');
+  const health=JSON.parse((await read('/g/sling/api/health')).toString());if(!health.publicDemo||health.version!=='5.0.1')throw new Error('Sling public mode/version mismatch');
+  const blocked=await fetch(new URL('/g/sling/api/admin/state',base));checks.push({route:'/g/sling/api/admin/state',status:blocked.status,ok:blocked.status===403,verification:'local admin inaccessible from public domain'});if(blocked.status!==403)throw new Error('Sling admin unexpectedly public');
+ }
  const report={verifiedAt:new Date().toISOString(),base,version:catalog.version,checks};
  const out=path.join(root,'artifacts',`deployment-${pkg.version}.json`);
  fs.mkdirSync(path.dirname(out),{recursive:true});
