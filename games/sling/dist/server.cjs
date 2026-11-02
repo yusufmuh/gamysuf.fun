@@ -75778,7 +75778,7 @@ function inventorySummary(config, state, now = Date.now()) {
     const tickets = live.filter((t) => ids.includes(t.itemId));
     const redeemed = tickets.filter((t) => t.status === "redeemed").length, cancelled = tickets.filter((t) => t.status === "cancelled").length;
     const pending = tickets.filter((t) => t.status === "reserved").length;
-    const sessions = kind === "product" ? state.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && now - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length)) && s.rewardTargets?.some((target) => ids.includes(target.productId))).length : 0;
+    const sessions = kind === "product" ? state.sessions.filter((s) => !s.demo && !s.cancelledAt && (s.purchaseId || s.walkupSessionId) && !s.ticketId && now - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length) || Boolean(s.consolationProductId)) && (s.consolationProductId ? ids.includes(s.consolationProductId) : s.rewardTargets?.some((target) => ids.includes(target.productId)))).length : 0;
     const reserved = pending + sessions, remaining = available ?? Math.max(0, allocated - reserved - redeemed), adjustment = Math.max(0, allocated - remaining - reserved - redeemed);
     return { id, name, kind, allocated, available: remaining, reserved, redeemed, adjustment, cancelled };
   };
@@ -75797,7 +75797,7 @@ function walkupRows(state) {
   for (const play of state.walkups || []) {
     const session = state.sessions.find((s) => s.id === play.sessionId), ticket = state.tickets.find((t) => t.id === play.ticketId || Boolean(play.sessionId && t.id === session?.ticketId));
     if (session?.demo || ticket?.demo) continue;
-    const status = ticket ? ticket.status : session?.score !== void 0 ? (session.collected?.length || 0) > 0 ? "reward_pending" : "no_reward" : session ? "playing" : "started";
+    const status = play.cancelledAt || session?.cancelledAt ? "cancelled" : ticket ? ticket.status : session?.score !== void 0 ? (session.collected?.length || 0) > 0 || session.consolationProductId ? "reward_pending" : "no_reward" : session ? "playing" : "started";
     rows.push([play.id, play.created, play.mode, play.sessionId || "", ticket?.id || play.ticketId || "", status, session?.score ?? ticket?.score ?? "", play.source]);
   }
   return rows;
@@ -75847,7 +75847,13 @@ function dashboardFormulaRequests(sheetId) {
   });
   return [
     { updateCells: { start: { sheetId, rowIndex: 8, columnIndex: 7 }, rows, fields: "userEnteredValue" } },
-    { updateCells: { start: { sheetId, rowIndex: 0, columnIndex: 1 }, rows: [{ values: [{ userEnteredValue: { stringValue: "Main langsung dicatat otomatis. Ubah alokasi dan bobot di Bipy Settings; tiket dan sesi tersimpan di admin privat." } }] }], fields: "userEnteredValue" } }
+    { updateCells: { start: { sheetId, rowIndex: 0, columnIndex: 1 }, rows: [{ values: [{ userEnteredValue: { stringValue: "Main langsung dicatat otomatis. Ubah alokasi dan bobot di Bipy Settings; tiket dan sesi tersimpan di admin privat." } }] }], fields: "userEnteredValue" } },
+    { updateCells: { start: { sheetId, rowIndex: 7, columnIndex: 12 }, rows: [{ values: ["Terpakai / ditahan (%)", "Sisa stok (%)"].map((stringValue) => ({ userEnteredValue: { stringValue }, userEnteredFormat: { backgroundColor: { red: 0.2667, green: 0.3569, blue: 0.6784 }, textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 } }, horizontalAlignment: "CENTER", verticalAlignment: "MIDDLE", wrapStrategy: "WRAP" } })) }], fields: "userEnteredValue,userEnteredFormat" } },
+    { updateCells: { start: { sheetId, rowIndex: 8, columnIndex: 12 }, rows: ids.map((_2, index) => {
+      const row = index + 9;
+      return { values: [`=IFERROR(I${row}/H${row};0)`, `=IFERROR(J${row}/H${row};0)`].map((formulaValue) => ({ userEnteredValue: { formulaValue }, userEnteredFormat: { numberFormat: { type: "PERCENT", pattern: "0.00%" }, horizontalAlignment: "RIGHT" } })) };
+    }), fields: "userEnteredValue,userEnteredFormat.numberFormat,userEnteredFormat.horizontalAlignment" } },
+    { updateDimensionProperties: { range: { sheetId, dimension: "COLUMNS", startIndex: 12, endIndex: 14 }, properties: { pixelSize: 145 }, fields: "pixelSize" } }
   ];
 }
 
@@ -76004,7 +76010,7 @@ function inventoryRows(config, snapshot) {
   const normalIds = ["offering", "vow", "hug", "pat"], normalHeld = snapshot.tickets.filter((t) => !t.demo && t.status !== "cancelled" && normalIds.includes(t.itemId)).length, normalTotal = config.settings?.normalPoolTotal || 0;
   for (const kind of ["products", "fans", "hosts"]) for (const item of config[kind]) {
     let held = snapshot.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (kind === "hosts" ? t.hostId === item.id : t.itemId === item.id)).length;
-    if (kind === "products") held += snapshot.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || (s.collected?.length || 0) > 0) && s.rewardTargets?.some((t) => t.productId === item.id)).length;
+    if (kind === "products") held += snapshot.sessions.filter((s) => !s.demo && !s.cancelledAt && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || (s.collected?.length || 0) > 0 || Boolean(s.consolationProductId)) && (s.consolationProductId ? s.consolationProductId === item.id : s.rewardTargets?.some((t) => t.productId === item.id))).length;
     const available = Math.max(0, Math.min(item.total - held, kind === "fans" && normalIds.includes(item.id) ? normalTotal - normalHeld : 1e5));
     rows.push([kind, item.id, item.name, item.total, held, available, "weight" in item ? item.weight || 0 : 0, item.enabled]);
   }
@@ -76603,7 +76609,7 @@ async function createApp(options = {}) {
       let fingerprint3 = function() {
         return (0, import_node_crypto2.createHash)("sha256").update(JSON.stringify(state.config)).digest("hex");
       }, held2 = function(id, host3 = false) {
-        return state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (host3 ? t.hostId === id : t.itemId === id)).length + (!host3 ? state.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length)) && s.rewardTargets?.some((p) => p.productId === id)).length : 0);
+        return state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (host3 ? t.hostId === id : t.itemId === id)).length + (!host3 ? state.sessions.filter((s) => !s.demo && !s.cancelledAt && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length) || Boolean(s.consolationProductId)) && (s.consolationProductId ? s.consolationProductId === id : s.rewardTargets?.some((p) => p.productId === id))).length : 0);
       }, catalog2 = function() {
         return { ...state.config, title: "Bipy Bloom Festival", products: state.config.products.map((p) => ({ ...p, available: Math.max(0, p.total - held2(p.id)) })), fans: state.config.fans.map((p) => ({ ...p, available: Math.max(0, Math.min(p.total - held2(p.id), ["offering", "vow", "hug", "pat"].includes(p.id) ? (state.config.settings?.normalPoolTotal ?? 100) - state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && ["offering", "vow", "hug", "pat"].includes(t.itemId)).length : 1e5)) })), hosts: state.config.hosts.map((p) => ({ ...p, ...p.id === "zoro" ? { name: "Zoro", image: "/assets/hosts/zoro-1.jpg" } : p.id === "sanji" ? { name: "Sanji", image: "/assets/hosts/sanji-1.webp" } : {}, available: Math.max(0, p.total - held2(p.id, true)) })) };
       }, validateConfig2 = function(v) {
@@ -76640,6 +76646,7 @@ async function createApp(options = {}) {
         state.walkups ??= [];
         const found = state.walkups.find((w) => w.requestId === key);
         if (found) {
+          if (found.cancelledAt) fail("Permainan telah dibatalkan petugas", 409);
           if (found.mode !== mode) fail("ID permintaan sudah digunakan mode lain", 409);
           return found;
         }
@@ -76666,6 +76673,7 @@ async function createApp(options = {}) {
         if (!s || Date.now() - s.created > 2 * 60 * 60 * 1e3 && !s.purchaseId && !s.walkupSessionId) fail("Sesi tidak ditemukan atau kedaluwarsa");
         return s;
       }, sessionMode2 = function(req2, s) {
+        if (s.cancelledAt) fail("Sesi telah dibatalkan petugas", 409);
         if (!s.demo) demo(req2, false);
       }, ticketResult2 = function(t) {
         if (!t) fail("Tiket tidak ditemukan", 404);
@@ -76742,6 +76750,54 @@ async function createApp(options = {}) {
         }
         if (route.startsWith("/api/admin/")) {
           admin(req);
+          if (route === "/api/admin/release-reservations") {
+            const requestId = str(b.requestId, 100), reason = str(b.reason, 500);
+            if (!/^[a-zA-Z0-9-]{20,100}$/.test(requestId)) fail("ID permintaan tidak valid");
+            state.reservationReleases ??= [];
+            const prior = state.reservationReleases.find((item) => item.requestId === requestId);
+            if (prior) {
+              if (prior.reason !== reason || JSON.stringify(prior.sessionIds) !== JSON.stringify(b.sessionIds) || JSON.stringify(prior.ticketIds) !== JSON.stringify(b.ticketIds)) fail("ID pelepasan sudah digunakan data lain", 409);
+              return send(res, { released: prior, inventory: inventorySummary(catalog2(), state) });
+            }
+            if (!Array.isArray(b.sessionIds) || !Array.isArray(b.ticketIds) || b.sessionIds.length + b.ticketIds.length > 500 || b.sessionIds.length + b.ticketIds.length === 0) fail("Pilih snapshot reservasi");
+            const sessionIds = b.sessionIds.map((value) => str(value, 100)), ticketIds = b.ticketIds.map((value) => str(value, 100));
+            if (new Set(sessionIds).size !== sessionIds.length || new Set(ticketIds).size !== ticketIds.length) fail("ID reservasi ganda");
+            const sessions = sessionIds.map((id) => {
+              const item = state.sessions.find((s) => s.id === id);
+              if (!item || item.demo || item.cancelledAt || item.ticketId) fail("Snapshot sesi berubah. Muat ulang.", 409);
+              return item;
+            }), tickets = ticketIds.map((id) => {
+              const item = state.tickets.find((t) => t.id === id);
+              if (!item || item.demo || item.status !== "reserved") fail("Snapshot tiket berubah. Muat ulang.", 409);
+              return item;
+            });
+            const created = (/* @__PURE__ */ new Date()).toISOString();
+            for (const item of sessions) {
+              item.cancelledAt = created;
+              item.cancellationReason = reason;
+              const play = state.walkups?.find((w) => w.id === item.walkupSessionId);
+              if (play) {
+                play.cancelledAt = created;
+                play.cancellationReason = reason;
+              }
+            }
+            for (const item of tickets) {
+              item.status = "cancelled";
+              for (const linked of state.sessions.filter((s) => s.ticketId === item.id)) {
+                linked.cancelledAt = created;
+                linked.cancellationReason = reason;
+              }
+              const play = state.walkups?.find((w) => w.id === item.walkupSessionId || w.ticketId === item.id);
+              if (play) {
+                play.cancelledAt = created;
+                play.cancellationReason = reason;
+              }
+            }
+            const released = { requestId, reason, created, sessionIds, ticketIds };
+            state.reservationReleases.push(released);
+            await save();
+            return send(res, { released, inventory: inventorySummary(catalog2(), state) });
+          }
           if (route === "/api/admin/sync") {
             await save();
             return send(res, { sync: syncStatus, revision: state.revision });
@@ -76812,7 +76868,11 @@ async function createApp(options = {}) {
           if (state.config.settings?.paused) fail("Permainan dijeda petugas", 409);
           if (authorized?.ticketId) fail("Transaksi sudah mendapat hadiah", 409);
           if (walk?.sessionId) return send(res, session2(walk.sessionId));
-          if (authorized?.sessionId) return send(res, session2(authorized.sessionId));
+          if (authorized?.sessionId) {
+            const prior = session2(authorized.sessionId);
+            sessionMode2(req, prior);
+            return send(res, prior);
+          }
           const level = integer(b.level, 2), crew = crewDeck((0, import_node_crypto2.randomInt)(10)), hero = crew[0];
           const selected = chooseProduct2(isDemo);
           const rewardTargets = Array.from({ length: 3 }, (_2, slot) => ({ slot, productId: selected.id, name: selected.name, image: selected.image }));
@@ -76836,9 +76896,14 @@ async function createApp(options = {}) {
             s.stars = r.stars;
             s.collected = r.collected;
             s.shots = b.shots;
+            if (!r.collected.length && b.shots.length === 3) {
+              s.consolationProductId = void 0;
+              const pool = catalog2().products.filter((p) => p.enabled && (s.demo || p.available > 0)).sort((a, b2) => (b2.available || 0) - (a.available || 0) || a.id.localeCompare(b2.id));
+              if (pool[0]) s.consolationProductId = pool[0].id;
+            }
             await save();
           }
-          return send(res, { score: s.score, stars: s.stars, collected: s.collected || [], products: catalog2().products.filter((p) => p.enabled && s.rewardTargets?.some((target) => target.productId === p.id && s.collected?.includes(target.slot))) });
+          return send(res, { score: s.score, stars: s.stars, collected: s.collected || [], consolation: Boolean(s.consolationProductId), consolationProductId: s.consolationProductId, reason: s.consolationProductId ? "no_treasure_contact" : void 0, products: catalog2().products.filter((p) => p.enabled && (s.consolationProductId === p.id || s.rewardTargets?.some((target) => target.productId === p.id && s.collected?.includes(target.slot)))) });
         }
         if (route === "/api/game/claim") {
           const s = session2(b.id);
@@ -76846,7 +76911,7 @@ async function createApp(options = {}) {
           if (s.ticketId) return send(res, ticketResult2(state.tickets.find((t2) => t2.id === s.ticketId)));
           if (s.score === void 0) fail("Permainan belum selesai");
           const p = catalog2().products.find((p2) => p2.id === b.productId && p2.enabled);
-          if (!p || !s.rewardTargets?.some((target) => target.productId === p.id && s.collected?.includes(target.slot))) fail("Hadiah ini belum disentuh Bipy");
+          if (!p || !(s.consolationProductId === p.id || s.rewardTargets?.some((target) => target.productId === p.id && s.collected?.includes(target.slot)))) fail("Hadiah ini belum disentuh Bipy");
           if (!s.demo && p.available < 1 && (!(s.purchaseId || s.walkupSessionId) || Date.now() - s.created >= 2 * 36e5)) fail("Hadiah sudah habis", 409);
           const authorized = s.demo ? void 0 : state.purchases?.find((p2) => p2.id === s.purchaseId);
           const walk = s.walkupSessionId ? state.walkups?.find((w) => w.id === s.walkupSessionId) : void 0;
@@ -76893,7 +76958,7 @@ async function createApp(options = {}) {
       }
       if (req.method !== "GET") fail("Metode tidak didukung", 405);
       if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO, publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
-      if (route === "/api/health") return send(res, { ok: true, version: "8.3.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/health") return send(res, { ok: true, version: "8.4.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
       if (route === "/api/admin/sync") {
         admin(req);
         return send(res, { sync: syncStatus });
@@ -76904,7 +76969,7 @@ async function createApp(options = {}) {
       }
       if (route === "/api/admin/state") {
         admin(req);
-        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], walkups: state.walkups || [], inventory: inventorySummary(catalog2(), state), plays: walkupRows(state), sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
+        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], walkups: state.walkups || [], inventory: inventorySummary(catalog2(), state), reservations: { sessions: state.sessions.filter((s) => !s.demo && !s.cancelledAt && !s.ticketId && (s.purchaseId || s.walkupSessionId) && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length) || Boolean(s.consolationProductId))).map((s) => ({ id: s.id, created: s.created, walkupSessionId: s.walkupSessionId, productId: s.consolationProductId || s.rewardTargets?.[0]?.productId })), tickets: state.tickets.filter((t) => !t.demo && t.status === "reserved").map((t) => ({ id: t.id, code: t.code, itemName: t.itemName, created: t.created })) }, reservationReleases: state.reservationReleases || [], plays: walkupRows(state), sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
       }
       if (route === "/api/admin/history.xlsx") {
         admin(req);

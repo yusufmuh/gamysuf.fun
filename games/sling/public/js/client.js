@@ -35345,27 +35345,130 @@ void main() {
 
   // src/cosplay-gallery.ts
   var PREVIEWS = [{ id: "cinderella", name: "Cinderella", description: "Membantu memakaikan sepatu saat tamu duduk." }, { id: "twirl", name: "Princess", description: "Putaran lembut bak putri dalam cerita." }, { id: "whisper", name: "Blossom", description: "Momen manis yang terasa personal." }, { id: "offering", name: "Sweet Off", description: "Menyerahkan setangkai bunga." }, { id: "vow", name: "Knight Vow", description: "Janji sang ksatria dalam pose pilihanmu." }, { id: "hug", name: "Warm Hug", description: "Pelukan singkat sesuai kenyamanan bersama." }, { id: "pat", name: "Pat", description: "Tepukan kepala ringan sesuai kenyamanan." }];
-  var previewHost = "zoro";
-  function previewCards() {
-    return PREVIEWS.map((m, i) => `<button class="fan-preview-card" type="button" data-preview="${i}"><span class="fan-preview-art" role="img" aria-label="Ilustrasi ${m.name} bersama ${hostName(previewHost)}" style="${poseStyle(previewHost, m.id)}"></span><span class="fan-preview-label"><small>${i < 3 ? "MOMEN SPESIAL" : "MOMEN NORMAL"}</small><b>${m.name}</b><span>${m.description}</span><i>Lihat momennya \u2197</i></span></button>`).join("");
-  }
   function cosplayGalleryMarkup() {
-    return `<section class="fan-preview-gallery" aria-labelledby="galleryTitle"><div class="section-heading"><div><span class="eyebrow">A MOMENT TO REMEMBER</span><h2 id="galleryTitle">Cerita kecil. Kesan yang tinggal.</h2><p>Intip momen bersama Zoro dan Sanji. Pilih sesuai kenyamananmu.</p></div><div class="preview-host-switch"><button type="button" data-preview-host="zoro" aria-pressed="true">Zoro</button><button type="button" data-preview-host="sanji" aria-pressed="false">Sanji</button></div></div><div id="previewCards" class="fan-preview-grid">${previewCards()}</div><p class="preview-disclaimer">Pratinjau ilustrasi dengan gerak dekoratif, bukan rekaman atau animasi tubuh manusia. Versi tanpa kontak tersedia.</p></section>`;
-  }
-  function bindPreviewCards() {
-    bind("[data-preview]", (event) => {
-      const m = PREVIEWS[Number(event.currentTarget.dataset.preview)];
-      showDialog(`<section class="fan-preview-modal"><span class="eyebrow">${hostName(previewHost)} \xB7 MOMEN PILIHANMU</span><div class="fan-preview-modal-art" role="img" aria-label="Ilustrasi ${m.name} ${hostName(previewHost)}" style="${poseStyle(previewHost, m.id)}"></div><h2>${m.name}</h2><p>${m.description}</p><small>Aktivitas mengikuti kenyamanan bersama. Ilustrasi bergerak dekoratif.</small></section>`);
-    });
+    return `<section class="fan-preview-gallery animated-moments-v84" aria-labelledby="galleryTitle" aria-roledescription="carousel"><div class="section-heading"><div><span class="eyebrow">PILIH CERITAMU</span><h2 id="galleryTitle">Momen yang bikin tersenyum.</h2></div><div class="preview-host-switch" role="group" aria-label="Karakter pratinjau"><button type="button" data-preview-host="zoro" aria-pressed="true">Zoro</button><button type="button" data-preview-host="sanji" aria-pressed="false">Sanji</button></div></div><div class="moment-carousel-viewport" id="previewCards" aria-label="Tujuh kartu momen">${PREVIEWS.map((m, i) => `<button class="moment-animation-card" type="button" data-preview="${i}" data-offset="${i === 0 ? 0 : i === 1 ? 1 : i === 6 ? -1 : 9}" aria-label="${m.name}, lihat ilustrasi momen" aria-hidden="${i !== 0 && i !== 1 && i !== 6}" ${i !== 0 && i !== 1 && i !== 6 ? 'disabled tabindex="-1"' : ""}><span class="moment-layer moment-layer-zoro" role="img" aria-label="Ilustrasi ${m.name} Zoro" style="${poseStyle("zoro", m.id)}"></span><span class="moment-layer moment-layer-sanji" role="img" aria-label="Ilustrasi ${m.name} Sanji" style="${poseStyle("sanji", m.id)}"></span><span class="moment-animation-title"><small>${i < 3 ? "SPESIAL" : "NORMAL"}</small><b>${m.name}</b><span data-card-host>Zoro</span></span><span class="moment-card-spark" aria-hidden="true">\u2726</span></button>`).join("")}</div><div class="moment-carousel-controls"><button type="button" data-moment-previous aria-label="Momen sebelumnya">\u2190</button><div class="moment-carousel-pagination" role="group" aria-label="Pilihan tujuh momen">${PREVIEWS.map((m, i) => `<button type="button" data-moment-index="${i}" aria-label="${i + 1}. ${m.name}" aria-pressed="${i === 0}"><span></span></button>`).join("")}</div><button type="button" data-moment-next aria-label="Momen berikutnya">\u2192</button><button type="button" data-moment-pause aria-label="Jeda kartu otomatis" aria-pressed="false">\u2161</button></div><p class="moment-carousel-note">Ilustrasi dengan gerak dekoratif \xB7 versi tanpa kontak tersedia.</p><span class="moment-carousel-status sr-only" role="status" aria-live="polite">Cinderella \xB7 Zoro \xB7 1 dari 7</span></section>`;
   }
   function bindCosplayGallery() {
-    bindPreviewCards();
-    bind("[data-preview-host]", (event) => {
-      previewHost = event.currentTarget.dataset.previewHost || "zoro";
-      el("#previewCards").innerHTML = previewCards();
-      document.querySelectorAll("[data-preview-host]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.previewHost === previewHost)));
-      bindPreviewCards();
+    const root = document.querySelector(".animated-moments-v84");
+    if (!root) return () => {
+    };
+    const cards = [...root.querySelectorAll("[data-preview]")], dots = [...root.querySelectorAll("[data-moment-index]")], hosts = [...root.querySelectorAll("[data-preview-host]")], pause = root.querySelector("[data-moment-pause]");
+    const media = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width:650px)");
+    let active = 0, host = "zoro", paused = false, disposed = false, timer;
+    const paint = (announce = false) => {
+      root.dataset.previewHost = host;
+      root.dataset.activeMoment = String(active);
+      cards.forEach((card, i) => {
+        const raw = (i - active + 7) % 7, offset = raw === 6 ? -1 : raw === 1 ? 1 : raw === 0 ? 0 : 9, visible = phone.matches ? offset === 0 : Math.abs(offset) <= 1;
+        card.dataset.offset = String(offset);
+        card.setAttribute("aria-hidden", String(!visible));
+        card.disabled = !visible;
+        card.tabIndex = visible ? 0 : -1;
+        card.querySelectorAll("[data-card-host]").forEach((label) => label.textContent = hostName(host));
+      });
+      dots.forEach((button, i) => button.setAttribute("aria-pressed", String(i === active)));
+      hosts.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.previewHost === host)));
+      if (announce) {
+        const status = root.querySelector(".moment-carousel-status");
+        if (status) status.textContent = `${PREVIEWS[active].name} \xB7 ${hostName(host)} \xB7 ${active + 1} dari 7`;
+      }
+    };
+    const sync = () => {
+      if (timer !== void 0) clearInterval(timer);
+      timer = void 0;
+      const stopped = paused || media.matches || document.hidden || root.contains(document.activeElement) || root.matches(":hover") || document.documentElement.dataset.operatorMotionStopped === "true" || Boolean(document.querySelector("#dialog[open]"));
+      root.dataset.motionStopped = String(stopped);
+      if (disposed || stopped) return;
+      timer = setInterval(() => {
+        if (!root.isConnected || document.querySelector("#dialog[open]")) return;
+        active = (active + 1) % 7;
+        host = host === "zoro" ? "sanji" : "zoro";
+        paint();
+      }, 5200);
+    };
+    const onClick = (event) => {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+      if (button.dataset.previewHost) {
+        host = button.dataset.previewHost;
+        paint(true);
+        sync();
+        return;
+      }
+      if (button.hasAttribute("data-moment-pause")) {
+        paused = !paused;
+        button.setAttribute("aria-pressed", String(paused));
+        button.setAttribute("aria-label", paused ? "Lanjutkan kartu otomatis" : "Jeda kartu otomatis");
+        button.textContent = paused ? "\u25B7" : "\u2161";
+        sync();
+        return;
+      }
+      if (button.dataset.momentIndex !== void 0) active = Number(button.dataset.momentIndex);
+      else if (button.hasAttribute("data-moment-next")) active = (active + 1) % 7;
+      else if (button.hasAttribute("data-moment-previous")) active = (active + 6) % 7;
+      else if (button.dataset.preview !== void 0) {
+        const index = Number(button.dataset.preview);
+        if (index !== active) {
+          active = index;
+          paint(true);
+          sync();
+          return;
+        }
+        const moment = PREVIEWS[index];
+        showDialog(`<section class="fan-preview-modal"><span class="eyebrow">${hostName(host)} \xB7 MOMEN PILIHANMU</span><div class="fan-preview-modal-art" role="img" aria-label="Ilustrasi ${moment.name} ${hostName(host)}" style="${poseStyle(host, moment.id)}"></div><h2>${moment.name}</h2><p>${moment.description}</p><small>Aktivitas mengikuti kenyamanan bersama. Ilustrasi bergerak dekoratif.</small></section>`);
+        sync();
+        return;
+      } else return;
+      paint(true);
+      sync();
+    };
+    const onFocus = () => {
+      if (timer !== void 0) clearInterval(timer);
+      timer = void 0;
+      root.dataset.motionStopped = "true";
+    };
+    const onBlur = (event) => {
+      if (!root.contains(event.relatedTarget)) sync();
+    };
+    const onMedia = () => {
+      paint();
+      sync();
+    };
+    let lastStopped = document.documentElement.dataset.operatorMotionStopped;
+    const observer = new MutationObserver(() => {
+      const next = document.documentElement.dataset.operatorMotionStopped;
+      if (next !== lastStopped) {
+        lastStopped = next;
+        sync();
+      }
     });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-operator-motion-stopped"] });
+    const dialog = document.querySelector("dialog");
+    dialog?.addEventListener("close", sync);
+    root.addEventListener("click", onClick);
+    root.addEventListener("focusin", onFocus);
+    root.addEventListener("focusout", onBlur);
+    root.addEventListener("pointerenter", onFocus);
+    root.addEventListener("pointerleave", sync);
+    media.addEventListener("change", onMedia);
+    phone.addEventListener("change", onMedia);
+    document.addEventListener("visibilitychange", sync);
+    paint();
+    sync();
+    return () => {
+      disposed = true;
+      if (timer !== void 0) clearInterval(timer);
+      observer.disconnect();
+      dialog?.removeEventListener("close", sync);
+      root.removeEventListener("click", onClick);
+      root.removeEventListener("focusin", onFocus);
+      root.removeEventListener("focusout", onBlur);
+      root.removeEventListener("pointerenter", onFocus);
+      root.removeEventListener("pointerleave", sync);
+      media.removeEventListener("change", onMedia);
+      phone.removeEventListener("change", onMedia);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }
 
   // src/game-audio.ts
@@ -35932,9 +36035,12 @@ void main() {
     stopBattle();
     mode();
     app.innerHTML = homeHeroMarkup() + `<section class="session-ribbon ${demo ? "is-demo" : "is-live"}" role="status"><b>${demo ? "DEMO \xB7 LATIHAN BEBAS" : "MAIN \xB7 HASIL TERCATAT"}</b><span>${demo ? "Coba seluruh pengalaman. Hasil demo tidak dapat ditukar dan tidak mengurangi stok." : "Hasil Main dicatat otomatis. Pilih Demo untuk latihan tanpa klaim hadiah."}</span></section>` + homeModesMarkup() + cosplayGalleryMarkup() + `<section class="prize-preview"><div><div class="eyebrow">BEAUTY TREASURE</div><h2>Harta karun untukmu.</h2><p>Hadiah dijaga di dalam benteng. Lumpuhkan penjaganya, lalu sentuh hadiah.</p><button id="prizeList" class="text-button">Lihat semua hadiah \u2192</button></div><div class="prize-gallery"><button id="prizePause" class="subtle">Jeda hadiah \u2161</button><div class="prize-strip" tabindex="0" aria-label="Seluruh hadiah, geser untuk melihat">${config.products.filter((p) => p.enabled).map((p) => `<div><img src="${escape(p.image)}" alt="${escape(p.name)}"><span>${escape(p.name)}</span><b>Hadiah arena</b></div>`).join("")}</div></div></section>`;
-    homeVisualCleanup = startHomeVisuals(app);
+    const heroCleanup = startHomeVisuals(app), galleryCleanup = bindCosplayGallery();
+    homeVisualCleanup = () => {
+      heroCleanup();
+      galleryCleanup();
+    };
     syncFullscreenControls();
-    bindCosplayGallery();
     bind("#quickPlay", () => chooseAdventure());
     bind("[data-mode]", (ev) => {
       const v = ev.currentTarget.dataset.mode;
@@ -36284,9 +36390,9 @@ void main() {
     if (hit) showDialog(`<div class="treasure-congrats"><div class="eyebrow">HADIAH BERHASIL DISENTUH</div><h1>Congrats!</h1>${target ? `<img src="${escape(target.image)}" alt="${escape(target.name)}"><h2>${escape(target.name)}</h2>` : ""}<p>Memverifikasi lintasan hadiah\u2026</p></div>`);
     const result = await api("/api/game/finish", { id: finishedSession.id, shots: round.shots });
     if (ownRevision !== viewRevision) return;
-    const won = result.collected.length > 0;
+    const won = result.collected.length > 0, consolation = Boolean(result.consolation && result.products.length);
     beep("win");
-    showDialog(`<div class="treasure-congrats"><div class="eyebrow">${won ? "HADIAH BERHASIL DISENTUH" : "TIGA AMUNISI SELESAI"}</div><h1>${won ? "Congrats!" : "Coba celah lain."}</h1><div class="stars">${"\u2605".repeat(result.stars)}${"\u2606".repeat(3 - result.stars)}</div><h2>${result.score.toLocaleString("id-ID")} poin</h2><p>${won ? "Benteng berhasil ditembus. Inilah hadiah yang kamu sentuh." : "Hadiah belum tersentuh. Gunakan kekuatan kru untuk melewati penjaga."}</p>${finishedSession.demo ? '<div class="notice">Mode demo \u2014 latihan tanpa hadiah nyata.</div>' : ""}<div class="reward-grid">${result.products.map((p) => `<button class="reward-option" data-claim="${escape(p.id)}"><img src="${escape(p.image)}" alt="${escape(p.name)}"><h4>${escape(p.name)}</h4><span>${finishedSession.demo ? "Lihat hasil demo" : (p.available ?? 0) > 0 ? "Ambil hadiah" : "Stok booth habis"}</span></button>`).join("")}</div><button id="again" class="primary">Main lagi</button><button id="resultHome" class="subtle">Kembali ke taman</button></div>`);
+    showDialog(`<div class="treasure-congrats"><div class="eyebrow">${won ? "HADIAH BERHASIL DISENTUH" : consolation ? "HADIAH HIBURAN" : "TIGA AMUNISI SELESAI"}</div><h1>${won ? "Congrats!" : consolation ? "Tetap ada kejutan!" : "Ronde selesai."}</h1><div class="stars">${"\u2605".repeat(result.stars)}${"\u2606".repeat(3 - result.stars)}</div><h2>${result.score.toLocaleString("id-ID")} poin</h2><p>${won ? "Benteng berhasil ditembus. Inilah hadiah yang kamu sentuh." : consolation ? "Tiga tembakan sudah selesai. Kamu mendapat hadiah hiburan dari barang dengan sisa stok terbanyak." : "Hadiah saat ini belum tersedia. Hubungi petugas untuk memeriksa persediaan."}</p>${finishedSession.demo ? '<div class="notice">Mode demo \u2014 latihan tanpa hadiah nyata.</div>' : ""}<div class="reward-grid">${result.products.map((p) => `<button class="reward-option" data-claim="${escape(p.id)}"><img src="${escape(p.image)}" alt="${escape(p.name)}"><h4>${escape(p.name)}</h4><span>${finishedSession.demo ? "Lihat hasil demo" : "Ambil hadiah"}</span></button>`).join("")}</div><button id="again" class="primary">Main lagi</button><button id="resultHome" class="subtle">Kembali ke taman</button></div>`);
     bind("[data-claim]", async (event) => {
       const btn = event.currentTarget;
       btn.disabled = true;

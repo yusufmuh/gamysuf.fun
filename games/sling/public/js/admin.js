@@ -60,6 +60,38 @@
     });
   }
 
+  // src/admin-reservations.ts
+  function bindReservationRelease(root2, snapshot, releases, refresh) {
+    const count = (snapshot?.sessions.length || 0) + (snapshot?.tickets.length || 0), last = releases.at(-1);
+    const section = document.createElement("div");
+    section.className = "inventory-release";
+    section.innerHTML = `<button class="subtle" id="releaseReservations" ${count ? "" : "disabled"}>Lepaskan reservasi (${count})</button><p class="small">Mengembalikan stok dari sesi aktif dan tiket yang masih menunggu. Riwayat tetap tersimpan.${last ? `<br>Pelepasan terakhir: ${escape(new Date(last.created).toLocaleString("id-ID"))} \xB7 ${last.sessionIds.length + last.ticketIds.length} reservasi \xB7 ${escape(last.reason)}` : ""}</p>`;
+    root2.querySelector(".inventory-sync")?.after(section);
+    section.querySelector("button")?.addEventListener("click", () => {
+      if (!snapshot || !count) return;
+      const requestId = crypto.randomUUID(), sessionIds = snapshot.sessions.map((s) => s.id), ticketIds = snapshot.tickets.map((t) => t.id);
+      showDialog(`<h2>Kembalikan ${count} reservasi?</h2><p>${sessionIds.length} sesi aktif dan ${ticketIds.length} tiket menunggu akan dibatalkan. Hadiah yang sudah ditukar tetap tercatat.</p>${ticketIds.length ? `<ul>${snapshot.tickets.map((t) => `<li>${escape(t.code)} \xB7 ${escape(t.itemName)}</li>`).join("")}</ul>` : ""}<label>Alasan pelepasan<input id="releaseReason" maxlength="500" value="Reset reservasi sebelum booth dimulai" required></label><p class="small">Permainan yang tercantum akan dihentikan. Reservasi baru sesudah daftar ini dimuat tetap berlaku.</p><button class="primary" id="confirmRelease">Batalkan daftar ini & kembalikan stok</button><p role="alert" id="releaseError"></p>`);
+      const confirm = document.querySelector("#confirmRelease");
+      confirm.addEventListener("click", async () => {
+        const reason = document.querySelector("#releaseReason").value.trim();
+        if (!reason) {
+          document.querySelector("#releaseError").textContent = "Isi alasan pelepasan.";
+          return;
+        }
+        confirm.disabled = true;
+        try {
+          await api("/api/admin/release-reservations", { requestId, reason, sessionIds, ticketIds });
+          document.querySelector("#dialog").close();
+          await refresh();
+          toast(`${count} reservasi dilepas. Stok dan audit diperbarui.`);
+        } catch (err) {
+          document.querySelector("#releaseError").textContent = err.message;
+          confirm.disabled = false;
+        }
+      });
+    });
+  }
+
   // src/inventory-dashboard.ts
   function filterInventory(rows, filter) {
     const query = filter.search.trim().toLocaleLowerCase("id-ID");
@@ -132,6 +164,7 @@
   var inventoryFilter = { search: "", kind: "all", lowOnly: false };
   function dashboard() {
     el("#panel").innerHTML = dashboardMarkup(state.inventory, state.sync, inventoryFilter);
+    bindReservationRelease(el("#panel"), state.reservations, state.reservationReleases || [], load);
     el("#inventoryRefresh")?.addEventListener("click", async () => {
       if (dirty) return;
       try {
