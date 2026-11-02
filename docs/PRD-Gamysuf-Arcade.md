@@ -1,3 +1,5 @@
+> **Live1.21 / Game8.4:** hadiah hiburan tiga miss, reset reservasi dengan audit, persentase stok dan kartu animasi. Baca [RELEASE-1.21.0](RELEASE-1.21.0.md).354endpoint publik lulus; stok484/0/484 terverifikasi17:37:58WIB2November2026.
+
 # PRD — GAMYSUF ARCADE (hub 7 game Bpedia)
 
 > Sumber kebenaran + catatan serah-terima. AI mana pun yang melanjutkan: baca sampai habis,
