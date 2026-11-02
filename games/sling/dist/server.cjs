@@ -76856,13 +76856,43 @@ async function createApp(options = {}) {
         const purchases = book.addWorksheet("Transaksi");
         purchases.addRow(["ID", "Struk", "Belanja", "Mode", "Tiket", "Waktu"]);
         for (const p of state.purchases || []) purchases.addRow([p.id, p.receiptId, p.amount, p.mode, p.ticketId, p.created]);
+        const widths = { Persediaan: [20, 27, 10, 10, 10, 13, 18, 18], Fanservice: [20, 38, 12, 14, 12, 12], Host: [18, 20, 25, 14, 12, 12], Pengaturan: [30, 68], Tiket: [20, 20, 17, 13, 28, 14, 14, 9, 25], Transaksi: [24, 22, 18, 15, 24, 25] };
         for (const sheet of book.worksheets) {
-          sheet.getRow(1).font = { bold: true };
-          sheet.columns.forEach((col) => col.width = 25);
-          sheet.views = [{ state: "frozen", ySplit: 1 }];
-          sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, printTitlesRow: "1:1" };
-          sheet.headerFooter = { oddFooter: "Bpedia | &P / &N" };
+          const sizes = widths[sheet.name];
+          sheet.columns.forEach((column, index) => {
+            column.width = sizes[index] || 18;
+          });
+          sheet.properties.defaultRowHeight = 24;
+          sheet.eachRow((row, rowNumber) => {
+            row.font = { name: "Calibri", size: 11, color: { argb: "FF4B1C2E" } };
+            row.alignment = { vertical: "middle", wrapText: true };
+            if (rowNumber === 1) {
+              row.height = 30;
+              row.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+              row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4B1C2E" } };
+            } else {
+              let lines = 1;
+              row.eachCell((cell, columnNumber) => {
+                const text = String(cell.value ?? "");
+                lines = Math.max(lines, Math.ceil(text.length / Math.max(8, (sizes[columnNumber - 1] || 18) - 2)));
+                cell.border = { bottom: { style: "hair", color: { argb: "FFF0DBE2" } } };
+                if (rowNumber % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF7F8" } };
+              });
+              row.height = Math.max(25, Math.min(5, lines) * 15 + 8);
+            }
+          });
+          sheet.views = [{ state: "frozen", ySplit: 1, showGridLines: false }];
+          sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.columnCount } };
+          sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, printTitlesRow: "1:1", horizontalCentered: true, showGridLines: false, printArea: `A1:${sheet.getColumn(sheet.columnCount).letter}${sheet.rowCount}`, margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 } };
+          sheet.headerFooter = { oddFooter: "&LBpedia&C&P / &N" };
         }
+        inventory.getColumn(3).numFmt = "#,##0";
+        inventory.getColumn(4).numFmt = "#,##0";
+        inventory.getColumn(5).numFmt = "#,##0";
+        inventory.getColumn(6).numFmt = "0.00%";
+        inventory.getColumn(8).numFmt = '"Rp" #,##0';
+        tickets.getColumn(3).numFmt = '"Rp" #,##0';
+        purchases.getColumn(3).numFmt = '"Rp" #,##0';
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         res.setHeader("Content-Disposition", 'attachment; filename="bipy-laporan.xlsx"');
         res.end(Buffer.from(await book.xlsx.writeBuffer()));
