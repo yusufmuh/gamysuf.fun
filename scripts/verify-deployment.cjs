@@ -163,8 +163,8 @@ async function main(){
   const pixelEvidence=JSON.parse(execFileSync('python',['-c','import cv2,numpy as np,sys,json,hashlib; a=cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(),dtype=np.uint8),0); b=cv2.imread(sys.argv[1],0); print(json.dumps({"samePixels":bool(np.array_equal(a,b)),"decoded":cv2.QRCodeDetector().detectAndDecode(a)[0],"pixelSha256":hashlib.sha256(a.tobytes()).hexdigest()}))',localQr],{input:qr,encoding:'utf8'}));
   Object.assign(checks.at(-1),{verification:'decoded QR pixels and exact payload',...pixelEvidence});
   if(!pixelEvidence.samePixels||pixelEvidence.decoded!=='https://beautypediaofc.onelink.me/hebt/9fer7r7y')throw new Error('Public Sling QR differs from app download artwork');
-  const health=JSON.parse((await read('/g/sling/api/health')).toString());if(!health.publicDemo||health.version!=='5.0.1')throw new Error('Sling public mode/version mismatch');
-  const blocked=await fetch(new URL('/g/sling/api/admin/state',base));checks.push({route:'/g/sling/api/admin/state',status:blocked.status,ok:blocked.status===403,verification:'local admin inaccessible from public domain'});if(blocked.status!==403)throw new Error('Sling admin unexpectedly public');
+  const health=JSON.parse((await read('/g/sling/api/health')).toString());if(health.publicDemo||health.version!=='6.0.0')throw new Error('Sling public mode/version mismatch');
+  const blocked=await fetch(new URL('/g/sling/api/admin/state',base));checks.push({route:'/g/sling/api/admin/state',status:blocked.status,ok:blocked.status===401,verification:'anonymous client cannot read booth data'});if(blocked.status!==401)throw new Error('Sling admin unexpectedly public');
  }
  const report={verifiedAt:new Date().toISOString(),base,version:catalog.version,checks};
  const out=path.join(root,'artifacts',`deployment-${pkg.version}.json`);

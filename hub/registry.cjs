@@ -50,7 +50,7 @@ const EVENTS={
   summary:'Gacha Pop untuk hadiah beauty dan voucher belanja, Grand Line Desire untuk kartu fanservice bersama Zoro & Sanji. Dua game berbeda, satu profil dan satu album koleksi.',
   cosplay:'Zoro & Sanji hadir 3–4 Okt — dua hari di booth Bpedia',
   teaser:'Gacha Pop & Grand Line Desire di satu booth. Zoro & Sanji hadir dua hari.',
-  logo:'/hub/assets/market-in/market-in-6.webp?v=1.14.0',
+  logo:'/hub/assets/market-in/market-in-6.webp?v=1.15.0',
   schedule:[
    {date:'2026-10-03',day:'Sabtu',label:'Sabtu, 3 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari pertama di booth Bpedia. Jam sesi foto dan fanservice diumumkan petugas.'},
    {date:'2026-10-04',day:'Minggu',label:'Minggu, 4 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari kedua di booth Bpedia. Datang lagi untuk melengkapi kartumu.'}
@@ -159,7 +159,7 @@ const GAMES=[
   eventGroup:'market-in-6',
   mechanic:'Mesin gacha satu tap · kapsul pop · kartu stiker',
   accent:'#39A7E5',
-  cover:'/hub/assets/covers/gacha.jpg?v=1.14.0',
+  cover:'/hub/assets/covers/gacha.jpg?v=1.15.0',
   tagline:'Sekali tap: tuas berputar, kapsul keluar, lalu pop jadi kartu stiker hadiah.',
   description:'Mesin kapsul gashapon bergaya Y2K Marketing 6.0. Cukup satu tap, tanpa isian apa pun: kapsul menggelinding dari corong lalu pop menjadi kartu stiker. Isinya Bundling Paket 1–3, kuas set kolab karakter, Saput Mickey, voucher belanja Bpedia, serta produk PINKFLASH & FOCALLURE.',
   howTo:[
@@ -183,7 +183,7 @@ const GAMES=[
  },
  {
   slug:'heart',title:'Bipy Grand Line Desire',brandTitle:'BIPY GRAND LINE DESIRE',event:'Marketing 6.0',eventGroup:'market-in-6',
-  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.14.0',
+  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.15.0',
   tagline:'Kartu fanservice Zoro & Sanji bergaya poster bounty. Harga normal dicoret, gratis untuk pelanggan Bpedia.',
   description:'Belanja Rp100.000 di booth untuk Gacha Fanservice, atau Rp150.000 untuk memilih fanservice favoritmu. Pilih Zoro dengan dek hijau atau Sanji dengan dek kuning. Kenali tujuh cuplikannya, lihat atraksi Bipy, lalu ketuk kartu untuk membuka momen dan membaliknya menjadi poster bounty GRATIS.',
   howTo:['Pilih Zoro atau Sanji terlebih dahulu.','Belanja Rp100.000: kenali kartu, lihat Bipy mengocok, lalu pilih satu kartu tertutup.','Belanja Rp150.000: ketuk bagian mana pun pada kartu favoritmu untuk langsung membukanya.','Ketuk hasil kartu untuk membalik ke poster bounty. Demo online gratis untuk mencoba.'],
@@ -215,11 +215,11 @@ const GAMES=[
   slug:'sling',title:'Bipy Grand Line',brandTitle:'BIPY GRAND LINE',event:'Petualangan Bpedia',
   mechanic:'Bipy Sling! · Roulette Fanservice · Pilih Momenmu',accent:'#A9194F',cover:'/g/sling/assets/backgrounds/harbor.jpg',
   tagline:'Tarik Bipy, rebut hadiah, dan buka momen bersama Zoro atau Sanji.',
-  description:'Tiga pilihan dalam satu petualangan: ketapel Bipy dengan sepuluh kekuatan kru, kartu momen keberuntungan, dan fanservice pilihanmu. Foto cosplay limcosfit dan gelardino99, tema Zoro hijau dan Sanji kuning gelap, serta panduan registrasi dan QR aplikasi Bpedia. Semua permainan online menggunakan mode demo.',
-  howTo:['Pilih Bipy Sling!, Roulette Fanservice, atau Pilih Momenmu.','Di arena, tarik Bipy atau gunakan bidikan otomatis. Tiga amunisi harus menembus penjaga dan menyentuh hadiah.','Untuk momen, pilih Zoro atau Sanji lalu putar kartu atau tentukan aktivitas favoritmu.','Hasil demo masuk album Gamysuf; hadiah fisik dan layanan booth mengikuti petugas.'],
+  description:'Tiga pilihan dalam satu petualangan: ketapel Bipy dengan sepuluh kekuatan kru, kartu momen keberuntungan, dan fanservice pilihanmu. Foto cosplay limcosfit dan gelardino99, tema Zoro hijau dan Sanji kuning gelap, serta panduan registrasi dan QR aplikasi Bpedia. Coba demo gratis atau gunakan kode pembelian dari petugas untuk hadiah booth.',
+  howTo:['Pilih Bipy Sling!, Roulette Fanservice, atau Pilih Momenmu.','Di arena, tarik Bipy atau gunakan bidikan otomatis. Tiga amunisi harus menembus penjaga dan menyentuh hadiah.','Pembelian Rp100.000 membuka gacha empat momen normal. Mulai Rp150.000, pilih satu momen normal atau spesial.','Mulai Rp50.000, sentuh peti hadiah di arena. Satu struk memberikan satu kesempatan sesuai tingkat pembelian.'],
   tips:['Suara dan tombol Kembali tersedia langsung di arena.','QR di beranda membuka unduhan aplikasi Bpedia; akun dibuat di aplikasi.'],
   controls:[['Sentuh / tarik','Bidik dan lepaskan Bipy'],['Pengaturan','Bidikan otomatis, sudut dan kekuatan'],['Sentuh / klik','Pilih karakter dan kartu momen']],
-  publicOnly:true,admin:{path:'index.html',login:'Demo publik; admin hanya di komputer booth'},loginRoutes:[],resultRoutes:['/api/game/claim','/api/fanservice'],
+  admin:{path:'admin.html',login:'PIN petugas Game 8'},loginRoutes:[],resultRoutes:['/api/game/claim','/api/fanservice'],
   extract(_route,json){return slingRewardCard(json?.ticket);},
   cards(state){const config=state.config;return [...config.products.filter(item=>item.enabled).map(item=>slingRewardCard({itemId:item.id,itemName:item.name,image:item.image})),...config.hosts.filter(host=>host.enabled).flatMap(host=>config.fans.filter(fan=>fan.enabled).map(fan=>slingRewardCard({itemId:fan.id,itemName:fan.name,image:host.image,hostId:host.id,hostName:host.name})))];}
  }

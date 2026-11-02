@@ -79,7 +79,7 @@ async function seedGameAuth(slug,dataDir,pin){
  fs.writeFileSync(path.join(dataDir,'auth.json'),JSON.stringify(record),{mode:0o600});
 }
 
-async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin=null,local=false,allowedHosts=null,now=()=>Date.now(),rng}={}){
+async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin=null,slingOrigin=null,local=false,allowedHosts=null,now=()=>Date.now(),rng}={}){
  if(!dataDir)throw new Error('dataDir wajib diisi.');
  fs.mkdirSync(dataDir,{recursive:true});
  const pinValid=typeof adminPin==='string'&&/^\d{6,12}$/.test(adminPin);
@@ -102,10 +102,12 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
    const {createApp}=require(path.join(gameDir,'server.cjs'));
    const {Engine}=require(path.join(gameDir,'core','engine.cjs'));
    const visitors=createVisitorEngines({Engine,options:real=>game.engineOptions?.(real)||{},now});
-   const app=await createApp({dataDir:gameData,port:0,rng,cloud:{engineFor:(req,real)=>visitors.get(req.headers['x-gamysuf-visitor'],real),sessionTtlMs:GAME_SESSION_TTL}});
+   const boothOrigin=game.slug==='sling'?slingOrigin:null;
+   const boothOptions=boothOrigin?{hostedBooth:true,publicOrigin:boothOrigin,host:'127.0.0.1'}:{};
+   const app=await createApp({...boothOptions,dataDir:gameData,port:0,rng,cloud:{engineFor:(req,real)=>visitors.get(req.headers['x-gamysuf-visitor'],real),sessionTtlMs:GAME_SESSION_TTL}});
    const handler=app.server.listeners('request')[0];
     const validOrigin=(app.origin&&!app.origin.includes('undefined'))?app.origin:`http://127.0.0.1:${4300+mounts.size}`;
-    mounts.set(game.slug,{game,app,visitors,handler,origin:validOrigin,prefix:`/g/${game.slug}`});
+    mounts.set(game.slug,{game,app,visitors,handler,boothOrigin,origin:validOrigin,prefix:`/g/${game.slug}`});
   }
  }finally{
   http.Server.prototype.listen=hostingerListen;
@@ -245,6 +247,13 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
   const {req,res}=ctx;
   const route=rest.split('?')[0]||'/';
   const origin=req.headers.origin;
+  if(mount.boothOrigin&&ctx.host!==new URL(mount.boothOrigin).host){
+   if(['GET','HEAD'].includes(req.method)&&ctx.host==='www.'+new URL(mount.boothOrigin).host){
+    res.writeHead(308,{Location:mount.boothOrigin+mount.prefix+rest});return res.end();
+   }
+   throw fail('Host booth tidak cocok.',403);
+  }
+  if(mount.boothOrigin&&origin&&origin!==mount.boothOrigin)throw fail('Origin booth tidak cocok.',403);
   const sameOrigin=origin===`https://${ctx.host}`||origin===`http://${ctx.host}`;
   if(!['GET','HEAD'].includes(req.method)&&!sameOrigin)throw fail('Permintaan harus berasal dari situs ini.',403);
   if(!pinValid&&mount.game.loginRoutes.includes(route))throw fail('Dashboard terkunci: isi ADMIN_PIN (6-12 digit angka) di Environment variables hosting, lalu redeploy.',503);
@@ -255,7 +264,7 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
   }
   const cookies=String(req.headers.cookie||'').split(';').map(part=>part.trim()).filter(part=>part&&!part.startsWith(`${ADMIN_COOKIE}=`)&&!part.startsWith(`${VISITOR_COOKIE}=`));
   if(cookies.length)headers.cookie=cookies.join('; ');
-  const targetOrigin=(mount.origin&&!mount.origin.includes('undefined'))?mount.origin:'http://127.0.0.1:4300';
+  const targetOrigin=mount.boothOrigin||mount.origin;
    headers.host=new URL(targetOrigin).host;
    if(origin&&sameOrigin)headers.origin=targetOrigin;
    headers['x-gamysuf-visitor']=ctx.vid;
@@ -487,6 +496,7 @@ if(shouldAutostart()){
   host:local?'127.0.0.1':(process.env.HOST||'0.0.0.0'),
   dataDir:process.env.GAMYSUF_DATA_DIR||(local?path.join(ROOT,'.local-data'):path.join(os.homedir(),'gamysuf-data')),
   adminPin,
+  slingOrigin:local?null:'https://gamysuf.fun',
   heartPin:process.env.HEART_BOOTH_PIN||'1234',
   allowedHosts:process.env.ALLOWED_HOSTS||null
  }).then(hub=>{

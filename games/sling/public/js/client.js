@@ -32760,7 +32760,10 @@ void main() {
         const spec = targets.find((t) => t.slot === treasure.id);
         const box = mesh(new RoundedBoxGeometry(56, 46, 34, 2, 5), new MeshStandardMaterial({ color: 15777638, metalness: 0.5, roughness: 0.3 }), g);
         mesh(new BoxGeometry(9, 47, 35), material(11082063), g);
-        if (spec) spritePlane(g, spec.image, 55, 55, 0, 3, 22);
+        const mystery = mesh(new TorusGeometry(11, 2.5, 8, 24), new MeshBasicMaterial({ color: 16775160 }), g, 0, 5, 22);
+        mystery.name = "mysterySeal";
+        sphere(g, 16775160, 0, -12, 22, 2.5);
+        void spec;
         g.position.set(treasure.body.position.x, HEIGHT - treasure.body.position.y, 10);
         const shield = mesh(new TorusGeometry(40, 2.1, 6, 50), new MeshBasicMaterial({ color: ENEMIES[treasure.guard.variant || "blackbeard"].color, transparent: true, opacity: 0.65 }), g, 0, 0, 38);
         shield.name = "treasureShield";
@@ -32772,7 +32775,7 @@ void main() {
         this.treasureModels.push(g);
       }
       for (let i = 0; i < 24; i++) {
-        const d = mesh(new SphereGeometry(2.5, 8, 6), new MeshBasicMaterial({ color: 16777215, transparent: true, opacity: 1 - i / 30 }), this.scene);
+        const d = mesh(new SphereGeometry(2.5, 8, 6), new MeshBasicMaterial({ color: i % 3 === 0 ? 16766065 : 16775160, transparent: true, opacity: 1 - i / 30, depthWrite: false }), this.scene);
         this.dots.push(d);
       }
       this.observer = new ResizeObserver(() => this.resize());
@@ -32803,6 +32806,13 @@ void main() {
     ship = new Group();
     shocks = [];
     burstCount = 0;
+    presentationRate = 1;
+    presentationPaused = false;
+    presentationTime = 0;
+    setPresentation(rate, paused) {
+      this.presentationRate = Math.max(0, Math.min(2, rate));
+      this.presentationPaused = paused;
+    }
     reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     shake = 0;
     resize() {
@@ -32824,6 +32834,24 @@ void main() {
       const bg = mesh(new PlaneGeometry(1280, 700), new MeshBasicMaterial({ map: texture(src) }), this.scene, 600, 318, -420);
       bg.castShadow = false;
       bg.receiveShadow = false;
+      for (let i = 0; i < 20; i++) {
+        const wave = mesh(new PlaneGeometry(20 + i % 4 * 18, 1.5), new MeshBasicMaterial({ color: 15073279, transparent: true, opacity: 0.22, depthWrite: false }), this.scene, i * 137 % 1400 - 100, 110 + i % 5 * 16, -260);
+        wave.userData.baseY = wave.position.y;
+        wave.castShadow = false;
+        this.waves.push(wave);
+      }
+      for (let i = 0; i < 12; i++) {
+        const cloud = new Group();
+        cloud.position.set(i * 181 % 1400 - 100, 330 + i % 4 * 54, -300);
+        for (let j = 0; j < 3; j++) {
+          const puff = sphere(cloud, 16775659, j * 12, Math.sin(j) * 5, 0, 12 + j * 3, 5 + j, 1);
+          const mat = puff.material;
+          mat.transparent = true;
+          mat.opacity = 0.16;
+        }
+        this.scene.add(cloud);
+        this.clouds.push(cloud);
+      }
       const floor = new Group();
       floor.name = "Island play terrain";
       this.scene.add(floor);
@@ -32912,7 +32940,7 @@ void main() {
       }
       ring.castShadow = false;
       this.scene.add(g);
-      this.shocks.push({ group: g, born: this.lastTime / 1e3, duration: big ? 0.65 : 0.35 });
+      this.shocks.push({ group: g, born: this.presentationTime, duration: big ? 0.65 : 0.35 });
     }
     burst(p) {
       if (p.kind === "tnt") this.canvas.dataset.explosions = String(Number(this.canvas.dataset.explosions || 0) + 1);
@@ -32927,14 +32955,18 @@ void main() {
       }
     }
     render(now, drag, angle, power, moving = true) {
-      const dt = Math.min(0.05, (now - (this.lastTime || now)) / 1e3);
+      const rawDt = Math.min(0.05, (now - (this.lastTime || now)) / 1e3);
       this.lastTime = now;
-      const time = now / 1e3, motion = moving && !this.reduced;
+      const dt = this.presentationPaused ? 0 : rawDt * this.presentationRate;
+      this.presentationTime += dt;
+      const time = this.presentationTime;
+      this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motion = moving && !this.reduced && !this.presentationPaused && this.presentationRate > 0;
       if (motion) {
         this.waves.forEach((w, i) => {
           w.position.x += dt * (8 + i % 3 * 5);
           if (w.position.x > 1500) w.position.x = -250;
-          w.position.y = 45 + Math.sin(time * 1.5 + i) * 1.6;
+          w.position.y = Number(w.userData.baseY) + Math.sin(time * 1.5 + i) * 1.6;
         });
         this.clouds.forEach((c, i) => {
           c.position.x += dt * (2 + i);
@@ -32994,6 +33026,7 @@ void main() {
         const g = this.treasureModels[i];
         g.visible = !treasure.collected;
         g.rotation.z = motion ? Math.sin(time * 2 + i) * 0.035 : 0;
+        g.scale.setScalar(!treasure.locked && motion ? 1 + Math.sin(time * 5) * 0.045 : 1);
         for (const part of g.children) if (part.name === "treasureShield" || part.name === "shieldStrand") part.visible = treasure.locked;
         const box = g.children[0];
         const mat = box.material;
@@ -33090,7 +33123,8 @@ void main() {
         if (active) {
           const path = this.battle.trail.slice(-24), point = path[i];
           d.visible = Boolean(point);
-          if (point) d.position.set(point.x, HEIGHT - point.y, 12);
+          if (point) d.position.set(point.x, HEIGHT - point.y, 40);
+          d.scale.setScalar(0.6 + i / 8);
           return;
         }
         d.visible = !this.battle.finished;
@@ -33243,6 +33277,16 @@ void main() {
     cards = [];
     observer;
     motion = matchMedia("(prefers-reduced-motion: reduce)");
+    get settled() {
+      return this.mode === "settled";
+    }
+    rate = 1;
+    paused = false;
+    setPresentation(rate, paused) {
+      this.rate = Math.max(0, Math.min(2, rate));
+      this.paused = paused;
+      if (this.rate === 0 && this.animation) this.finish(this.animation.index, this.animation.to);
+    }
     frame = 0;
     disposed = false;
     position = 0;
@@ -33294,7 +33338,7 @@ void main() {
       this.root.dataset.state = "spin";
       this.root.setAttribute("aria-busy", "true");
       this.status.textContent = "Momenmu segera terungkap\u2026";
-      if (this.motion.matches) {
+      if (this.motion.matches || this.rate === 0) {
         this.finish(index, target);
         return;
       }
@@ -33334,11 +33378,13 @@ void main() {
     }
     tick = (now) => {
       if (this.disposed) return;
-      const elapsed = this.previousTime ? Math.min((now - this.previousTime) / 1e3, 0.06) : 0;
+      const actualElapsed = this.previousTime ? Math.min((now - this.previousTime) / 1e3, 0.06) : 0;
+      const elapsed = this.paused ? 0 : (this.previousTime ? Math.min((now - this.previousTime) / 1e3, 0.06) : 0) * this.rate;
       this.previousTime = now;
       if (this.mode === "wind" && !this.motion.matches) this.position += elapsed * 4.2;
       const spin = this.animation;
       if (spin) {
+        spin.start += actualElapsed * 1e3 * (this.paused ? 1 : 1 - this.rate);
         const progress = Math.min(1, (now - spin.start) / spin.duration);
         const eased = 1 - Math.pow(1 - progress, 4);
         this.position = spin.from + (spin.to - spin.from) * eased;
@@ -33352,7 +33398,7 @@ void main() {
       if (!count) return;
       const current = (this.position % count + count) % count;
       const idle = this.mode === "idle" || this.mode === "settled";
-      const float = this.motion.matches || !idle ? 0 : Math.sin(now / 1100) * 3;
+      const float = this.motion.matches || this.paused || this.rate === 0 || !idle ? 0 : Math.sin(now / 1100) * 3;
       const nearest = (Math.round(current) % count + count) % count;
       this.cards.forEach((card, index) => {
         let distance = ((index - current + count / 2) % count + count) % count - count / 2;
@@ -33482,6 +33528,11 @@ void main() {
     context = null;
     master = null;
     enabled = false;
+    volume = 1;
+    setVolume(volume) {
+      this.volume = Math.max(0, Math.min(1, volume));
+      if (this.master && this.context) this.master.gain.setTargetAtTime(this.enabled ? 0.28 * this.volume : 0, this.context.currentTime, 0.025);
+    }
     closed = false;
     last = /* @__PURE__ */ new Map();
     setEnabled(enabled) {
@@ -33494,7 +33545,7 @@ void main() {
         this.master.gain.value = 0.28;
         this.master.connect(this.context.destination);
       }
-      if (this.master && this.context) this.master.gain.setTargetAtTime(enabled ? 0.28 : 0, this.context.currentTime, 0.025);
+      if (this.master && this.context) this.master.gain.setTargetAtTime(enabled ? 0.28 * this.volume : 0, this.context.currentTime, 0.025);
       if (enabled && this.context) void this.context.resume().catch(() => {
       });
     }
@@ -33628,9 +33679,9 @@ void main() {
   }
   function homeModesMarkup() {
     return `<section class="modes home-modes" aria-labelledby="modesTitle"><div class="section-heading"><div><div class="eyebrow">PILIH PETUALANGANMU</div><h2 id="modesTitle">Tiga cara bikin harimu seru.</h2></div><span class="gl-section-aside">Pilih cara mainmu <span>\u2199</span></span></div><div class="gl-mode-grid">
-    <button class="gl-mode-card gl-mode-sling" data-mode="play" aria-label="Main Bipy Sling, tantangan ketapel"><span class="gl-mode-kicker"><b>01</b> POINT CHALLENGE</span>${slingArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">AKSI & STRATEGI</span><h3>Bipy Sling!</h3><p>Tarik, bidik, lepaskan.<br>Tembus penjaga. Sentuh hadiah.</p><span class="gl-mode-footer"><span>Mulai tantangan</span><i>${arrow}</i></span></span></button>
-    <button class="gl-mode-card gl-mode-roulette" data-mode="roulette" aria-label="Main Roulette Fanservice, buka kartu keberuntungan"><span class="gl-mode-kicker"><b>02</b> LUCKY MOMENT</span>${rouletteArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">BIARKAN TAKDIR MEMILIH</span><h3>Roulette Fanservice</h3><p>Buka kartu keberuntungan.<br>Momen apa yang menantimu?</p><span class="gl-mode-footer"><span>Buka ceritamu</span><i>${arrow}</i></span></span></button>
-    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Zoro atau Sanji"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">KAMU YANG TENTUKAN</span><h3>Pilih Momenmu</h3><p>Tim Zoro atau tim Sanji?<br>Pilih karakter dan momen favoritmu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
+    <button class="gl-mode-card gl-mode-sling" data-mode="play" aria-label="Main Bipy Sling, tantangan ketapel"><span class="gl-mode-kicker"><b>01</b> POINT CHALLENGE</span>${slingArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP50.000</span><h3>Bipy Sling!</h3><p>3 Bipy, satu kesempatan.<br>Hadiah fisik atau voucher.</p><span class="gl-mode-footer"><span>Mulai tantangan</span><i>${arrow}</i></span></span></button>
+    <button class="gl-mode-card gl-mode-roulette" data-mode="roulette" aria-label="Main Roulette Fanservice, buka kartu keberuntungan"><span class="gl-mode-kicker"><b>02</b> LUCKY MOMENT</span>${rouletteArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP100.000</span><h3>Roulette Fanservice</h3><p>Gacha empat momen normal.<br>Satu putaran, satu kejutan.</p><span class="gl-mode-footer"><span>Buka ceritamu</span><i>${arrow}</i></span></span></button>
+    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Zoro atau Sanji"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP150.000</span><h3>Pilih Momenmu</h3><p>Pilih tepat satu momen.<br>Spesial atau normal, sesukamu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
   </div></section>`;
   }
   function adventureDialogMarkup() {
@@ -33708,6 +33759,75 @@ void main() {
   var sound = localStorage.getItem("bipy-sound") !== "off";
   var audio;
   var viewRevision = 0;
+  var purchaseCode = "";
+  var hostedBooth = false;
+  var syncAvailable = true;
+  var operatorPaused = false;
+  var animationRate = 1;
+  var operatorVolume = 1;
+  var operatorSound = true;
+  function applyOperatorSettings() {
+    const settings = config.settings;
+    operatorPaused = Boolean(settings?.paused);
+    animationRate = Math.max(0, Math.min(2, (settings?.animationSpeed ?? 100) / 100));
+    operatorVolume = Math.max(0, Math.min(1, (settings?.soundVolume ?? 100) / 100));
+    operatorSound = settings?.soundEnabled !== false;
+    const enabled = sound && operatorSound;
+    bgm.volume = 0.15 * operatorVolume;
+    jingle.volume = 0.3 * operatorVolume;
+    if (!enabled) bgm.pause();
+    document.querySelectorAll(".hero-film").forEach((film) => {
+      film.playbackRate = Math.max(0.0625, animationRate);
+      if (operatorPaused || animationRate === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) film.pause();
+      else void film.play().catch(() => {
+      });
+    });
+    gameAudio?.setVolume(operatorVolume);
+    gameAudio?.setEnabled(enabled);
+    document.documentElement.dataset.operatorPaused = String(operatorPaused);
+    document.documentElement.style.setProperty("--operator-animation-rate", String(animationRate));
+    document.querySelector("#operatorPause")?.remove();
+    if (operatorPaused) {
+      const banner = document.createElement("div");
+      banner.id = "operatorPause";
+      banner.setAttribute("role", "status");
+      banner.textContent = "Permainan dijeda petugas \xB7 tunggu sebentar";
+      document.body.append(banner);
+    }
+    arena3d?.setPresentation(animationRate, operatorPaused);
+    wheel3d?.setPresentation(animationRate, operatorPaused);
+  }
+  setInterval(() => {
+    if (!config || document.hidden) return;
+    void api("/api/catalog").then((data) => {
+      config = data.config;
+      booth = data.booth;
+      hostedBooth = Boolean(data.hostedBooth);
+      syncAvailable = !data.hostedBooth || data.sync?.ready !== false;
+      el("#modeBooth").disabled = !syncAvailable;
+      el("#modeBooth").title = syncAvailable ? "Bermain dengan struk terverifikasi" : "Google Sheets belum tersambung";
+      applyOperatorSettings();
+    }).catch(() => {
+    });
+  }, 5e3);
+  function authorizeAdventure(kind, proceed) {
+    if (demo) {
+      proceed();
+      return;
+    }
+    const minimum = kind === "play" ? 5e4 : kind === "roulette" ? 1e5 : 15e4;
+    showDialog(`<div class="purchase-entry"><span class="eyebrow">BERMAIN RESMI \xB7 VALIDASI BOOTH</span><h2>Tiket belanjamu,<br>petualanganmu.</h2><p>Minimal belanja <b>Rp${minimum.toLocaleString("id-ID")}</b>. Masukkan kode otorisasi yang diterbitkan petugas setelah struk diperiksa.</p><label>Kode otorisasi<input id="purchaseCode" autocomplete="off" spellcheck="false" placeholder="Kode dari petugas" value="${escape(purchaseCode)}"></label><p class="small">Satu struk untuk satu hasil. Hadiah dan momen mengikuti stok serta kuota yang tersedia.</p><button class="primary wide" id="confirmPurchase">Lanjutkan ke permainan \u2192</button></div>`);
+    bind("#confirmPurchase", () => {
+      purchaseCode = el("#purchaseCode").value.trim();
+      if (!purchaseCode) {
+        toast("Masukkan kode dari petugas.");
+        return;
+      }
+      el("#dialog").close();
+      proceed();
+    });
+    el("#purchaseCode").focus();
+  }
   var arena3d = null;
   var wheel3d = null;
   var homeVisualCleanup = null;
@@ -33736,10 +33856,11 @@ void main() {
     document.querySelector("#arenaSound")?.setAttribute("aria-label", sound ? "Matikan suara game" : "Aktifkan suara game");
     const arenaSound = document.querySelector("#arenaSound");
     if (arenaSound) arenaSound.textContent = sound ? "\u266B Suara aktif" : "\u266A Suara mati";
+    applyOperatorSettings();
     beep("win");
   }
   function beep(kind) {
-    if (!sound) return;
+    if (!sound || !operatorSound || operatorVolume === 0) return;
     audio ??= createAudioContext() || void 0;
     if (!audio) return;
     void audio.resume().catch(() => {
@@ -33751,7 +33872,7 @@ void main() {
     o.type = "sine";
     o.frequency.setValueAtTime(kind === "win" ? 660 : kind === "hit" ? 220 : 440, now);
     o.frequency.exponentialRampToValueAtTime(kind === "launch" ? 90 : 880, now + 0.18);
-    g.gain.setValueAtTime(0.09, now);
+    g.gain.setValueAtTime(0.09 * operatorVolume, now);
     g.gain.exponentialRampToValueAtTime(1e-3, now + 0.22);
     o.start();
     o.stop(now + 0.24);
@@ -33777,7 +33898,7 @@ void main() {
   }
   function mode() {
     const badge = el("#modeBadge");
-    badge.setAttribute("aria-label", "Mode demo \xB7 tanpa klaim");
+    badge.setAttribute("aria-label", demo ? "Mode demo \xB7 tanpa klaim" : "Mode resmi \xB7 struk terverifikasi");
     const demoBtn = el("#modeDemo"), boothBtn = el("#modeBooth");
     demoBtn.setAttribute("aria-checked", String(demo));
     boothBtn.setAttribute("aria-checked", String(!demo));
@@ -33786,7 +33907,11 @@ void main() {
   }
   function setSessionDemo(next) {
     if (next === demo) return;
-    if (!next && !booth) {
+    if (!next && !syncAvailable) {
+      toast("Booth resmi dikunci: Google Sheets belum tersambung. Demo tetap dapat dimainkan.");
+      return;
+    }
+    if (!next && !booth && !hostedBooth) {
       toast("Mode bermain memakai jalur booth. Aktifkan booth di browser ini dari panel admin.");
       return;
     }
@@ -33812,15 +33937,14 @@ void main() {
     if (dialog.open) dialog.close();
     stopBattle();
     mode();
-    app.innerHTML = homeHeroMarkup() + homeModesMarkup() + cosplayGalleryMarkup() + `<section class="prize-preview"><div><div class="eyebrow">BEAUTY TREASURE</div><h2>Harta karun untukmu.</h2><p>Hadiah dijaga di dalam benteng. Lumpuhkan penjaganya, lalu sentuh hadiah.</p><button id="prizeList" class="text-button">Lihat semua hadiah \u2192</button></div><div class="prize-gallery"><button id="prizePause" class="subtle">Jeda hadiah \u2161</button><div class="prize-strip" tabindex="0" aria-label="Seluruh hadiah, geser untuk melihat">${config.products.filter((p) => p.enabled).map((p) => `<div><img src="${escape(p.image)}" alt="${escape(p.name)}"><span>${escape(p.name)}</span><b>Hadiah arena</b></div>`).join("")}</div></div></section>`;
+    app.innerHTML = homeHeroMarkup() + `<section class="session-ribbon ${demo ? "is-demo" : "is-live"}" role="status"><b>${demo ? "DEMO \xB7 LATIHAN BEBAS" : "BOOTH \xB7 BERMAIN RESMI"}</b><span>${demo ? "Coba seluruh pengalaman. Hasil demo tidak dapat ditukar dan tidak mengurangi stok." : "Gunakan kode otorisasi struk dari petugas. Satu struk, satu hasil."}</span></section>` + homeModesMarkup() + cosplayGalleryMarkup() + `<section class="prize-preview"><div><div class="eyebrow">BEAUTY TREASURE</div><h2>Harta karun untukmu.</h2><p>Hadiah dijaga di dalam benteng. Lumpuhkan penjaganya, lalu sentuh hadiah.</p><button id="prizeList" class="text-button">Lihat semua hadiah \u2192</button></div><div class="prize-gallery"><button id="prizePause" class="subtle">Jeda hadiah \u2161</button><div class="prize-strip" tabindex="0" aria-label="Seluruh hadiah, geser untuk melihat">${config.products.filter((p) => p.enabled).map((p) => `<div><img src="${escape(p.image)}" alt="${escape(p.name)}"><span>${escape(p.name)}</span><b>Hadiah arena</b></div>`).join("")}</div></div></section>`;
     homeVisualCleanup = startHomeVisuals(app);
     syncFullscreenControls();
     bindCosplayGallery();
     bind("#quickPlay", () => chooseAdventure());
     bind("[data-mode]", (ev) => {
       const v = ev.currentTarget.dataset.mode;
-      if (v === "play") return play();
-      else fanservice(v);
+      if (v === "play" || v === "pick" || v === "roulette") openAdventure(v);
     });
     bind("#prizeList", () => prizes());
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33835,8 +33959,8 @@ void main() {
       if (!document.contains(prizeStrip)) return;
       if (t - stamp > 30) {
         stamp = t;
-        if (!prizePaused) {
-          prizeStrip.scrollLeft += 2;
+        if (!prizePaused && !operatorPaused && animationRate > 0) {
+          prizeStrip.scrollLeft += 2 * animationRate;
           if (prizeStrip.scrollLeft >= prizeStrip.scrollWidth - prizeStrip.clientWidth - 1) prizeStrip.scrollLeft = 0;
         }
       }
@@ -33854,13 +33978,18 @@ void main() {
   function openAdventure(kind) {
     switch (kind) {
       case "play":
-        void play();
+        authorizeAdventure(kind, () => {
+          void play().catch((error) => {
+            home();
+            toast(error.message);
+          });
+        });
         return;
       case "roulette":
-        fanservice("roulette");
+        authorizeAdventure(kind, () => fanservice("roulette"));
         return;
       case "pick":
-        fanservice("pick");
+        authorizeAdventure(kind, () => fanservice("pick"));
         return;
       default: {
         const unreachable = kind;
@@ -33880,10 +34009,11 @@ void main() {
   async function play() {
     coverArena();
     stopBattle();
-    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke pelabuhan">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke pelabuhan dan keluar dari layar penuh">Kembali ke pelabuhan</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
+    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke pelabuhan">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="arena-session-label">${demo ? "DEMO \xB7 TANPA KLAIM HADIAH" : "RESMI \xB7 1 STRUK / 1 HASIL"}</div><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><div class="portrait-masthead"><div><span>THE TREASURE CHALLENGE</span><h2>Bidik. Terbang.<br>Rebut hadiahnya.</h2><p>Tiga Bipy untuk menembus pertahanan.</p></div><img src="/assets/bipy/luffy.png" alt="Bipy Luffy"></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="portrait-console"><div class="portrait-console-title"><span>\u2726 MISI KRU</span><b>Hancurkan penjaga, sentuh petinya.</b></div><label>Sudut tembakan <input id="portraitAngle" type="range" min="0" max="359" value="30" aria-label="Sudut bidikan cepat"></label><label>Kekuatan <input id="portraitPower" type="range" min="20" max="100" value="80" aria-label="Kekuatan bidikan cepat"></label><div><button type="button" id="portraitAuto">\u2727 Bidik otomatis</button><button type="button" id="portraitLaunch">Lepaskan \u2197</button></div><p>Tarik Bipy di arena, atau gunakan penggeser.</p></div><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke pelabuhan dan keluar dari layar penuh">Kembali ke pelabuhan</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
     gameAudio = new GameAudio();
-    gameAudio.setEnabled(sound);
-    if (sound) void bgm.play().catch(() => {
+    gameAudio.setVolume(operatorVolume);
+    gameAudio.setEnabled(sound && operatorSound);
+    if (sound && operatorSound) void bgm.play().catch(() => {
     });
     bind("#arenaBack", home);
     bind("#arenaRestart", () => play());
@@ -33908,7 +34038,7 @@ void main() {
     bind("#settingsToggle", () => setSettings(settingsPanel.hidden));
     bind("#settingsClose", () => setSettings(false));
     const canvas = el("#game"), ownRevision = viewRevision;
-    const createdSession = await api("/api/game/start", { level, demo });
+    const createdSession = await api("/api/game/start", { level, demo, purchaseCode });
     if (ownRevision !== viewRevision) return;
     session = createdSession;
     const crew = createdSession.crew || ["luffy", "chopper", "sanji"];
@@ -33918,6 +34048,7 @@ void main() {
     el("#ammoRoster").innerHTML = crew.map((id, i) => `<article><span class="head-avatar" style="background-position:${CREW_IDS.indexOf(id) % 5 * 25}% ${Math.floor(CREW_IDS.indexOf(id) / 5) * 100}%"></span><div><b>${i + 1}. Bipy ${CREW[id].name}</b><small>${CREW[id].power}</small><p>${CREW[id].description}</p></div></article>`).join("");
     try {
       arena3d = new ArenaRenderer(canvas, current, createdSession.rewardTargets);
+      applyOperatorSettings();
     } catch {
       const note = document.createElement("div");
       note.className = "webgl-error";
@@ -33925,7 +34056,7 @@ void main() {
       el(".play-stage").append(note);
       return;
     }
-    let auto = false, moving = true, nextAuto = 0, autoThinking = false;
+    let auto = false, moving = !matchMedia("(prefers-reduced-motion: reduce)").matches, nextAuto = 0, autoThinking = false;
     bind("#autoPlay", () => {
       auto = !auto;
       el("#autoPlay").textContent = auto ? "Hentikan otomatis \u2161" : "Main otomatis \u25B7";
@@ -33995,6 +34126,10 @@ void main() {
       setAim(ang, pow);
     });
     const launch = () => {
+      if (operatorPaused) {
+        toast("Permainan sedang dijeda petugas.");
+        return;
+      }
       if (current.active || current.finished) return;
       current.launch({ angle: Number(el("#angle").value), power: Number(el("#power").value) });
       gameAudio?.launch();
@@ -34002,6 +34137,12 @@ void main() {
       el("#gameStatus").textContent = CREW[current.hero].power + "!";
     };
     bind("#launch", launch);
+    bind("#portraitLaunch", launch);
+    bind("#portraitAuto", () => el("#autoPlay").click());
+    for (const field of ["Angle", "Power"]) el("#portrait" + field).addEventListener("input", () => {
+      el("#" + field.toLowerCase()).value = el("#portrait" + field).value;
+      controls();
+    });
     const point = (ev) => arena3d.screenPoint(ev.clientX, ev.clientY);
     canvas.addEventListener("pointerdown", (ev) => {
       const p = point(ev);
@@ -34041,7 +34182,7 @@ void main() {
       acc += Math.min(50, now - (lastTime || now));
       lastTime = now;
       while (acc >= 1e3 / 60) {
-        current.step();
+        if (!operatorPaused) current.step();
         acc -= 1e3 / 60;
       }
       for (const piece of current.pieces) {
@@ -34057,7 +34198,7 @@ void main() {
       }
       heardEffects = current.effects.length;
       arena3d?.render(now, drag ? { x: dragX, y: dragY } : null, Number(el("#angle").value), Number(el("#power").value), moving);
-      if (auto && !autoThinking && !current.active && !current.finished && !ending && now >= nextAuto) {
+      if (auto && !operatorPaused && !autoThinking && !current.active && !current.finished && !ending && now >= nextAuto) {
         autoThinking = true;
         el("#gameStatus").textContent = "Kru sedang menghitung bidikan\u2026";
         aimWorker ??= new Worker("/js/aim-worker.js?v=3");
@@ -34128,7 +34269,7 @@ void main() {
       const latest = await api("/api/catalog");
       config = latest.config;
       booth = latest.booth;
-      if (!booth) demo = true;
+      if (!booth && !hostedBooth) demo = true;
       home();
     });
   }
@@ -34161,16 +34302,16 @@ void main() {
     bind("#resultHome", home);
   }
   function ticketView(t) {
-    if (sound) {
-      bgm.volume = 0.05;
+    if (sound && operatorSound) {
+      bgm.volume = 0.05 * operatorVolume;
       jingle.currentTime = 0;
       void jingle.play().catch(() => {
       });
       jingle.onended = () => {
-        bgm.volume = 0.15;
+        bgm.volume = 0.15 * operatorVolume;
       };
     }
-    showDialog(`<div class="ticket"${t.hostName ? ` data-host="${t.hostId === "sanji" ? "sanji" : "zoro"}"` : ""}><div class="eyebrow">${t.demo ? "TIKET DEMO" : "BIPY TREASURE PASS"}</div>${t.hostName ? `<div class="ticket-fullbody"><img src="/assets/hosts/${t.hostId === "sanji" ? "sanji" : "zoro"}-fullbody.png" alt="Ilustrasi seluruh tubuh ${escape(t.hostName)}"><div class="ticket-pose">${poseArt(t.hostId || "zoro", t.itemId, t.alternative)}</div></div>` : `<img src="${escape(prizeImage(t.itemId, t.image))}" data-fallback="${escape(config.products.find((p) => p.id === t.itemId)?.image || "")}" alt="${escape(t.itemName)}">`}<h2>${escape(t.itemName)}</h2>${t.hostName ? `<p>Bersama <b>${escape(t.hostName)}</b> ${t.alternative ? "\xB7 versi tanpa kontak" : ""}</p><div class="ticket-description">${escape(t.description || (t.alternative ? config.fans.find((f) => f.id === t.itemId)?.alternative : config.fans.find((f) => f.id === t.itemId)?.description) || t.itemName)}</div>` : `<div class="ticket-code">${escape(t.code)}</div>`}<p>${t.demo ? "Ini tiket latihan. Tidak dapat ditukar di booth." : t.hostName ? "Tunjukkan momen ini kepada petugas untuk dicatat dan dilayani." : "Tunjukkan kode ini kepada petugas. Tiket hanya dapat digunakan sekali."}</p><button id="ticketHome" class="primary">Kembali ke pelabuhan</button></div>`);
+    showDialog(`<div class="ticket"${t.hostName ? ` data-host="${t.hostId === "sanji" ? "sanji" : "zoro"}"` : ""}><div class="result-spark" aria-hidden="true">\u2726</div><div class="eyebrow">${t.demo ? "TIKET DEMO" : "BIPY TREASURE PASS"}</div>${t.hostName ? `<div class="ticket-fullbody"><img src="/assets/hosts/${t.hostId === "sanji" ? "sanji" : "zoro"}-fullbody.png" alt="Ilustrasi seluruh tubuh ${escape(t.hostName)}"><div class="ticket-pose">${poseArt(t.hostId || "zoro", t.itemId, t.alternative)}</div></div>` : `<img src="${escape(prizeImage(t.itemId, t.image))}" data-fallback="${escape(config.products.find((p) => p.id === t.itemId)?.image || "")}" alt="${escape(t.itemName)}">`}<h2>${escape(t.itemName)}</h2>${t.hostName ? `<p>Bersama <b>${escape(t.hostName)}</b> ${t.alternative ? "\xB7 versi tanpa kontak" : ""}</p><div class="ticket-description">${escape(t.description || (t.alternative ? config.fans.find((f) => f.id === t.itemId)?.alternative : config.fans.find((f) => f.id === t.itemId)?.description) || t.itemName)}</div>` : `<div class="ticket-code">${escape(t.demo ? "DEMO \xB7 TANPA KODE PENUKARAN" : t.voucherCode || t.code)}</div>${t.voucherCode && !t.demo ? `<p>Kode tiket unik untuk petugas</p><div class="ticket-verification-code">${escape(t.code)}</div>` : ""}${t.voucherCode ? `<p class="voucher-terms">Kode voucher aplikasi${t.minimumPurchase ? ` \xB7 minimum belanja Rp${t.minimumPurchase.toLocaleString("id-ID")}` : ""}</p>` : ""}`}<p>${t.demo ? "Ini tiket latihan. Tidak dapat ditukar di booth." : t.hostName ? "Tunjukkan momen ini kepada petugas untuk dicatat dan dilayani." : "Tunjukkan kode ini kepada petugas. Tiket hanya dapat digunakan sekali."}</p><button id="ticketHome" class="primary">Kembali ke pelabuhan</button></div>`);
     if (t.hostName) el("#dialog").dataset.hostTheme = t.hostId === "sanji" ? "sanji" : "zoro";
     else delete el("#dialog").dataset.hostTheme;
     watchImages(el("#dialogContent"));
@@ -34180,7 +34321,7 @@ void main() {
       const latest = await api("/api/catalog");
       config = latest.config;
       booth = latest.booth;
-      if (!booth) demo = true;
+      if (!booth && !hostedBooth) demo = true;
       home();
     });
   }
@@ -34195,11 +34336,11 @@ void main() {
     app.classList.add("fan-experience");
     app.dataset.hostTheme = "zoro";
     const ownRevision = viewRevision;
-    const hosts = config.hosts.filter((h) => h.enabled), moments = config.fans.filter((f) => f.enabled), offered = moments.filter((f) => demo || (f.available ?? 0) > 0);
+    const hosts = config.hosts.filter((h) => h.enabled), moments = config.fans.filter((f) => f.enabled && (kind === "pick" || ["offering", "vow", "hug", "pat"].includes(f.id))), offered = moments.filter((f) => demo || (f.available ?? 0) > 0);
     let hostId = hosts[0]?.id || "", fanId = "", requestId = crypto.randomUUID(), busy = false;
     const quotaOpen = demo || offered.length > 0 && hosts.some((h) => (h.available ?? 0) > 0);
     const quotaNote = !quotaOpen ? '<p class="notice" id="quotaNote">Kuota saat ini habis. Petugas dapat menambah kuota melalui admin.</p>' : "";
-    app.innerHTML = `<nav class="fan-nav" aria-label="Navigasi momen"><button class="subtle" id="home">\u2190 Pelabuhan</button><div><span class="eyebrow">${kind === "roulette" ? "LUCKY MOMENT" : "YOUR FAVORITE"}</span><strong>${kind === "roulette" ? "The Moment Deck" : "Pilih Momenmu"}</strong></div><button class="subtle" id="fanFullscreen">\u26F6 Layar penuh</button></nav><section class="fan-layout ${kind === "roulette" ? "roulette-booth" : "pick-booth"}"><aside class="fan-copy"><div class="fan-intro"><span class="eyebrow">BERSAMA KRU FAVORITMU</span><h1>${kind === "roulette" ? "Biarkan kartu<br><em>memilih ceritamu.</em>" : "Momen pilihanmu.<br><em>Kru favoritmu.</em>"}</h1><p>${kind === "roulette" ? "Pilih kru, putar kartu, temukan kejutan." : "Pilih kru dan momen yang kamu suka."}</p></div><div class="host-picker">${hostCards(hosts, hostId, "data-host")}</div><div class="fan-comfort"><label class="consent"><input type="checkbox" id="alternative"> Versi tanpa kontak fisik</label><p class="small">Setiap momen mengikuti kenyamanan bersama.</p></div></aside><div class="fan-stage">${kind === "roulette" ? `<div id="momentReel" aria-label="Kartu momen fanservice bergerak"></div><div class="moment-preview" id="momentPreview">${poseArt(hostId, "offering")}<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Tujuh momen bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div></div><button type="button" id="spin" class="primary wide" ${moments.length && hostId && quotaOpen ? "" : "disabled"}>Putar kartu momen <span>\u2726</span></button><p class="small reel-footnote">Momen mengikuti bobot dan kuota booth.</p>${quotaNote}` : `${fanActivityStage(hostId, "offering", "Momen pilihanmu")}<div class="fan-menu-heading"><span class="eyebrow">PILIH FANSERVICE</span><h2>Cerita mana yang kamu pilih?</h2></div><div class="fan-menu">${offered.map((f, i) => `<button type="button" aria-pressed="false" data-fan="${escape(f.id)}">${poseArt(hostId, f.id)}<span class="menu-index">${String(i + 1).padStart(2, "0")}</span><div class="fan-card-copy"><b>${escape(f.name)}</b><p>${escape(f.description)}</p><small>Tanpa kontak: ${escape(f.alternative)}</small></div><span class="fan-heart" aria-hidden="true">\u2661</span></button>`).join("")}</div><div class="fan-confirm"><p id="pickSummary">Pilih satu kartu untuk melanjutkan.</p><button id="pick" class="primary wide" disabled>Konfirmasi momen <span>\u2197</span></button></div>${quotaNote}`}</div></section>`;
+    app.innerHTML = `<nav class="fan-nav" aria-label="Navigasi momen"><button class="subtle" id="home">\u2190 Pelabuhan</button><div><span class="eyebrow">${kind === "roulette" ? "LUCKY MOMENT" : "YOUR FAVORITE"}</span><strong>${kind === "roulette" ? "The Moment Deck" : "Pilih Momenmu"}</strong></div><button class="subtle" id="fanFullscreen">\u26F6 Layar penuh</button></nav><section class="fan-layout ${kind === "roulette" ? "roulette-booth" : "pick-booth"}"><aside class="fan-copy"><div class="fan-intro"><span class="eyebrow">BERSAMA KRU FAVORITMU</span><h1>${kind === "roulette" ? "Biarkan kartu<br><em>memilih ceritamu.</em>" : "Momen pilihanmu.<br><em>Kru favoritmu.</em>"}</h1><p>${kind === "roulette" ? "Pilih kru, putar kartu, temukan kejutan." : "Pilih kru dan momen yang kamu suka."}</p></div><div class="host-picker">${hostCards(hosts, hostId, "data-host")}</div><div class="fan-comfort"><label class="consent"><input type="checkbox" id="alternative"> Versi tanpa kontak fisik</label><p class="small">Setiap momen mengikuti kenyamanan bersama.</p></div></aside><div class="fan-stage">${kind === "roulette" ? `<div id="momentReel" aria-label="Kartu momen fanservice bergerak"></div><div class="moment-preview" id="momentPreview">${poseArt(hostId, "offering")}<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div></div><button type="button" id="spin" class="primary wide" ${moments.length && hostId && quotaOpen ? "" : "disabled"}>Putar kartu momen <span>\u2726</span></button><p class="small reel-footnote">Momen mengikuti bobot dan kuota booth.</p>${quotaNote}` : `${fanActivityStage(hostId, "offering", "Momen pilihanmu")}<div class="fan-menu-heading"><span class="eyebrow">PILIH FANSERVICE</span><h2>Cerita mana yang kamu pilih?</h2></div><div class="fan-menu">${offered.map((f, i) => `<button type="button" aria-pressed="false" data-fan="${escape(f.id)}">${poseArt(hostId, f.id)}<span class="menu-index">${String(i + 1).padStart(2, "0")}</span><div class="fan-card-copy"><small class="fan-tier">${["cinderella", "twirl", "whisper"].includes(f.id) ? "MOMEN SPESIAL" : "MOMEN NORMAL"}</small><b>${escape(f.name)}</b><p>${escape(f.description)}</p><small>Tanpa kontak: ${escape(f.alternative)}</small></div><span class="fan-heart" aria-hidden="true">\u2661</span></button>`).join("")}</div><div class="fan-confirm"><p id="pickSummary">Pilih satu kartu untuk melanjutkan.</p><button id="pick" class="primary wide" disabled>Konfirmasi momen <span>\u2197</span></button></div>${quotaNote}`}</div></section>`;
     const paintHost = () => {
       app.dataset.hostTheme = hostId === "sanji" ? "sanji" : "zoro";
       const stage = app.querySelector(".fan-activity-stage");
@@ -34218,6 +34359,7 @@ void main() {
     if (kind === "roulette") {
       wheel3d = new MomentReel(el("#momentReel"), moments.map((f) => ({ id: f.id, name: f.name })));
       wheel3d.setHost(hostId);
+      applyOperatorSettings();
     }
     paintHost();
     bind("#fanFullscreen", async () => {
@@ -34229,7 +34371,7 @@ void main() {
       if (busy) return;
       hostId = ev.currentTarget.dataset.host || hostId;
       paintHost();
-      if (kind === "roulette") el("#momentPreview").innerHTML = poseArt(hostId, "offering") + `<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Tujuh momen bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div>`;
+      if (kind === "roulette") el("#momentPreview").innerHTML = poseArt(hostId, "offering") + `<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div>`;
     });
     bind("[data-fan]", (ev) => {
       if (busy) return;
@@ -34246,6 +34388,10 @@ void main() {
       el("#pick").disabled = !quotaOpen;
     });
     const choose = async () => {
+      if (operatorPaused) {
+        toast("Permainan sedang dijeda petugas.");
+        return;
+      }
       if (busy) return;
       if (!hostId) {
         toast("Pilih Sanji atau Zoro dulu.");
@@ -34266,7 +34412,7 @@ void main() {
           wheel3d?.wind();
           btn.textContent = "Kartu sedang bergerak\u2026";
         }
-        const { ticket } = await api("/api/fanservice", { kind, hostId, fanId, demo, requestId, alternative: withoutContact });
+        const { ticket } = await api("/api/fanservice", { kind, hostId, fanId, demo, purchaseCode, requestId, alternative: withoutContact });
         if (ownRevision !== viewRevision) return;
         if (kind === "roulette") {
           const index = moments.findIndex((f) => f.id === ticket.itemId);
@@ -34275,7 +34421,16 @@ void main() {
             throw Error("Momen tidak ada di kartu.");
           }
           wheel3d?.spin(index, moments.length);
-          await new Promise((resolve) => setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 4800));
+          await new Promise((resolve) => {
+            const wait = () => {
+              if (ownRevision !== viewRevision || !wheel3d || wheel3d.settled) {
+                resolve();
+                return;
+              }
+              requestAnimationFrame(wait);
+            };
+            wait();
+          });
           if (ownRevision !== viewRevision) return;
           const selected = moments[index];
           el("#momentPreview").innerHTML = poseArt(hostId, ticket.itemId, ticket.alternative) + `<div><span class="eyebrow">MOMEN TERPILIH</span><h3>${escape(selected?.name || ticket.itemName)}</h3><p>${escape(ticket.description || selected?.description || "")}</p></div>`;
@@ -34371,7 +34526,12 @@ void main() {
   api("/api/catalog").then((data) => {
     config = data.config;
     booth = data.booth;
-    demo = !booth;
+    hostedBooth = Boolean(data.hostedBooth);
+    syncAvailable = !data.hostedBooth || data.sync?.ready !== false;
+    el("#modeBooth").disabled = !syncAvailable;
+    el("#modeBooth").title = syncAvailable ? "Bermain dengan struk terverifikasi" : "Google Sheets belum tersambung";
+    demo = !booth || !syncAvailable;
+    applyOperatorSettings();
     if (data.publicDemo) {
       el("#modeBooth").disabled = true;
       el("#modeBooth").style.display = "none";
