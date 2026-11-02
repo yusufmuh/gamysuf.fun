@@ -76958,7 +76958,7 @@ async function createApp(options = {}) {
       }
       if (req.method !== "GET") fail("Metode tidak didukung", 405);
       if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO, publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
-      if (route === "/api/health") return send(res, { ok: true, version: "8.4.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/health") return send(res, { ok: true, version: "8.4.1", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
       if (route === "/api/admin/sync") {
         admin(req);
         return send(res, { sync: syncStatus });
