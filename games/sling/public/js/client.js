@@ -35514,16 +35514,40 @@ void main() {
   function pickArt() {
     return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">ZORO</span><span class="gl-pick-name gl-pick-name-sanji">SANJI</span><img class="gl-pick-zoro" src="${hostImage("zoro")}" alt=""><img class="gl-pick-sanji" src="${hostImage("sanji")}" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
   }
+  var HERO_MESSAGES = [
+    { lead: "Hanya di Bpedia,", title: "Belanja Bikin Bahagia", note: "" },
+    { lead: "Download aplikasi Bpedia", title: "Temukan skincare favoritmu", note: "" },
+    { lead: "Halo Babes,", title: "Sudah follow @bpedia.ofc?", note: "" },
+    { lead: "Mau produk gratis?", title: "Download aplikasi Bpedia sekarang!", note: "Ikuti misi di booth \xB7 syarat berlaku." },
+    { lead: "Cantik dengan caramu.", title: "Mulai ceritamu bersama Bpedia", note: "" },
+    { lead: "Kenali. Rawat. Pancarkan.", title: "Temukan pilihan untuk dirimu", note: "" },
+    { lead: "Belanja, main, dan tersenyum.", title: "Momen serumu dimulai di sini", note: "" }
+  ];
+  var HERO_SCENES = [
+    { host: "zoro", pose: 0, bipy: 2 },
+    { host: "sanji", pose: 0, bipy: 14 },
+    { host: "zoro", pose: 1, bipy: 27 },
+    { host: "sanji", pose: 1, bipy: 13 },
+    { host: "zoro", pose: 2, bipy: 22 },
+    { host: "sanji", pose: 2, bipy: 29 }
+  ];
+  function heroScenesMarkup() {
+    return HERO_SCENES.map((scene, index) => {
+      const name = scene.host === "sanji" ? "Sanji" : "Zoro", handle = scene.host === "sanji" ? "gelardino99" : "limcosfit";
+      const companion = scene.pose === 0 ? `/assets/hosts/bipy-${scene.host}.png` : `/assets/hosts/bipy-${scene.host === "zoro" && scene.pose === 1 || scene.host === "sanji" && scene.pose === 2 ? "festival" : "rose"}-v83.png`;
+      const image = scene.pose === 0 ? `/assets/hosts/${scene.host}-fullbody-v82.png` : `/assets/hosts/${scene.host}-pose-v83-${scene.pose}.png`;
+      return `<div class="gl-hero-scene ${index === 0 ? "is-active" : ""}" data-hero-scene="${scene.host}" data-hero-pose="${scene.pose}" aria-hidden="${index !== 0}"><img class="gl-hero-host" src="${image}" alt="Ilustrasi seluruh tubuh ${name}, variasi pose ${scene.pose + 1}"><img class="gl-hero-companion" src="${companion}" alt="Bipy dengan variasi ekspresi festival"><span class="gl-host-caption"><small>${scene.host === "sanji" ? "THE GENTLEMAN" : "THE SWORDSMAN"}</small><b>${name}</b><span>@${handle} <i>\xB7 Ilustrasi karakter</i></span></span></div>`;
+    }).join("");
+  }
   function homeHeroMarkup() {
-    return `<section class="hero home-hero hero-v82" data-theme="zoro" aria-labelledby="homeTitle">
-    <video class="hero-film gl-hero-film hero-event-film" autoplay muted loop playsinline preload="metadata" poster="/assets/event/poster.webp" aria-hidden="true"><source src="/assets/event/bpedia-event-v82.mp4" type="video/mp4"></video>
+    return `<section class="hero home-hero hero-v82 hero-v83" data-theme="zoro" aria-labelledby="homeTitle">
+    <video class="hero-film gl-hero-film hero-event-film" autoplay muted loop playsinline preload="metadata" poster="/assets/event/poster-v83.webp" aria-hidden="true"><source src="/assets/event/bpedia-event-v83.mp4" type="video/mp4"></video>
     <div class="gl-hero-shade" aria-hidden="true"></div><div class="gl-hero-grain" aria-hidden="true"></div>
-    <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BIPY BLOOM FESTIVAL</div><h1 id="homeTitle"><span>Hanya di Bpedia,</span><em>Belanja Bikin<br>Bahagia</em></h1><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
+    <div class="gl-hero-copy"><div class="hero-partner-ribbon" aria-label="Bpedia bersama JKTGO"><img src="/assets/brand/bpedia-wordmark-plum.png" alt="Bpedia"><span aria-hidden="true">\xD7</span><img src="/assets/event/jktgo-logo.png" alt="JKTGO"></div><button type="button" id="heroCarouselPause" class="hero-carousel-pause" aria-label="Jeda pergantian pesan dan pose" aria-pressed="false">\u2161</button><div class="hero-headline-window"><h1 id="homeTitle" aria-label="Hanya di Bpedia, Belanja Bikin Bahagia">${HERO_MESSAGES.map((message, index) => `<span class="hero-message ${index === 0 ? "is-current" : ""}" data-hero-message="${index}" aria-hidden="${index !== 0}"><span>${message.lead}</span><em>${message.title}</em><small>${message.note}</small></span>`).join("")}</h1></div><div class="hero-message-pagination" role="group" aria-label="Pilihan pesan Bpedia">${HERO_MESSAGES.map((_, index) => `<button type="button" data-message-index="${index}" aria-label="Pesan ${index + 1} dari ${HERO_MESSAGES.length}" aria-pressed="${index === 0}"><span></span></button>`).join("")}</div><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
     <div class="gl-hero-stage" aria-label="Ilustrasi seluruh tubuh Zoro dan Sanji bersama maskot Bipy">
       <div class="gl-stage-halo" aria-hidden="true"></div><span class="gl-stage-star gl-star-one" aria-hidden="true">\u2727</span><span class="gl-stage-star gl-star-two" aria-hidden="true">\u2726</span>
-      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="/assets/hosts/zoro-fullbody-v82.png" alt="Ilustrasi seluruh tubuh Zoro berdasarkan referensi pengguna"><img class="gl-hero-companion" src="/assets/hosts/bipy-zoro.png" alt="Bipy bertema Zoro"><span class="gl-host-caption"><small>THE SWORDSMAN</small><b>Zoro</b><span>@limcosfit <i>\xB7 Ilustrasi karakter</i></span></span></div>
-      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="/assets/hosts/sanji-fullbody-v82.png" alt="Ilustrasi seluruh tubuh Sanji berdasarkan referensi pengguna"><img class="gl-hero-companion" src="/assets/hosts/bipy-sanji.png" alt="Bipy bertema Sanji"><span class="gl-host-caption"><small>THE GENTLEMAN</small><b>Sanji</b><span>@gelardino99 <i>\xB7 Ilustrasi karakter</i></span></span></div>
-      <div class="gl-scene-markers" aria-hidden="true"><span class="is-active"></span><span></span></div>
+      ${heroScenesMarkup()}
+      <div class="gl-scene-markers" role="group" aria-label="Pilihan karakter dan pose">${HERO_SCENES.map((scene, index) => `<button type="button" data-scene-index="${index}" aria-label="${scene.host === "sanji" ? "Sanji" : "Zoro"}, pose ${scene.pose + 1}" aria-pressed="${index === 0}" class="${index === 0 ? "is-active" : ""}"><span></span></button>`).join("")}</div>
     </div>
     <aside id="registrationGuide" class="registration-guide" aria-labelledby="registrationTitle"><span class="registration-kicker">KENALAN DULU, YUK</span><h2 id="registrationTitle">Mulai dari aplikasi Bpedia.</h2><div class="registration-body"><a id="appDownloadQR" class="registration-qr" href="https://beautypediaofc.onelink.me/hebt/9fer7r7y" target="_blank" rel="noopener" aria-label="Buka tautan unduh aplikasi Bpedia untuk Android atau iPhone"><span class="registration-qr-label">PINDAI UNTUK UNDUH</span><img src="/assets/brand/bpedia-app-qr.png" width="410" height="410" alt="Kode QR tautan resmi unduh aplikasi Bpedia"><span class="registration-qr-note">Android & iPhone <i>\u2197</i></span></a><ol><li><span>01</span><div><b>Unduh & buka aplikasinya</b><small>Tersedia di Android dan iPhone.</small></div></li><li><span>02</span><div><b>Daftarkan akunmu</b><small>Buka halaman akun.</small></div></li><li><span>03</span><div><b>Lengkapi & verifikasi</b><small>Ikuti petunjuk aplikasi.</small></div></li></ol></div><div class="registration-links"><a href="https://play.google.com/store/apps/details?id=com.wot.beautypedia" target="_blank" rel="noopener">Google Play \u2197</a><a href="https://apps.apple.com/id/app/bpedia/id6751265630" target="_blank" rel="noopener">App Store \u2197</a></div></aside>
     <button type="button" id="heroExpand" class="hero-expand" aria-label="Perbesar tampilan hero" aria-expanded="false"><span aria-hidden="true">\u26F6</span><span class="hero-expand-label">Perbesar tampilan</span></button>
@@ -35546,11 +35570,15 @@ void main() {
   function startHomeVisuals(root) {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const scenes = [...root.querySelectorAll("[data-hero-scene]")];
-    const markers = [...root.querySelectorAll(".gl-scene-markers span")];
+    const markers = [...root.querySelectorAll("[data-scene-index]")];
+    const messages = [...root.querySelectorAll("[data-hero-message]")];
+    const messageButtons = [...root.querySelectorAll("[data-message-index]")];
     const film = root.querySelector(".gl-hero-film");
     const hero2 = root.querySelector(".hero-v82");
     const expand = root.querySelector("#heroExpand");
     const cta = root.querySelector("#quickPlay");
+    const pauseCarousel = root.querySelector("#heroCarouselPause");
+    let carouselPaused = false;
     let immersive = false, replayCta = false, disposedFullscreen = false;
     const updateImmersive = (active) => {
       immersive = active;
@@ -35604,14 +35632,55 @@ void main() {
     cta?.addEventListener("click", onCta, true);
     document.addEventListener("fullscreenchange", onFullscreen);
     document.addEventListener("keydown", onEscape);
-    let heroIndex = 0;
+    let heroIndex = 0, messageIndex = 0;
+    const setScene = (index) => {
+      heroIndex = (index + scenes.length) % scenes.length;
+      if (hero2) hero2.dataset.theme = scenes[heroIndex]?.dataset.heroScene || "zoro";
+      scenes.forEach((scene, i) => {
+        scene.classList.toggle("is-active", i === heroIndex);
+        scene.setAttribute("aria-hidden", String(i !== heroIndex));
+      });
+      markers.forEach((button, i) => {
+        button.classList.toggle("is-active", i === heroIndex);
+        button.setAttribute("aria-pressed", String(i === heroIndex));
+      });
+    };
+    const setMessage = (index) => {
+      messageIndex = (index + messages.length) % messages.length;
+      messages.forEach((message, i) => {
+        message.classList.toggle("is-current", i === messageIndex);
+        message.setAttribute("aria-hidden", String(i !== messageIndex));
+      });
+      messageButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === messageIndex)));
+      const current = HERO_MESSAGES[messageIndex];
+      root.querySelector("#homeTitle")?.setAttribute("aria-label", current.lead + " " + current.title);
+    };
+    const markerHandlers = markers.map((button, index) => {
+      const handler = () => {
+        setScene(index);
+        syncMotion();
+      };
+      button.addEventListener("click", handler);
+      return handler;
+    });
+    const messageHandlers = messageButtons.map((button, index) => {
+      const handler = () => {
+        setMessage(index);
+        syncMotion();
+      };
+      button.addEventListener("click", handler);
+      return handler;
+    });
     let photoIndex = 0;
     let heroTimer;
     let photoTimer;
+    let messageTimer;
     let disposed = false;
     const stopTimers = () => {
       if (heroTimer !== void 0) clearInterval(heroTimer);
       if (photoTimer !== void 0) clearInterval(photoTimer);
+      if (messageTimer !== void 0) clearInterval(messageTimer);
+      messageTimer = void 0;
       heroTimer = void 0;
       photoTimer = void 0;
     };
@@ -35623,17 +35692,14 @@ void main() {
       }
       if (film) void film.play().catch(() => {
       });
+      if (carouselPaused) return;
       heroTimer = setInterval(() => {
         if (!root.isConnected || scenes.length < 2 || document.documentElement.dataset.operatorMotionStopped === "true") return;
-        heroIndex = (heroIndex + 1) % scenes.length;
-        const hero3 = root.querySelector(".home-hero");
-        if (hero3) hero3.dataset.theme = scenes[heroIndex].dataset.heroScene || "zoro";
-        scenes.forEach((scene, index) => {
-          scene.classList.toggle("is-active", index === heroIndex);
-          scene.setAttribute("aria-hidden", String(index !== heroIndex));
-        });
-        markers.forEach((marker, index) => marker.classList.toggle("is-active", index === heroIndex));
-      }, 7e3);
+        setScene(heroIndex + 1);
+      }, 6e3);
+      messageTimer = setInterval(() => {
+        if (root.isConnected && !document.hidden && document.documentElement.dataset.operatorMotionStopped !== "true") setMessage(messageIndex + 1);
+      }, 5500);
       photoTimer = setInterval(() => {
         if (!root.isConnected || document.documentElement.dataset.operatorMotionStopped === "true") return;
         photoIndex = (photoIndex + 1) % 3;
@@ -35643,6 +35709,14 @@ void main() {
         });
       }, 4800);
     };
+    const onPauseCarousel = () => {
+      carouselPaused = !carouselPaused;
+      pauseCarousel?.setAttribute("aria-pressed", String(carouselPaused));
+      pauseCarousel?.setAttribute("aria-label", carouselPaused ? "Lanjutkan pergantian pesan dan pose" : "Jeda pergantian pesan dan pose");
+      if (pauseCarousel) pauseCarousel.textContent = carouselPaused ? "\u25B7" : "\u2161";
+      syncMotion();
+    };
+    pauseCarousel?.addEventListener("click", onPauseCarousel);
     let lastOperatorMotion = document.documentElement.dataset.operatorMotionStopped;
     const operatorObserver = new MutationObserver(() => {
       const next = document.documentElement.dataset.operatorMotionStopped;
@@ -35656,6 +35730,9 @@ void main() {
     document.addEventListener("visibilitychange", syncMotion);
     syncMotion();
     return () => {
+      pauseCarousel?.removeEventListener("click", onPauseCarousel);
+      markers.forEach((button, i) => button.removeEventListener("click", markerHandlers[i]));
+      messageButtons.forEach((button, i) => button.removeEventListener("click", messageHandlers[i]));
       operatorObserver.disconnect();
       disposedFullscreen = true;
       cta?.removeEventListener("click", onCta, true);
