@@ -5,13 +5,34 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
+const {unzipSync}=require('fflate');
 const {rewriteOutgoing}=require('../hub/rewrite.cjs');
 const {GAMES,HEART_HOST_IDS,HEART_SERVICE_IDS}=require('../hub/registry.cjs');
 const {verifyDomainRelease}=require('./domain-release.cjs');
 const root=path.join(__dirname,'..');
 const pkg=require('../package.json');
-const base=process.argv[2]||'https://gamysuf.fun';
+function parseVerificationArgs(args,env=process.env){const options={base:'https://gamysuf.fun',archive:env.GAMYSUF_DEPLOY_ARCHIVE,sha256:env.GAMYSUF_DEPLOY_SHA256};let positional=false;for(let i=0;i<args.length;i++){const key=args[i];if(key==='--archive'||key==='--sha256'){const value=args[++i];if(!value||value.startsWith('--'))throw new Error('Missing value for '+key);options[key==='--archive'?'archive':'sha256']=value;}else if(key.startsWith('--')||positional)throw new Error('Unexpected argument: '+key);else{options.base=key;positional=true;}}if(options.archive&&!/^[a-f0-9]{64}$/i.test(options.sha256||''))throw new Error('Archive verification requires explicit --sha256 (64 hex digits) or GAMYSUF_DEPLOY_SHA256');if(options.sha256&&!options.archive)throw new Error('--sha256 requires --archive');if(options.sha256)options.sha256=options.sha256.toLowerCase();return options;}
+const options=require.main===module?parseVerificationArgs(process.argv.slice(2)):{base:'https://gamysuf.fun'};
+const archivePath=options.archive,base=options.base;
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+function slingVersionFromHtml(html){const query=[...html.matchAll(/(?:src|href)="\/js\/client\.js\?([^"#]+)"/g)].map(match=>new URLSearchParams(match[1]).get('v'));const versions=[...new Set(query)];if(versions.length!==1||!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(versions[0]||''))throw new Error('Sling index must contain one unambiguous semantic client version');return versions[0];}
+const TEXT_FILE=/\.(?:html?|css|m?js|cjs|json|map|md|txt|svg|csv|xml|ndjson|webmanifest)$/i;
+let archiveEntries=null,archiveReport=null,runChecks=[];
+function gitBytes(file){return execFileSync('git',['show',`HEAD:${file}`],{cwd:root,maxBuffer:128*1024*1024});}
+function referenceBytes(file){if(!archiveEntries)return gitBytes(file);const bytes=archiveEntries[file];if(!bytes)throw new Error(`Deployment archive missing reference: ${file}`);return Buffer.from(bytes);}
+function compareArchiveText(file,expected,actual){if(expected.equals(actual))return 'exact';if(!TEXT_FILE.test(file))return null;const a=expected.toString('utf8'),b=actual.toString('utf8');if(!Buffer.from(a).equals(expected)||!Buffer.from(b).equals(actual))return null;return a.replace(/\r\n/g,'\n')===b.replace(/\r\n/g,'\n')?'LF/CRLF only':null;}
+function loadDeployArchive(file){
+ const absolute=path.resolve(root,file),zip=fs.readFileSync(absolute),sha256=hash(zip);if(sha256!==options.sha256)throw new Error('Deployment ZIP SHA256 does not match pinned release');
+ archiveEntries=unzipSync(zip);const tracked=execFileSync('git',['ls-tree','-r','HEAD'],{cwd:root,encoding:'utf8',maxBuffer:10*1024*1024}).trim().split('\n').map(line=>{const match=/^[0-9]+ blob ([a-f0-9]+)\t(.+)$/.exec(line);return match?{oid:match[1],file:match[2]}:null;}).filter(Boolean);const byPath=new Map(tracked.map(item=>[item.file,item]));
+ const source=[];for(const [name,bytes] of Object.entries(archiveEntries)){if(!bytes.length&&name.endsWith('/'))continue;if(name.includes('\\')||name.startsWith('/')||name.split('/').includes('..'))throw new Error('Unsafe ZIP path');if(['README-HOSTINGER.md','hostinger.env.example'].includes(name))continue;if(name==='package.json')continue;if(!byPath.has(name))throw new Error(`ZIP contains unexpected untracked file: ${name}`);source.push(byPath.get(name));}
+ const batch=execFileSync('git',['cat-file','--batch'],{cwd:root,input:source.map(item=>item.oid).join('\n')+'\n',maxBuffer:1024*1024*1024});let offset=0;const normalized=[];
+ for(const item of source){const newline=batch.indexOf(10,offset),header=batch.toString('ascii',offset,newline),length=Number(header.split(' ')[2]);if(!Number.isSafeInteger(length))throw new Error('Invalid Git blob response');const expected=batch.subarray(newline+1,newline+1+length),actual=Buffer.from(archiveEntries[item.file]),mode=compareArchiveText(item.file,expected,actual);if(!mode)throw new Error(`ZIP differs from HEAD beyond line endings: ${item.file}`);if(mode!=='exact')normalized.push(item.file);offset=newline+1+length+1;}
+ for(const item of tracked.filter(item=>/^(?:hub|games)\//.test(item.file)&&!/(?:^|\/)(?:desktop\.ini|\.DS_Store|Thumbs\.db)$|\.inspect\.ndjson$/i.test(item.file)))if(!archiveEntries[item.file])throw new Error(`ZIP omits tracked runtime file: ${item.file}`);
+ const headPackage=JSON.parse(gitBytes('package.json').toString()),expectedPackage={...headPackage,engines:{node:'22.x'},scripts:{start:headPackage.scripts.start}},deployedPackage=JSON.parse(Buffer.from(archiveEntries['package.json']).toString());const packageComparison=compareArchiveText('package.json',gitBytes('package.json'),Buffer.from(archiveEntries['package.json']));if(!packageComparison&&JSON.stringify(expectedPackage)!==JSON.stringify(deployedPackage))throw new Error('ZIP package.json differs from deterministic Hostinger packaging');
+ archiveReport={path:absolute,sha256,pinnedSha256:options.sha256,head:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),sourceFilesVerified:source.length,normalizedTextFiles:normalized,packageJsonVerification:packageComparison||'deterministic package-hostinger.cjs transformation',liveReference:'exact archive bytes; no live newline normalization'};
+ console.log(`Pinned ZIP verified against HEAD: ${source.length} source files, ${normalized.length} LF/CRLF-only differences.`);
+}
+function persistReport(extra={}){const out=path.join(root,'artifacts',`deployment-${pkg.version}.json`);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify({verifiedAt:new Date().toISOString(),base,version:pkg.version,archive:archiveReport,checks:runChecks,...extra},null,2)+'\n');}
 const releaseImageEvidence=path.join(root,'artifacts','live-image-verification',`report-${pkg.version}.json`);
 const evidenceDir=path.dirname(releaseImageEvidence);
 // Unchanged images may reuse older evidence only when BOTH byte hashes still match.
@@ -78,7 +99,8 @@ function verifyMarketInBytes(check,file,expected,actual,report=imageEvidence){
 }
 
 async function main(){
- const checks=[];
+ if(archivePath)loadDeployArchive(archivePath);
+ const checks=runChecks;
  async function read(route){
   const response=await fetch(new URL(route,base),{signal:AbortSignal.timeout(25000),headers:{'Cache-Control':'no-cache'}});
   const bytes=Buffer.from(await response.arrayBuffer());
@@ -96,9 +118,9 @@ async function main(){
   if(route==='/studio'&&(html.includes('id="loginPanel"')||(html.match(/class="panel staff-game"/g)||[]).length!==GAMES.length))throw new Error('Staff portal release markup not present.');
  }
  const hubFiles=execFileSync('git',['ls-tree','-r','--name-only','HEAD','hub/public'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);
- const committedServer=execFileSync('git',['show','HEAD:hub/server.cjs'],{cwd:root,encoding:'utf8',maxBuffer:10*1024*1024});
+ const committedServer=referenceBytes('hub/server.cjs').toString('utf8');
  for(const file of collectMarketInReleaseAssets(hubFiles)){
-  const committed=execFileSync('git',['show',`HEAD:hub/public/${file}`],{cwd:root,maxBuffer:64*1024*1024});
+  const committed=referenceBytes(`hub/public/${file}`);
   const expected=file==='market-in.html'?committedHubHtml(committed.toString(),committedServer):committed;
   const route=file==='market-in.html'?'/market-in':`/hub/${file}`;
   const actual=await read(`${route}?v=${pkg.version}`);
@@ -107,7 +129,7 @@ async function main(){
  const assets=['css/responsive.css','css/avatars.css','css/theme.css','css/album-slider.css','css/game-theme.css','css/gamebar.css','js/hub.js','js/inject.js','js/theme.js','js/album-slider.js','vendor/html2canvas-1.4.1.min.js',...['gamysuf-3d-dark','gamysuf-3d-light','bpedia-pink','bpedia-white'].map(name=>`assets/brand/${name}.png`),...['wave','stand','explorer','star','collector','champion'].map(name=>`assets/avatars/character-${name}.png`),'assets/covers/spin.jpg','assets/covers/nyapit.jpg','assets/covers/drop.jpg','assets/covers/gacha.jpg','assets/covers/heart.jpg'];
  for(const file of assets){
   // Compare the committed bytes that Linux deploys, regardless of Windows checkout line endings.
-  const expected=execFileSync('git',['show',`HEAD:hub/public/${file}`],{cwd:root,maxBuffer:10*1024*1024});
+  const expected=referenceBytes(`hub/public/${file}`);
   const actual=await read(`/hub/${file}?v=${pkg.version}`);
   const localHash=hash(expected),liveHash=hash(actual);
   checks[checks.length-1].localSha256=localHash;
@@ -122,10 +144,10 @@ async function main(){
   if(!check.ok)throw new Error(`${file}: deployed bytes differ; provide matching decoded-image evidence for CDN-transformed images.`);
  }
  for(const [slug,files] of Object.entries({spin:['js/app.js','js/audio.js','css/bipy.css'],nyapit:['js/app.js','js/audio.js','js/festival.js','css/stage.css'],drop:['js/game.js','css/game.css'],gacha:['js/game.js','js/machine.js','js/fx.js','js/audio.js','css/game.css'],heart:['js/journey.js','css/voyage.css','css/presentation.css','css/journey.css','js/game.js','js/audio.js','js/admin.js','js/cards.js','js/export.js','js/fx.js','css/game.css','css/admin.css']})){
-  const committedIndex=execFileSync('git',['show',`HEAD:games/${slug}/index.html`],{cwd:root,encoding:'utf8'});
+  const committedIndex=referenceBytes(`games/${slug}/index.html`).toString('utf8');
   const cacheQueries=new Map([...committedIndex.matchAll(/(?:src|href)="\/([^"?#]+)\?([^"]+)"/g)].map(match=>[match[1],match[2]]));
   for(const file of files){
-   const committed=execFileSync('git',['show',`HEAD:games/${slug}/${file}`],{cwd:root,maxBuffer:10*1024*1024});
+   const committed=referenceBytes(`games/${slug}/${file}`);
    const expected=Buffer.from(rewriteOutgoing(committed.toString(),`/g/${slug}`));
    const actual=await read(`/g/${slug}/${file}?${cacheQueries.get(file)||`v=${pkg.version}`}`);
    const check=checks[checks.length-1];check.localSha256=hash(expected);check.liveSha256=hash(actual);check.ok=check.localSha256===check.liveSha256;check.verification='committed bytes after gateway URL rewrite';
@@ -136,7 +158,7 @@ async function main(){
  const momentHashes=new Set();
  for(const file of collectHeartReleaseAssets(heartFiles)){
   const route=`/g/heart/${file}`;
-  const committed=execFileSync('git',['show',`HEAD:games/heart/${file}`],{cwd:root,maxBuffer:64*1024*1024});
+  const committed=referenceBytes(`games/heart/${file}`);
   const isText=/\.(?:json|css|js|html)$/i.test(file),expected=isText?Buffer.from(rewriteOutgoing(committed.toString('utf8'),'/g/heart')):committed;
   const actual=await read(`${route}?v=${pkg.version}`);
   const check=checks[checks.length-1];check.localSha256=hash(expected);check.liveSha256=hash(actual);check.ok=check.localSha256===check.liveSha256;check.verification=isText?'exact committed Heart Parade text after gateway URL rewrite':'exact committed Heart Parade asset bytes';
@@ -149,13 +171,15 @@ async function main(){
  }
  if(GAMES.some(game=>game.slug==='domain')){
   const files=execFileSync('git',['ls-tree','-r','--name-only','HEAD','games/domain'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);
-  await verifyDomainRelease({base,files,checks,version:pkg.version,readCommitted:file=>execFileSync('git',['show',`HEAD:games/domain/${file}`],{cwd:root,maxBuffer:128*1024*1024})});
+  await verifyDomainRelease({base,files,checks,version:pkg.version,readCommitted:file=>referenceBytes(`games/domain/${file}`)});
  }
  if(GAMES.some(game=>game.slug==='sling')){
-  for(const file of ['style.css','v2.css','home-v4.css','home-v5.css','fan-v4.css','fan-v5.css','arena-v5.css','moment-reel.css','js/client.js','js/aim-worker.js']){
-   const committed=execFileSync('git',['show',`HEAD:games/sling/public/${file}`],{cwd:root,maxBuffer:10*1024*1024});
+  const slingPages=['index.html','admin.html'].map(file=>referenceBytes(`games/sling/public/${file}`).toString('utf8')).join('\n');
+  const slingQueries=new Map([...slingPages.matchAll(/(?:src|href)="\/([^"?#]+)\?([^"]+)"/g)].map(match=>[match[1],match[2]]));
+  for(const file of new Set([...slingQueries.keys()].filter(file=>/\.(?:css|js)$/.test(file)).concat('js/aim-worker.js'))){
+   const committed=referenceBytes(`games/sling/public/${file}`);
    const expected=Buffer.from(rewriteOutgoing(committed.toString(),'\/g/sling'));
-   const actual=await read(`/g/sling/${file}?v=5.0.1`),check=checks.at(-1);
+   const actual=await read(`/g/sling/${file}?${slingQueries.get(file)||slingQueries.get('js/client.js')}`),check=checks.at(-1);
    Object.assign(check,{localSha256:hash(expected),liveSha256:hash(actual),verification:'committed Sling runtime after prefix rewrite'});check.ok=check.localSha256===check.liveSha256;
    if(!check.ok)throw new Error(`Sling ${file}: committed runtime mismatch`);
   }
@@ -163,14 +187,14 @@ async function main(){
   const pixelEvidence=JSON.parse(execFileSync('python',['-c','import cv2,numpy as np,sys,json,hashlib; a=cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(),dtype=np.uint8),0); b=cv2.imread(sys.argv[1],0); print(json.dumps({"samePixels":bool(np.array_equal(a,b)),"decoded":cv2.QRCodeDetector().detectAndDecode(a)[0],"pixelSha256":hashlib.sha256(a.tobytes()).hexdigest()}))',localQr],{input:qr,encoding:'utf8'}));
   Object.assign(checks.at(-1),{verification:'decoded QR pixels and exact payload',...pixelEvidence});
   if(!pixelEvidence.samePixels||pixelEvidence.decoded!=='https://beautypediaofc.onelink.me/hebt/9fer7r7y')throw new Error('Public Sling QR differs from app download artwork');
-  const health=JSON.parse((await read('/g/sling/api/health')).toString());if(health.publicDemo||health.version!=='6.0.0')throw new Error('Sling public mode/version mismatch');
+  const health=JSON.parse((await read('/g/sling/api/health')).toString());if(health.publicDemo||health.version!==slingVersionFromHtml(referenceBytes('games/sling/public/index.html').toString('utf8'))||!health.hostedBooth)throw new Error('Sling public mode/version mismatch');
   const blocked=await fetch(new URL('/g/sling/api/admin/state',base));checks.push({route:'/g/sling/api/admin/state',status:blocked.status,ok:blocked.status===401,verification:'anonymous client cannot read booth data'});if(blocked.status!==401)throw new Error('Sling admin unexpectedly public');
  }
- const report={verifiedAt:new Date().toISOString(),base,version:catalog.version,checks};
+ const report={verifiedAt:new Date().toISOString(),base,version:catalog.version,archive:archiveReport,passed:true,checks};
  const out=path.join(root,'artifacts',`deployment-${pkg.version}.json`);
  fs.mkdirSync(path.dirname(out),{recursive:true});
  fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
  console.log(`Verified ${base}: v${catalog.version}, ${checks.length} successful public endpoints; code hashes and release images verified.`);
 }
-module.exports={collectHeartReleaseAssets,collectMarketInReleaseAssets,committedHubHtml,verifyMarketInBytes,MARKET_IN_RELEASE_FILES};
-if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
+module.exports={parseVerificationArgs,slingVersionFromHtml,compareArchiveText,collectHeartReleaseAssets,collectMarketInReleaseAssets,committedHubHtml,verifyMarketInBytes,MARKET_IN_RELEASE_FILES};
+if(require.main===module)main().catch(error=>{persistReport({passed:false,error:error.message});console.error(error.message);process.exitCode=1;});

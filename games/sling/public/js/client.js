@@ -17216,6 +17216,45 @@
       return hand.joints[inputjoint.jointName];
     }
   };
+  var Fog = class _Fog {
+    /**
+     * Constructs a new fog.
+     *
+     * @param {number|Color} color - The fog's color.
+     * @param {number} [near=1] - The minimum distance to start applying fog.
+     * @param {number} [far=1000] - The maximum distance at which fog stops being calculated and applied.
+     */
+    constructor(color, near = 1, far = 1e3) {
+      this.isFog = true;
+      this.name = "";
+      this.color = new Color(color);
+      this.near = near;
+      this.far = far;
+    }
+    /**
+     * Returns a new fog with copied values from this instance.
+     *
+     * @return {Fog} A clone of this instance.
+     */
+    clone() {
+      return new _Fog(this.color, this.near, this.far);
+    }
+    /**
+     * Serializes the fog into JSON.
+     *
+     * @param {?(Object|string)} meta - An optional value holding meta information about the serialization.
+     * @return {Object} A JSON object representing the serialized fog
+     */
+    toJSON() {
+      return {
+        type: "Fog",
+        name: this.name,
+        color: this.color.getHex(),
+        near: this.near,
+        far: this.far
+      };
+    }
+  };
   var Scene = class extends Object3D {
     /**
      * Constructs a new scene.
@@ -17262,6 +17301,665 @@
       return data;
     }
   };
+  var InterleavedBuffer = class {
+    /**
+     * Constructs a new interleaved buffer.
+     *
+     * @param {TypedArray} array - A typed array with a shared buffer storing attribute data.
+     * @param {number} stride - The number of typed-array elements per vertex.
+     */
+    constructor(array, stride) {
+      this.isInterleavedBuffer = true;
+      this.array = array;
+      this.stride = stride;
+      this.count = array !== void 0 ? array.length / stride : 0;
+      this.usage = StaticDrawUsage;
+      this.updateRanges = [];
+      this.version = 0;
+      this.uuid = generateUUID();
+    }
+    /**
+     * A callback function that is executed after the renderer has transferred the attribute array
+     * data to the GPU.
+     */
+    onUploadCallback() {
+    }
+    /**
+     * Flag to indicate that this attribute has changed and should be re-sent to
+     * the GPU. Set this to `true` when you modify the value of the array.
+     *
+     * @type {number}
+     * @default false
+     * @param {boolean} value
+     */
+    set needsUpdate(value) {
+      if (value === true) this.version++;
+    }
+    /**
+     * Sets the usage of this interleaved buffer.
+     *
+     * @param {(StaticDrawUsage|DynamicDrawUsage|StreamDrawUsage|StaticReadUsage|DynamicReadUsage|StreamReadUsage|StaticCopyUsage|DynamicCopyUsage|StreamCopyUsage)} value - The usage to set.
+     * @return {InterleavedBuffer} A reference to this interleaved buffer.
+     */
+    setUsage(value) {
+      this.usage = value;
+      return this;
+    }
+    /**
+     * Adds a range of data in the data array to be updated on the GPU.
+     *
+     * @param {number} start - Position at which to start update.
+     * @param {number} count - The number of components to update.
+     */
+    addUpdateRange(start, count) {
+      this.updateRanges.push({ start, count });
+    }
+    /**
+     * Clears the update ranges.
+     */
+    clearUpdateRanges() {
+      this.updateRanges.length = 0;
+    }
+    /**
+     * Copies the values of the given interleaved buffer to this instance.
+     *
+     * @param {InterleavedBuffer} source - The interleaved buffer to copy.
+     * @return {InterleavedBuffer} A reference to this instance.
+     */
+    copy(source) {
+      this.array = new source.array.constructor(source.array);
+      this.count = source.count;
+      this.stride = source.stride;
+      this.usage = source.usage;
+      return this;
+    }
+    /**
+     * Copies a vector from the given interleaved buffer to this one. The start
+     * and destination position in the attribute buffers are represented by the
+     * given indices.
+     *
+     * @param {number} index1 - The destination index into this interleaved buffer.
+     * @param {InterleavedBuffer} interleavedBuffer - The interleaved buffer to copy from.
+     * @param {number} index2 - The source index into the given interleaved buffer.
+     * @return {InterleavedBuffer} A reference to this instance.
+     */
+    copyAt(index1, interleavedBuffer, index2) {
+      index1 *= this.stride;
+      index2 *= interleavedBuffer.stride;
+      for (let i = 0, l = this.stride; i < l; i++) {
+        this.array[index1 + i] = interleavedBuffer.array[index2 + i];
+      }
+      return this;
+    }
+    /**
+     * Sets the given array data in the interleaved buffer.
+     *
+     * @param {(TypedArray|Array)} value - The array data to set.
+     * @param {number} [offset=0] - The offset in this interleaved buffer's array.
+     * @return {InterleavedBuffer} A reference to this instance.
+     */
+    set(value, offset = 0) {
+      this.array.set(value, offset);
+      return this;
+    }
+    /**
+     * Returns a new interleaved buffer with copied values from this instance.
+     *
+     * @param {Object} [data] - An object with shared array buffers that allows to retain shared structures.
+     * @return {InterleavedBuffer} A clone of this instance.
+     */
+    clone(data) {
+      if (data.arrayBuffers === void 0) {
+        data.arrayBuffers = {};
+      }
+      if (this.array.buffer._uuid === void 0) {
+        this.array.buffer._uuid = generateUUID();
+      }
+      if (data.arrayBuffers[this.array.buffer._uuid] === void 0) {
+        data.arrayBuffers[this.array.buffer._uuid] = this.array.slice(0).buffer;
+      }
+      const array = new this.array.constructor(data.arrayBuffers[this.array.buffer._uuid]);
+      const ib = new this.constructor(array, this.stride);
+      ib.setUsage(this.usage);
+      return ib;
+    }
+    /**
+     * Sets the given callback function that is executed after the Renderer has transferred
+     * the array data to the GPU. Can be used to perform clean-up operations after
+     * the upload when data are not needed anymore on the CPU side.
+     *
+     * @param {Function} callback - The `onUpload()` callback.
+     * @return {InterleavedBuffer} A reference to this instance.
+     */
+    onUpload(callback) {
+      this.onUploadCallback = callback;
+      return this;
+    }
+    /**
+     * Serializes the interleaved buffer into JSON.
+     *
+     * @param {Object} [data] - An optional value holding meta information about the serialization.
+     * @return {Object} A JSON object representing the serialized interleaved buffer.
+     */
+    toJSON(data) {
+      if (data.arrayBuffers === void 0) {
+        data.arrayBuffers = {};
+      }
+      if (this.array.buffer._uuid === void 0) {
+        this.array.buffer._uuid = generateUUID();
+      }
+      if (data.arrayBuffers[this.array.buffer._uuid] === void 0) {
+        data.arrayBuffers[this.array.buffer._uuid] = Array.from(new Uint32Array(this.array.buffer));
+      }
+      return {
+        uuid: this.uuid,
+        buffer: this.array.buffer._uuid,
+        type: this.array.constructor.name,
+        stride: this.stride
+      };
+    }
+  };
+  var _vector$7 = /* @__PURE__ */ new Vector3();
+  var InterleavedBufferAttribute = class _InterleavedBufferAttribute {
+    /**
+     * Constructs a new interleaved buffer attribute.
+     *
+     * @param {InterleavedBuffer} interleavedBuffer - The buffer holding the interleaved data.
+     * @param {number} itemSize - The item size.
+     * @param {number} offset - The attribute offset into the buffer.
+     * @param {boolean} [normalized=false] - Whether the data are normalized or not.
+     */
+    constructor(interleavedBuffer, itemSize, offset, normalized = false) {
+      this.isInterleavedBufferAttribute = true;
+      this.name = "";
+      this.data = interleavedBuffer;
+      this.itemSize = itemSize;
+      this.offset = offset;
+      this.normalized = normalized;
+    }
+    /**
+     * The item count of this buffer attribute.
+     *
+     * @type {number}
+     * @readonly
+     */
+    get count() {
+      return this.data.count;
+    }
+    /**
+     * The array holding the interleaved buffer attribute data.
+     *
+     * @type {TypedArray}
+     */
+    get array() {
+      return this.data.array;
+    }
+    /**
+     * Flag to indicate that this attribute has changed and should be re-sent to
+     * the GPU. Set this to `true` when you modify the value of the array.
+     *
+     * @type {number}
+     * @default false
+     * @param {boolean} value
+     */
+    set needsUpdate(value) {
+      this.data.needsUpdate = value;
+    }
+    /**
+     * Applies the given 4x4 matrix to the given attribute. Only works with
+     * item size `3`.
+     *
+     * @param {Matrix4} m - The matrix to apply.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    applyMatrix4(m) {
+      for (let i = 0, l = this.data.count; i < l; i++) {
+        _vector$7.fromBufferAttribute(this, i);
+        _vector$7.applyMatrix4(m);
+        this.setXYZ(i, _vector$7.x, _vector$7.y, _vector$7.z);
+      }
+      return this;
+    }
+    /**
+     * Applies the given 3x3 normal matrix to the given attribute. Only works with
+     * item size `3`.
+     *
+     * @param {Matrix3} m - The normal matrix to apply.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    applyNormalMatrix(m) {
+      for (let i = 0, l = this.count; i < l; i++) {
+        _vector$7.fromBufferAttribute(this, i);
+        _vector$7.applyNormalMatrix(m);
+        this.setXYZ(i, _vector$7.x, _vector$7.y, _vector$7.z);
+      }
+      return this;
+    }
+    /**
+     * Applies the given 4x4 matrix to the given attribute. Only works with
+     * item size `3` and with direction vectors.
+     *
+     * @param {Matrix4} m - The matrix to apply.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    transformDirection(m) {
+      for (let i = 0, l = this.count; i < l; i++) {
+        _vector$7.fromBufferAttribute(this, i);
+        _vector$7.transformDirection(m);
+        this.setXYZ(i, _vector$7.x, _vector$7.y, _vector$7.z);
+      }
+      return this;
+    }
+    /**
+     * Returns the given component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} component - The component index.
+     * @return {number} The returned value.
+     */
+    getComponent(index, component) {
+      let value = this.array[index * this.data.stride + this.offset + component];
+      if (this.normalized) value = denormalize(value, this.array);
+      return value;
+    }
+    /**
+     * Sets the given value to the given component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} component - The component index.
+     * @param {number} value - The value to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setComponent(index, component, value) {
+      if (this.normalized) value = normalize(value, this.array);
+      this.data.array[index * this.data.stride + this.offset + component] = value;
+      return this;
+    }
+    /**
+     * Sets the x component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} x - The value to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setX(index, x) {
+      if (this.normalized) x = normalize(x, this.array);
+      this.data.array[index * this.data.stride + this.offset] = x;
+      return this;
+    }
+    /**
+     * Sets the y component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} y - The value to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setY(index, y) {
+      if (this.normalized) y = normalize(y, this.array);
+      this.data.array[index * this.data.stride + this.offset + 1] = y;
+      return this;
+    }
+    /**
+     * Sets the z component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} z - The value to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setZ(index, z) {
+      if (this.normalized) z = normalize(z, this.array);
+      this.data.array[index * this.data.stride + this.offset + 2] = z;
+      return this;
+    }
+    /**
+     * Sets the w component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} w - The value to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setW(index, w) {
+      if (this.normalized) w = normalize(w, this.array);
+      this.data.array[index * this.data.stride + this.offset + 3] = w;
+      return this;
+    }
+    /**
+     * Returns the x component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @return {number} The x component.
+     */
+    getX(index) {
+      let x = this.data.array[index * this.data.stride + this.offset];
+      if (this.normalized) x = denormalize(x, this.array);
+      return x;
+    }
+    /**
+     * Returns the y component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @return {number} The y component.
+     */
+    getY(index) {
+      let y = this.data.array[index * this.data.stride + this.offset + 1];
+      if (this.normalized) y = denormalize(y, this.array);
+      return y;
+    }
+    /**
+     * Returns the z component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @return {number} The z component.
+     */
+    getZ(index) {
+      let z = this.data.array[index * this.data.stride + this.offset + 2];
+      if (this.normalized) z = denormalize(z, this.array);
+      return z;
+    }
+    /**
+     * Returns the w component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @return {number} The w component.
+     */
+    getW(index) {
+      let w = this.data.array[index * this.data.stride + this.offset + 3];
+      if (this.normalized) w = denormalize(w, this.array);
+      return w;
+    }
+    /**
+     * Sets the x and y component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} x - The value for the x component to set.
+     * @param {number} y - The value for the y component to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setXY(index, x, y) {
+      index = index * this.data.stride + this.offset;
+      if (this.normalized) {
+        x = normalize(x, this.array);
+        y = normalize(y, this.array);
+      }
+      this.data.array[index + 0] = x;
+      this.data.array[index + 1] = y;
+      return this;
+    }
+    /**
+     * Sets the x, y and z component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} x - The value for the x component to set.
+     * @param {number} y - The value for the y component to set.
+     * @param {number} z - The value for the z component to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setXYZ(index, x, y, z) {
+      index = index * this.data.stride + this.offset;
+      if (this.normalized) {
+        x = normalize(x, this.array);
+        y = normalize(y, this.array);
+        z = normalize(z, this.array);
+      }
+      this.data.array[index + 0] = x;
+      this.data.array[index + 1] = y;
+      this.data.array[index + 2] = z;
+      return this;
+    }
+    /**
+     * Sets the x, y, z and w component of the vector at the given index.
+     *
+     * @param {number} index - The index into the buffer attribute.
+     * @param {number} x - The value for the x component to set.
+     * @param {number} y - The value for the y component to set.
+     * @param {number} z - The value for the z component to set.
+     * @param {number} w - The value for the w component to set.
+     * @return {InterleavedBufferAttribute} A reference to this instance.
+     */
+    setXYZW(index, x, y, z, w) {
+      index = index * this.data.stride + this.offset;
+      if (this.normalized) {
+        x = normalize(x, this.array);
+        y = normalize(y, this.array);
+        z = normalize(z, this.array);
+        w = normalize(w, this.array);
+      }
+      this.data.array[index + 0] = x;
+      this.data.array[index + 1] = y;
+      this.data.array[index + 2] = z;
+      this.data.array[index + 3] = w;
+      return this;
+    }
+    /**
+     * Returns a new buffer attribute with copied values from this instance.
+     *
+     * If no parameter is provided, cloning an interleaved buffer attribute will de-interleave buffer data.
+     *
+     * @param {Object} [data] - An object with interleaved buffers that allows to retain the interleaved property.
+     * @return {BufferAttribute|InterleavedBufferAttribute} A clone of this instance.
+     */
+    clone(data) {
+      if (data === void 0) {
+        console.log("THREE.InterleavedBufferAttribute.clone(): Cloning an interleaved buffer attribute will de-interleave buffer data.");
+        const array = [];
+        for (let i = 0; i < this.count; i++) {
+          const index = i * this.data.stride + this.offset;
+          for (let j = 0; j < this.itemSize; j++) {
+            array.push(this.data.array[index + j]);
+          }
+        }
+        return new BufferAttribute(new this.array.constructor(array), this.itemSize, this.normalized);
+      } else {
+        if (data.interleavedBuffers === void 0) {
+          data.interleavedBuffers = {};
+        }
+        if (data.interleavedBuffers[this.data.uuid] === void 0) {
+          data.interleavedBuffers[this.data.uuid] = this.data.clone(data);
+        }
+        return new _InterleavedBufferAttribute(data.interleavedBuffers[this.data.uuid], this.itemSize, this.offset, this.normalized);
+      }
+    }
+    /**
+     * Serializes the buffer attribute into JSON.
+     *
+     * If no parameter is provided, cloning an interleaved buffer attribute will de-interleave buffer data.
+     *
+     * @param {Object} [data] - An optional value holding meta information about the serialization.
+     * @return {Object} A JSON object representing the serialized buffer attribute.
+     */
+    toJSON(data) {
+      if (data === void 0) {
+        console.log("THREE.InterleavedBufferAttribute.toJSON(): Serializing an interleaved buffer attribute will de-interleave buffer data.");
+        const array = [];
+        for (let i = 0; i < this.count; i++) {
+          const index = i * this.data.stride + this.offset;
+          for (let j = 0; j < this.itemSize; j++) {
+            array.push(this.data.array[index + j]);
+          }
+        }
+        return {
+          itemSize: this.itemSize,
+          type: this.array.constructor.name,
+          array,
+          normalized: this.normalized
+        };
+      } else {
+        if (data.interleavedBuffers === void 0) {
+          data.interleavedBuffers = {};
+        }
+        if (data.interleavedBuffers[this.data.uuid] === void 0) {
+          data.interleavedBuffers[this.data.uuid] = this.data.toJSON(data);
+        }
+        return {
+          isInterleavedBufferAttribute: true,
+          itemSize: this.itemSize,
+          data: this.data.uuid,
+          offset: this.offset,
+          normalized: this.normalized
+        };
+      }
+    }
+  };
+  var SpriteMaterial = class extends Material {
+    /**
+     * Constructs a new sprite material.
+     *
+     * @param {Object} [parameters] - An object with one or more properties
+     * defining the material's appearance. Any property of the material
+     * (including any property from inherited materials) can be passed
+     * in here. Color values can be passed any type of value accepted
+     * by {@link Color#set}.
+     */
+    constructor(parameters) {
+      super();
+      this.isSpriteMaterial = true;
+      this.type = "SpriteMaterial";
+      this.color = new Color(16777215);
+      this.map = null;
+      this.alphaMap = null;
+      this.rotation = 0;
+      this.sizeAttenuation = true;
+      this.transparent = true;
+      this.fog = true;
+      this.setValues(parameters);
+    }
+    copy(source) {
+      super.copy(source);
+      this.color.copy(source.color);
+      this.map = source.map;
+      this.alphaMap = source.alphaMap;
+      this.rotation = source.rotation;
+      this.sizeAttenuation = source.sizeAttenuation;
+      this.fog = source.fog;
+      return this;
+    }
+  };
+  var _geometry;
+  var _intersectPoint = /* @__PURE__ */ new Vector3();
+  var _worldScale = /* @__PURE__ */ new Vector3();
+  var _mvPosition = /* @__PURE__ */ new Vector3();
+  var _alignedPosition = /* @__PURE__ */ new Vector2();
+  var _rotatedPosition = /* @__PURE__ */ new Vector2();
+  var _viewWorldMatrix = /* @__PURE__ */ new Matrix4();
+  var _vA = /* @__PURE__ */ new Vector3();
+  var _vB = /* @__PURE__ */ new Vector3();
+  var _vC = /* @__PURE__ */ new Vector3();
+  var _uvA = /* @__PURE__ */ new Vector2();
+  var _uvB = /* @__PURE__ */ new Vector2();
+  var _uvC = /* @__PURE__ */ new Vector2();
+  var Sprite = class extends Object3D {
+    /**
+     * Constructs a new sprite.
+     *
+     * @param {(SpriteMaterial|SpriteNodeMaterial)} [material] - The sprite material.
+     */
+    constructor(material2 = new SpriteMaterial()) {
+      super();
+      this.isSprite = true;
+      this.type = "Sprite";
+      if (_geometry === void 0) {
+        _geometry = new BufferGeometry();
+        const float32Array = new Float32Array([
+          -0.5,
+          -0.5,
+          0,
+          0,
+          0,
+          0.5,
+          -0.5,
+          0,
+          1,
+          0,
+          0.5,
+          0.5,
+          0,
+          1,
+          1,
+          -0.5,
+          0.5,
+          0,
+          0,
+          1
+        ]);
+        const interleavedBuffer = new InterleavedBuffer(float32Array, 5);
+        _geometry.setIndex([0, 1, 2, 0, 2, 3]);
+        _geometry.setAttribute("position", new InterleavedBufferAttribute(interleavedBuffer, 3, 0, false));
+        _geometry.setAttribute("uv", new InterleavedBufferAttribute(interleavedBuffer, 2, 3, false));
+      }
+      this.geometry = _geometry;
+      this.material = material2;
+      this.center = new Vector2(0.5, 0.5);
+      this.count = 1;
+    }
+    /**
+     * Computes intersection points between a casted ray and this sprite.
+     *
+     * @param {Raycaster} raycaster - The raycaster.
+     * @param {Array<Object>} intersects - The target array that holds the intersection points.
+     */
+    raycast(raycaster, intersects) {
+      if (raycaster.camera === null) {
+        console.error('THREE.Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.');
+      }
+      _worldScale.setFromMatrixScale(this.matrixWorld);
+      _viewWorldMatrix.copy(raycaster.camera.matrixWorld);
+      this.modelViewMatrix.multiplyMatrices(raycaster.camera.matrixWorldInverse, this.matrixWorld);
+      _mvPosition.setFromMatrixPosition(this.modelViewMatrix);
+      if (raycaster.camera.isPerspectiveCamera && this.material.sizeAttenuation === false) {
+        _worldScale.multiplyScalar(-_mvPosition.z);
+      }
+      const rotation = this.material.rotation;
+      let sin, cos;
+      if (rotation !== 0) {
+        cos = Math.cos(rotation);
+        sin = Math.sin(rotation);
+      }
+      const center = this.center;
+      transformVertex(_vA.set(-0.5, -0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+      transformVertex(_vB.set(0.5, -0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+      transformVertex(_vC.set(0.5, 0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+      _uvA.set(0, 0);
+      _uvB.set(1, 0);
+      _uvC.set(1, 1);
+      let intersect2 = raycaster.ray.intersectTriangle(_vA, _vB, _vC, false, _intersectPoint);
+      if (intersect2 === null) {
+        transformVertex(_vB.set(-0.5, 0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+        _uvB.set(0, 1);
+        intersect2 = raycaster.ray.intersectTriangle(_vA, _vC, _vB, false, _intersectPoint);
+        if (intersect2 === null) {
+          return;
+        }
+      }
+      const distance = raycaster.ray.origin.distanceTo(_intersectPoint);
+      if (distance < raycaster.near || distance > raycaster.far) return;
+      intersects.push({
+        distance,
+        point: _intersectPoint.clone(),
+        uv: Triangle.getInterpolation(_intersectPoint, _vA, _vB, _vC, _uvA, _uvB, _uvC, new Vector2()),
+        face: null,
+        object: this
+      });
+    }
+    copy(source, recursive) {
+      super.copy(source, recursive);
+      if (source.center !== void 0) this.center.copy(source.center);
+      this.material = source.material;
+      return this;
+    }
+  };
+  function transformVertex(vertexPosition, mvPosition, center, scale, sin, cos) {
+    _alignedPosition.subVectors(vertexPosition, center).addScalar(0.5).multiply(scale);
+    if (sin !== void 0) {
+      _rotatedPosition.x = cos * _alignedPosition.x - sin * _alignedPosition.y;
+      _rotatedPosition.y = sin * _alignedPosition.x + cos * _alignedPosition.y;
+    } else {
+      _rotatedPosition.copy(_alignedPosition);
+    }
+    vertexPosition.copy(mvPosition);
+    vertexPosition.x += _rotatedPosition.x;
+    vertexPosition.y += _rotatedPosition.y;
+    vertexPosition.applyMatrix4(_viewWorldMatrix);
+  }
   var _vector1 = /* @__PURE__ */ new Vector3();
   var _vector2 = /* @__PURE__ */ new Vector3();
   var _normalMatrix = /* @__PURE__ */ new Matrix3();
@@ -32667,6 +33365,36 @@ void main() {
   }
   var WOOD_MAP = plankTexture("#e7b06a", "#c4843e", "#f6d7a4");
   var STONE_MAP = plankTexture("#9aa7ab", "#7d8b90", "#c5d0d3");
+  function skyTexture() {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "#6fc3ec");
+    g.addColorStop(0.55, "#9fd9ef");
+    g.addColorStop(0.82, "#ffe9c4");
+    g.addColorStop(1, "#ffd9a0");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 16, 256);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }
+  function glowTexture() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+    g.addColorStop(0, "#fff7dd");
+    g.addColorStop(0.35, "rgba(255,224,160,.85)");
+    g.addColorStop(1, "rgba(255,190,120,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }
   function spritePlane(parent, src, w, h, x, y, z) {
     const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, alphaTest: 0.12 });
     const m = mesh(new PlaneGeometry(w, h), mat, parent, x, y, z);
@@ -32719,17 +33447,29 @@ void main() {
       canvas.dataset.renderer = "three-webgl2";
       canvas.dataset.projectiles = "bipy-orbs-v5";
       canvas.dataset.impactBursts = "0";
-      this.scene.background = new Color(8308970);
+      this.scene.background = skyTexture();
+      this.scene.fog = new Fog(11197678, 1500, 2900);
       this.camera.position.set(600, 320, 1600);
       this.camera.lookAt(600, 320, 0);
-      this.scene.add(new HemisphereLight(16774884, 4034456, 2.4));
-      const sun = new DirectionalLight(16769712, 2.6);
+      if (!this.reduced) {
+        this.camera.zoom = 0.94;
+        this.intro = 1;
+      }
+      this.scene.add(new HemisphereLight(16774884, 4034456, 2.2));
+      const sun = new DirectionalLight(16767395, 2.8);
       sun.position.set(-280, 720, 900);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
       Object.assign(sun.shadow.camera, { left: -900, right: 900, top: 700, bottom: -700, near: 1, far: 2400 });
       sun.shadow.bias = -8e-4;
       this.scene.add(sun);
+      const rim = new DirectionalLight(12577279, 0.85);
+      rim.position.set(520, 340, -800);
+      this.scene.add(rim);
+      const sunGlow = new Sprite(new SpriteMaterial({ map: glowTexture(), transparent: true, opacity: 0.8, depthWrite: false, fog: false }));
+      sunGlow.position.set(180, 560, -380);
+      sunGlow.scale.set(760, 760, 1);
+      this.scene.add(sunGlow);
       this.environment();
       for (const p of battle2.pieces) {
         const m = this.pieceModel(p);
@@ -32815,6 +33555,11 @@ void main() {
     }
     reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     shake = 0;
+    zoomPulse = 0;
+    parallaxX = 0;
+    parallaxY = 0;
+    intro = 0;
+    wasActive = false;
     resize() {
       const r = this.canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -32927,6 +33672,15 @@ void main() {
       ray.ray.intersectPlane(new Plane(new Vector3(0, 0, 1), 0), hit);
       return { x: hit.x, y: HEIGHT - hit.y };
     }
+    confetti(sceneX, sceneY) {
+      this.shock(sceneX, HEIGHT - sceneY, 16766827, true);
+      const colors = [15347297, 15780992, 16775160, 16230077, 11082063];
+      for (let i = 0; i < 26; i++) {
+        if (this.particles.length > 220) break;
+        const m = mesh(new BoxGeometry(6 + i % 3 * 2, 6, 2), new MeshStandardMaterial({ color: colors[i % colors.length], transparent: true, roughness: 0.5 }), this.scene, sceneX, sceneY, 60);
+        this.particles.push({ mesh: m, velocity: new Vector3(Math.cos(i / 26 * Math.PI * 2) * (60 + i % 5 * 22), 110 + i % 7 * 16, Math.sin(i * 1.7) * 60), life: 1.5 });
+      }
+    }
     shock(x, y, color, big = false) {
       const g = new Group();
       g.position.set(x, HEIGHT - y, 90);
@@ -32945,6 +33699,7 @@ void main() {
     burst(p) {
       if (p.kind === "tnt") this.canvas.dataset.explosions = String(Number(this.canvas.dataset.explosions || 0) + 1);
       this.shake = p.kind === "tnt" ? 12 : 4;
+      this.zoomPulse = Math.max(this.zoomPulse, p.kind === "tnt" ? 1 : 0.35);
       this.burstCount++;
       this.canvas.dataset.impactBursts = String(this.burstCount);
       this.shock(p.body.position.x, p.body.position.y, p.kind === "tnt" ? 16761164 : 16770216, p.kind === "tnt" || p.kind === "enemy");
@@ -33017,13 +33772,19 @@ void main() {
         this.shownHero = selected;
       }
       for (const [p, aura] of this.auraModels) {
-        aura.visible = !p.dead && p.disabledUntil <= this.battle.totalTick;
+        const visible = !p.dead && p.disabledUntil <= this.battle.totalTick;
+        if (!visible && aura.visible && motion) this.shock(p.body.position.x, p.body.position.y, ENEMIES[p.variant || "blackbeard"].color, false);
+        aura.visible = visible;
         const bar = this.models.get(p)?.getObjectByName("guardHp");
         if (bar) bar.scale.x = Math.max(0, p.hp / p.maxHp);
         if (motion) aura.rotation.z = time * 0.18;
       }
       this.battle.treasures.forEach((treasure, i) => {
         const g = this.treasureModels[i];
+        if (treasure.collected && !g.userData.celebrated) {
+          g.userData.celebrated = true;
+          if (motion) this.confetti(g.position.x, g.position.y);
+        }
         g.visible = !treasure.collected;
         g.rotation.z = motion ? Math.sin(time * 2 + i) * 0.035 : 0;
         g.scale.setScalar(!treasure.locked && motion ? 1 + Math.sin(time * 5) * 0.045 : 1);
@@ -33100,7 +33861,24 @@ void main() {
           this.shocks.splice(i, 1);
         }
       }
-      const active = this.battle.active, pos = active && this.battle.projectile ? this.battle.projectile.position : drag || SLING;
+      const active = this.battle.active;
+      if (active && !this.wasActive && motion) {
+        for (let i = 0; i < 7; i++) {
+          if (this.particles.length > 220) break;
+          const m = mesh(new BoxGeometry(5, 5, 2), new MeshStandardMaterial({ color: i % 2 ? 16230077 : 16775160, transparent: true, roughness: 0.5 }), this.scene, SLING.x, HEIGHT - SLING.y, 60);
+          this.particles.push({ mesh: m, velocity: new Vector3(-40 - i * 14, 50 + i * 18, Math.sin(i * 2) * 40), life: 0.9 });
+        }
+      }
+      if (!active && this.wasActive && !this.battle.finished && motion) {
+        const tl = this.battle.trail[this.battle.trail.length - 1];
+        if (tl) for (let i = 0; i < 8; i++) {
+          if (this.particles.length > 220) break;
+          const m = mesh(new SphereGeometry(4 + i % 3, 6, 5), new MeshStandardMaterial({ color: 14206117, transparent: true, roughness: 0.9 }), this.scene, tl.x, HEIGHT - tl.y, 46);
+          this.particles.push({ mesh: m, velocity: new Vector3(Math.cos(i * 0.8) * (24 + i * 6), 28 + i * 7, Math.sin(i) * 22), life: 0.7 });
+        }
+      }
+      this.wasActive = Boolean(active);
+      const pos = active && this.battle.projectile ? this.battle.projectile.position : drag || SLING;
       this.bird.visible = !this.battle.finished;
       this.bird.position.set(pos.x, HEIGHT - pos.y, 52);
       this.bird.rotation.y = 0;
@@ -33149,7 +33927,25 @@ void main() {
         }
       }
       this.shake *= 0.85;
-      this.camera.position.x = 600 + (motion ? Math.sin(time * 70) * this.shake : 0);
+      this.zoomPulse = Math.max(0, this.zoomPulse - dt * 1.7);
+      if (motion && drag) {
+        const px2 = (drag.x - SLING.x) * -0.16, py2 = (drag.y - SLING.y) * 0.16;
+        this.parallaxX += (px2 - this.parallaxX) * Math.min(1, dt * 6);
+        this.parallaxY += (py2 - this.parallaxY) * Math.min(1, dt * 6);
+      } else {
+        this.parallaxX += (0 - this.parallaxX) * Math.min(1, dt * 4);
+        this.parallaxY += (0 - this.parallaxY) * Math.min(1, dt * 4);
+      }
+      if (motion && this.intro > 0) this.intro = Math.max(0, this.intro - dt * 1.2);
+      const targetZoom = (1 - 0.06 * this.intro) * (this.battle.finished && !this.reduced ? 1.03 : 1) * (1 + this.zoomPulse * 0.05);
+      if (!motion) {
+        this.parallaxX = 0;
+        this.parallaxY = 0;
+        this.camera.zoom = 1;
+      } else this.camera.zoom += (targetZoom - this.camera.zoom) * Math.min(1, dt * 7);
+      this.camera.updateProjectionMatrix();
+      this.camera.position.x = 600 + (motion ? Math.sin(time * 70) * this.shake : 0) + this.parallaxX;
+      this.camera.position.y = 320 + (motion ? Math.cos(time * 63) * this.shake * 0.6 : 0) + this.parallaxY;
       this.renderer.render(this.scene, this.camera);
     }
     dispose() {
@@ -33162,8 +33958,8 @@ void main() {
   function disposeScene(scene) {
     const geometries = /* @__PURE__ */ new Set(), materials = /* @__PURE__ */ new Set(), maps = /* @__PURE__ */ new Set();
     scene.traverse((o) => {
-      if (o instanceof Mesh) {
-        geometries.add(o.geometry);
+      if (o instanceof Mesh || o instanceof Sprite) {
+        if (o instanceof Mesh) geometries.add(o.geometry);
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
           materials.add(m);
           const map = m.map;
@@ -33171,6 +33967,12 @@ void main() {
         }
       }
     });
+    if (scene instanceof Scene) {
+      if (scene.background instanceof Texture) maps.add(scene.background);
+      if (scene.environment instanceof Texture) maps.add(scene.environment);
+      scene.background = null;
+      scene.environment = null;
+    }
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => {
       disposedMaterials.add(m);
@@ -33785,6 +34587,7 @@ void main() {
     gameAudio?.setVolume(operatorVolume);
     gameAudio?.setEnabled(enabled);
     document.documentElement.dataset.operatorPaused = String(operatorPaused);
+    document.documentElement.dataset.operatorMotionStopped = String(operatorPaused || animationRate === 0);
     document.documentElement.style.setProperty("--operator-animation-rate", String(animationRate));
     document.querySelector("#operatorPause")?.remove();
     if (operatorPaused) {
@@ -33878,6 +34681,7 @@ void main() {
     o.stop(now + 0.24);
   }
   function stopBattle() {
+    delete document.documentElement.dataset.arenaMotionStopped;
     gameAudio?.dispose();
     gameAudio = null;
     homeVisualCleanup?.();
@@ -34066,6 +34870,7 @@ void main() {
     });
     bind("#motion", () => {
       moving = !moving;
+      document.documentElement.dataset.arenaMotionStopped = String(!moving);
       el("#motion").textContent = moving ? "Latar bergerak \u2161" : "Gerakkan latar \u25B7";
       el("#motion").setAttribute("aria-pressed", String(moving));
     });
@@ -34179,6 +34984,7 @@ void main() {
     let heardEffects = 0;
     const frame = (now) => {
       if (current !== battle) return;
+      document.documentElement.dataset.arenaMotionStopped = String(!moving);
       acc += Math.min(50, now - (lastTime || now));
       lastTime = now;
       while (acc >= 1e3 / 60) {

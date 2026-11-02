@@ -38,3 +38,12 @@ dialog[data-host-theme] .ticket h2{font-size:clamp(26px,3vw,37px);margin:9px 0;c
 @media(prefers-reduced-motion:reduce){.fan-experience *,.fan-experience *:before,.fan-experience *:after,dialog[data-host-theme] *,dialog[data-host-theme] *:before{animation:none!important;transition:none!important}.fan-experience .host-card:hover,.fan-experience .fan-menu button:hover .pose-art{transform:none}.fan-activity-petals{display:none}}
 
 @media(max-width:760px),(max-height:600px){.fan-experience .fan-copy{position:relative;top:auto}}
+
+/* V7: entrance bertahap kartu momen saat tampilan dibuka. Reduced-motion global menonaktifkannya. */
+.fan-experience .fan-menu button{animation:treasure-arrive .5s both}
+.fan-experience .fan-menu button:nth-child(2){animation-delay:.06s}
+.fan-experience .fan-menu button:nth-child(3){animation-delay:.12s}
+.fan-experience .fan-menu button:nth-child(4){animation-delay:.18s}
+.fan-experience .fan-menu button:nth-child(5){animation-delay:.24s}
+.fan-experience .fan-menu button:nth-child(6){animation-delay:.3s}
+.fan-experience .fan-menu button:nth-child(7){animation-delay:.36s}
