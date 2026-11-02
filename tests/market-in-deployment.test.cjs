@@ -8,6 +8,14 @@ const crypto=require('node:crypto');
 const {createHub}=require('../hub/server.cjs');
 const {collectMarketInReleaseAssets,committedHubHtml,verifyMarketInBytes,MARKET_IN_RELEASE_FILES}=require('../scripts/verify-deployment.cjs');
 
+test('Sling release verification distinguishes cache revisions from the health version',()=>{
+ const {slingVersionFromHtml}=require('../scripts/verify-deployment.cjs');
+ for(const [query,release] of [['7.0.0','7.0.0'],['7.0.0-r2','7.0.0'],['7.0.0-beta.1','7.0.0-beta.1']]){
+  assert.equal(slingVersionFromHtml(`<script src="/js/client.js?v=${query}"></script>`),release);
+ }
+ assert.throws(()=>slingVersionFromHtml('<script src="/js/client.js?v=wrong"></script>'));
+});
+
 const root=path.join(__dirname,'..');
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const expected=Buffer.from('committed release bytes');

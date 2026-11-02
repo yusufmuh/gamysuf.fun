@@ -15,7 +15,7 @@ function parseVerificationArgs(args,env=process.env){const options={base:'https:
 const options=require.main===module?parseVerificationArgs(process.argv.slice(2)):{base:'https://gamysuf.fun'};
 const archivePath=options.archive,base=options.base;
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-function slingVersionFromHtml(html){const query=[...html.matchAll(/(?:src|href)="\/js\/client\.js\?([^"#]+)"/g)].map(match=>new URLSearchParams(match[1]).get('v'));const versions=[...new Set(query)];if(versions.length!==1||!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(versions[0]||''))throw new Error('Sling index must contain one unambiguous semantic client version');return versions[0];}
+function slingVersionFromHtml(html){const query=[...html.matchAll(/(?:src|href)="\/js\/client\.js\?([^"#]+)"/g)].map(match=>new URLSearchParams(match[1]).get('v'));const versions=[...new Set(query)];if(versions.length!==1||!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(versions[0]||''))throw new Error('Sling index must contain one unambiguous semantic client version');return versions[0].replace(/-r[0-9]+$/,'');}
 const TEXT_FILE=/\.(?:html?|css|m?js|cjs|json|map|md|txt|svg|csv|xml|ndjson|webmanifest)$/i;
 let archiveEntries=null,archiveReport=null,runChecks=[];
 function gitBytes(file){return execFileSync('git',['show',`HEAD:${file}`],{cwd:root,maxBuffer:128*1024*1024});}
