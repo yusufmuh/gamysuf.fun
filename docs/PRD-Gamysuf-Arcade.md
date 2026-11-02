@@ -1,4 +1,4 @@
-# PRD — GAMYSUF ARCADE (hub 5 game Bpedia)
+# PRD — GAMYSUF ARCADE (hub 7 game Bpedia)
 
 > Sumber kebenaran + catatan serah-terima. AI mana pun yang melanjutkan: baca sampai habis,
 > lanjutkan dari **§10 Status**, dan perbarui §10–§11 sebelum berhenti (termasuk karena limit).
@@ -6,12 +6,12 @@
 ## 1. Ringkasan
 | Item | Isi |
 |---|---|
-| Produk | Gamysuf Arcade 1.8.0: dashboard 5 game booth Bpedia + slot game tambahan |
+| Produk | Gamysuf Arcade 1.18.0: dashboard 7 game booth Bpedia + slot game tambahan |
 | Domain | **gamysuf.fun** (Hostinger, akun pemilik) |
 | Folder | `C:\Users\Yusuf\coding\00 game\00 gamysuf-arcade` |
 | Repo | GitHub `yusufmuh/gamysuf.fun` — lihat §10 |
 | Pemilik | Muhammad Yusuf |
-| Runtime | Node.js ≥20 (Hostinger terverifikasi: 20), satu proses, dependensi produksi hanya `fflate` |
+| Runtime | Node.js ≥20 (rilis Hostinger 1.18 terverifikasi: 22), satu proses, dependensi produksi hanya `fflate` |
 
 Permintaan pengguna: "buat 3 game menjadi 1 dashboard interaktif yang bisa mengakses 3 game dan bisa menambahkan 1 project game lain; upload ke GitHub; domain gamysuf.fun di Hostinger; dashboard semenarik mungkin; seluruh game berjalan di cloud; buat petunjuk dll. yang profesional, menarik, dan membuat pemain ketagihan."
 
@@ -115,7 +115,13 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 - XP dihitung di server dari respons game, bukan dari laporan browser.
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
-**20 Oktober 2026 · kandidat 1.14.0:** Game 8 Bipy Grand Line dipasang pada `/g/sling/`, menjadi tujuh entri. QR unduhan aplikasi Bpedia menyertai panduan registrasi. Adapter server mengisolasi sesi/tiket per pengunjung dan menambah 34 kartu album; total 159. Admin tanpa PIN milik aplikasi lokal tidak dipublikasikan. Tes sumber 24/24 dan hub 87/87 lulus. Browser Game 8 156/156 pada Chrome/Firefox/WebKit, 212 pemeriksaan responsif portal/acara/Domain, capture 20 screenshot/0 error dan paket smoke test terisolasi lulus. Status deploy dicatat pada `docs/RELEASE-1.14.0.md` dan artefak verifikasi produksi setelah Hostinger selesai.
+
+**2 November 2026, 13.37 WIB · LIVE 1.18.0, Game 8.1.0.** Hostinger completed 13:19:37 WIB, build `01a19ae9-55d4-7105-aa05-1e6732e66df8`; 350 pemeriksaan publik dan 15 khusus Sling lulus. Sepuluh komentar pengguna diterapkan: Zoro/Sanji dipulihkan pada fanservice, tujuh preview bergerak, arena Bipy orisinal, Main default tanpa kode kasir, Admin teks dan percobaan autoplay dengan fallback gestur. Credential privat telah dipasang dengan izin eksplisit, permission 0600; Sheets produksi siap, stok 294. Main langsung dicatat privat pada Bipy Plays dan Excel tujuh sheet. Sumber 36 dan hub 89 tes lulus. Lokal 8.1 aktif pada port 3088. Sumber utama status/paket/hash/bukti/koreksi audit ada pada [RELEASE-1.18.0.md](RELEASE-1.18.0.md). Semua entri berikut adalah riwayat; ketentuan kode kasir wajib serta credential hosting belum terpasang sudah digantikan.
+
+**2 November 2026, 11.55 WIB · Kandidat 1.16.0-r2, Game 8 7.0.0.** Final ZIP dan 349 pemeriksaan ekstraksi bersih lulus, 27 tes sumber serta 88 tes portal lulus. Koreksi r2 meliputi gerak saat jeda, kamera/cleanup dan versi cache portal. Laptop booth sudah V7/Sheets siap; domain aktual masih 1.15.0 / V6 / Sheets belum siap. Unggah tertahan akses browser Work yang tetap nonaktif setelah restart; konektor hosting tidak tersedia. Target sebelumnya gamysuf.fun/g/sling/ tetap disahkan. Lihat RELEASE-1.16.0.md untuk hash final, bukti dan langkah lanjut. Jangan menganggap fixture sebagai deployment.
+
+**2 November 2026 · Game 8 booth 6.0.0, portal 1.15.0.** Pembelian Rp50.000, Rp100.000 dan Rp150.000 menentukan permainan. Empat alokasi voucher berjumlah 40 masing-masing. Google Sheets stok publik terpisah dari ledger privat. Catatan operasional sumber ada di ../08 bipy-angrybird/docs/STATUS-V6.md.
+**20 Oktober 2026 · 1.14.0 live:** Game 8 Bipy Grand Line dipasang pada `/g/sling/`, menjadi tujuh entri. QR unduhan aplikasi Bpedia menyertai panduan registrasi. Adapter server mengisolasi sesi/tiket per pengunjung dan menambah 34 kartu album; total 159. Admin tanpa PIN milik aplikasi lokal tidak dipublikasikan. Tes sumber 24/24 dan hub 87/87 lulus. Browser Game 8 156/156 pada Chrome/Firefox/WebKit, 212 pemeriksaan responsif portal/acara/Domain, capture 20 screenshot/0 error dan paket smoke test terisolasi lulus. Hostinger completed pada 09:35:10 WIB dengan commit 6388bfda; 347 endpoint/berkas publik dan ketiga mode desktop berhasil diverifikasi. Ponsel headless dibatasi browser-check CDN, sehingga tidak diklaim clean live mobile. Detail pada RELEASE-1.14.0.md.
 
 **13 Oktober 2026 · rilis kandidat 1.13.0:** Game 7 menjadi Bipy Domain Clash, dua arena 14 detik: Infinity Convergence dan Spirit Absorption. Gojo biru-putih dan Suguru Geto ungu gelap memakai master transparan baru dari ChatGPT; Kenjaku menjadi varian terpisah. Cast memiliki 13 varian bergerak, atlas ilustrasi serta 13 GLB artikulasi dengan enam pose. Menu memperlihatkan tujuh fanservice dan dua puluh beauty. Audio aktif memakai berkas pemilik lengkap; narasi Jepang sintetis dan latar PV resmi ditandai sesuai sumbernya. Penugasan awal limcosfit → Geto, geraldino → Gojo, dapat diubah petugas; stok/kuota resmi nol dan pengunjung online tetap demo pribadi. Validasi: 12 tes sumber, 82 tes hub, 196 pemeriksaan Domain pada Chromium/Firefox/WebKit di 280–1920 px, serta 530 pemeriksaan responsif hub/acara lulus. Fokus tanpa scroll memperbaiki pergeseran arena Firefox; renderer yang tidak dipakai dihentikan dan konteks WebGL dilepas setelah ronde. ZIP Hostinger diekstrak dan di-boot dalam direktori terisolasi. Produksi menunggu publikasi dan verifikasi commit terbaru.
 
@@ -155,6 +161,12 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+- **2026-11-02, 13.37 WIB (Codex, produksi 1.18.0/Game 8.1):** runtime commit `6608e83d94b87a6640fba7586496dcb708f0a0b5`, tanpa push GitHub. Compact 52 MB selesai di Hostinger setelah memulihkan 317 aset publik dengan SHA; seluruh 113 berkas Sling disertakan utuh. Full ZIP 237031429 byte SHA `2cf71f31e409ef6cc2ec1639f76c0c00e6736e18706e118dabecdc36d32f7b0b`. Koneksi Google produksi dan Excel tujuh worksheet terbukti langsung. Uji Main memakai workbook QA terisolasi; uji UI publik memakai Demo. Satu tiket tes produksi sebelumnya sudah cancelled dan stok pulih dengan audit dipertahankan. Jalur kunci aktual `/home/u124773254/domains/gamysuf.fun/gamysuf-data/games/sling/sheets-service-account.json` 0600, di luar public_html; jangan masukkan kunci ke Git/ZIP. Ikuti RELEASE-1.18.0 dan STATUS-V8.1 sumber untuk melanjutkan.
+
+- 2 November 2026, 11.55 WIB · Audit final V7 dan perbaikan r2 dikomit pada 7ec082e (runtime), a4c5011 (verifier). ZIP r2 SHA E7DC3A9A0DD042D9B27BD47B6272F72100FB1A6DA6046FCAF895660B15BFC990. Bukti lokal 349/349 ada di artifacts/package/archive-proof-1.16.0-r2.json; productionVerified:false. Tidak ada push/deploy atau pemasangan kredensial hosting pada sesi ini. Data lama state.json tetap memiliki hash CF0CE93994F9382E269C8FCDDB2DCECFB6DC06E95CCEEF7CBB4792A9A3A578AB.
+
+- 2 November 2026 · Rilis booth Game 8 memakai commit lokal f591c33. Credential Google Hostinger akan dipasang pemilik. Periksa status /g/sling/api/health dan status sinkronisasi di admin sebelum membuka transaksi resmi.
 
 - **2026-10-20 (Codex, integrasi Bipy Grand Line):** menambahkan adapter source Game 8, registry `sling`, sync selektif, rewrite CSS/worker, album/XP idempoten, QR aplikasi dan loop video web 20 detik. Tidak menyinkronkan ulang atau mengubah runtime enam game lama. Data booth sumber dan data cloud persisten dipertahankan. Bukti terbaru pada RELEASE-1.14.0.md.
 
