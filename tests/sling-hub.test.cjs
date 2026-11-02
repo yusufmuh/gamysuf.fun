@@ -8,7 +8,7 @@ function call(hub,route,{body,visitor='a'.repeat(32),extra={}}={}){
  const payload=body===undefined?null:JSON.stringify(body),headers={host:'gamysuf.fun',cookie:'gamysuf_vid='+visitor};if(payload)Object.assign(headers,{'content-type':'application/json','content-length':Buffer.byteLength(payload),origin:'https://gamysuf.fun'});Object.assign(headers,extra);
  return new Promise((resolve,reject)=>{const req=http.request({host:'127.0.0.1',port:hub.server.address().port,path:route,method:payload?'POST':'GET',headers},res=>{const chunks=[];res.on('data',chunk=>chunks.push(chunk));res.on('end',()=>{const bytes=Buffer.concat(chunks),text=bytes.toString();let json;try{json=JSON.parse(text);}catch{}resolve({status:res.statusCode,headers:res.headers,bytes,text,json});});});req.on('error',reject);req.end(payload||undefined);});
 }
-test('Sling registry exposes all three activities and a source mapping',()=>{assert.equal(SOURCES.sling,'08 bipy-angrybird');assert.equal(sling.admin.path,'admin.html');assert.match(sling.mechanic,/Sling.*Roulette.*Pilih/);assert.deepEqual(sling.resultRoutes,['/api/game/claim','/api/fanservice']);});
+test('Sling registry exposes all three activities and a source mapping',()=>{assert.equal(SOURCES.sling,'08 bipy-angrybird');assert.equal(sling.title,'Bipy Bloom Festival');assert.equal(sling.cover,'/hub/assets/covers/sling-bloom.webp');assert.equal(sling.admin.path,'admin.html');assert.match(sling.mechanic,/Sling.*Roulette.*Pilih/);assert.deepEqual(sling.resultRoutes,['/api/game/claim','/api/fanservice']);});
 test('Sling mount prefixes every root CSS, app worker, images and registration QR',async t=>{
  const hub=await setup(t),page=await call(hub,'/g/sling/');assert.equal(page.status,200);assert.match(page.text,/\/hub\/js\/inject\.js/);
  const styles=[...page.text.matchAll(/href="([^"]+\.css[^\"]*)"/g)].map(match=>match[1]);assert.ok(styles.length>=8);for(const href of styles){assert.ok(href.startsWith('/g/sling/')||href.startsWith('/hub/'),href);assert.equal((await call(hub,href)).status,200);}
@@ -16,7 +16,7 @@ test('Sling mount prefixes every root CSS, app worker, images and registration Q
  const client=await call(hub,'/g/sling/js/client.js');assert.equal(client.status,200);assert.match(client.text,/\/g\/sling\/api\/game\/start/);assert.match(client.text,/\/g\/sling\/js\/aim-worker\.js/);
  assert.match(client.text,/https:\/\/beautypediaofc\.onelink\.me\/hebt\/9fer7r7y/);assert.match(client.text,/\/g\/sling\/assets\/brand\/bpedia-app-qr\.png/);
  const qr=await call(hub,'/g/sling/assets/brand/bpedia-app-qr.png');assert.equal(qr.status,200);assert.equal(qr.headers['content-type'],'image/png');assert.deepEqual(qr.bytes.subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]));
- const catalog=(await call(hub,'/hub-api/catalog')).json,entry=catalog.games.find(game=>game.slug==='sling');assert.equal(entry.url,'/g/sling/');assert.equal(entry.cards,22);assert.match(entry.description,/demo/);
+ const catalog=(await call(hub,'/hub-api/catalog')).json,entry=catalog.games.find(game=>game.slug==='sling');assert.equal(entry.url,'/g/sling/');assert.equal(entry.cards,22);assert.match(entry.description,/demo/i);
 });
 test('two distinct fan tickets gain separate album/XP results; retry is idempotent and visitor-isolated',async t=>{
  const hub=await setup(t),mount=hub.mounts.get('sling'),original=structuredClone(mount.app.engine.state),before=(await call(hub,'/hub-api/me')).json;

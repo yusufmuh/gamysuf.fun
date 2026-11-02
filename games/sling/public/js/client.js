@@ -4906,11 +4906,13 @@
 
   // src/festival.ts
   var bipyImage = (index) => `/assets/original-bipy/bipy-${String(index).padStart(2, "0")}.webp`;
-  var hostName = (id) => id === "sanji" ? "Bipy Spark" : "Bipy Bloom";
-  var hostImage = (id) => bipyImage(id === "sanji" ? 14 : 3);
-  var momentImages = { cinderella: 3, twirl: 29, whisper: 22, offering: 8, vow: 2, hug: 21, pat: 32 };
-  var momentImage = (id, alternative = false) => bipyImage(alternative ? 20 : momentImages[id] || 4);
-  var bipyNames = ["Kitty", "Wizard", "Bloom", "Classic", "Scholar", "Cosmic", "Flame", "Angel", "Mystic", "Chef", "Vampire", "Artist", "Spark", "Melody", "Thorn", "Wonder", "Voyager", "Rainy", "Pop", "Wink", "Heart", "Berry", "Nocturne", "Explorer", "Kiss", "Neon", "Party", "Builder", "Bunny", "Phantom", "Imp", "Sunshine", "Swimmer", "Brave", "Shadow"];
+  var hostName = (id) => id === "sanji" ? "Sanji" : "Zoro";
+  var hostImage = (id) => `/assets/hosts/${id === "sanji" ? "sanji" : "zoro"}-fullbody.png`;
+  var poseStyle = (host, id, alternative = false) => {
+    const index = alternative ? 7 : ["cinderella", "twirl", "whisper", "offering", "vow", "hug", "pat"].indexOf(id);
+    const i = index < 0 ? 7 : index;
+    return `background-image:url('/assets/hosts/${host === "sanji" ? "sanji" : "zoro"}-poses.png');background-position:${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100}%`;
+  };
 
   // src/crew.ts
   var CREW_IDS = ["luffy", "zoro", "nami", "usopp", "sanji", "chopper", "robin", "franky", "brook", "jinbe"];
@@ -35049,7 +35051,7 @@ void main() {
       title.textContent = "Satu putaran. Satu momen.";
       this.currentLabel = document.createElement("span");
       this.currentLabel.className = "moment-reel-current";
-      this.currentLabel.textContent = "Kartu aktivitas bersama Bipy Bloom";
+      this.currentLabel.textContent = "Kartu aktivitas bersama Zoro";
       heading.append(eyebrow, title, this.currentLabel);
       const lights = document.createElement("div");
       lights.className = "moment-reel-lights";
@@ -35158,7 +35160,7 @@ void main() {
       this.root.dataset.reelHost = this.host;
       this.currentLabel.textContent = this.mode === "settled" && this.container.dataset.selectedMoment ? `${this.cards.find((card) => card.moment.id === this.container.dataset.selectedMoment)?.moment.name || "Momenmu"} \xB7 ${name}` : `Kartu aktivitas bersama ${name}`;
       this.cards.forEach((card) => {
-        card.art.style.backgroundImage = `url('${momentImage(card.moment.id)}')`;
+        card.art.setAttribute("style", poseStyle(this.host, card.moment.id));
         card.art.setAttribute("aria-label", `Ilustrasi pose ${card.moment.name} bersama ${name}`);
         card.element.setAttribute("aria-label", `${card.moment.name} bersama ${name}`);
         const label = card.element.querySelector(".moment-reel-card-host");
@@ -35342,19 +35344,28 @@ void main() {
   }
 
   // src/cosplay-gallery.ts
-  var COSPLAY_PHOTOS = bipyNames.map((name, index) => ({ host: index % 2 ? "sanji" : "zoro", src: bipyImage(index + 1), name: "Bipy " + name, performer: "Bpedia", caption: "Satu karakter, sejuta ekspresi." }));
-  function cosplayGalleryMarkup() {
-    return `<section class="cosplay-gallery festival-gallery" aria-labelledby="galleryTitle"><div class="section-heading"><div><span class="eyebrow">THE BIPY COLLECTION \xB7 35 KARAKTER</span><h2 id="galleryTitle">Temukan warna ceritamu.</h2><p>Dari si penyihir hingga penjelajah bintang. Ketuk Bipy untuk melihat lebih dekat.</p></div><span class="gallery-credit">Karakter asli<br><b>Bipy \xB7 Bpedia</b></span></div><div class="cosplay-photo-grid">${COSPLAY_PHOTOS.map((photo, index) => `<button type="button" class="cosplay-photo ${photo.host}" data-gallery-photo="${index}" aria-label="Perbesar ${photo.name}"><img src="${photo.src}" alt="${photo.name}, karakter Bipy asli" loading="lazy" width="600" height="600"><span class="cosplay-photo-shade"></span><span class="cosplay-photo-index">${String(index + 1).padStart(2, "0")} / BIPY COLLECTION</span><span class="cosplay-photo-copy"><small>MOOD & MAGIC</small><b>${photo.name}</b></span><span class="cosplay-zoom" aria-hidden="true">\u2197</span></button>`).join("")}</div></section>`;
+  var PREVIEWS = [{ id: "cinderella", name: "Cinderella", description: "Membantu memakaikan sepatu saat tamu duduk." }, { id: "twirl", name: "Princess", description: "Putaran lembut bak putri dalam cerita." }, { id: "whisper", name: "Blossom", description: "Momen manis yang terasa personal." }, { id: "offering", name: "Sweet Off", description: "Menyerahkan setangkai bunga." }, { id: "vow", name: "Knight Vow", description: "Janji sang ksatria dalam pose pilihanmu." }, { id: "hug", name: "Warm Hug", description: "Pelukan singkat sesuai kenyamanan bersama." }, { id: "pat", name: "Pat", description: "Tepukan kepala ringan sesuai kenyamanan." }];
+  var previewHost = "zoro";
+  function previewCards() {
+    return PREVIEWS.map((m, i) => `<button class="fan-preview-card" type="button" data-preview="${i}"><span class="fan-preview-art" role="img" aria-label="Ilustrasi ${m.name} bersama ${hostName(previewHost)}" style="${poseStyle(previewHost, m.id)}"></span><span class="fan-preview-label"><small>${i < 3 ? "MOMEN SPESIAL" : "MOMEN NORMAL"}</small><b>${m.name}</b><span>${m.description}</span><i>Lihat momennya \u2197</i></span></button>`).join("");
   }
-  function openPhoto(index) {
-    const normalized = (index + COSPLAY_PHOTOS.length) % COSPLAY_PHOTOS.length, photo = COSPLAY_PHOTOS[normalized];
-    showDialog(`<div class="cosplay-lightbox" data-host="${photo.host}"><div class="lightbox-photo"><img src="${photo.src}" alt="${photo.name}, karakter asli Bipy"></div><div class="lightbox-caption"><div><span class="eyebrow">BIPY COLLECTION \xB7 ${normalized + 1} / 35</span><h2>${photo.name}</h2><p>Gambar karakter dari koleksi yang disediakan.</p></div><div><button type="button" class="subtle" id="galleryPrevious" aria-label="Bipy sebelumnya">\u2190</button><button type="button" class="subtle" id="galleryNext" aria-label="Bipy berikutnya">\u2192</button></div></div></div>`);
-    el("#dialog").dataset.hostTheme = photo.host;
-    bind("#galleryPrevious", () => openPhoto(index - 1));
-    bind("#galleryNext", () => openPhoto(index + 1));
+  function cosplayGalleryMarkup() {
+    return `<section class="fan-preview-gallery" aria-labelledby="galleryTitle"><div class="section-heading"><div><span class="eyebrow">A MOMENT TO REMEMBER</span><h2 id="galleryTitle">Cerita kecil. Kesan yang tinggal.</h2><p>Intip momen bersama Zoro dan Sanji. Pilih sesuai kenyamananmu.</p></div><div class="preview-host-switch"><button type="button" data-preview-host="zoro" aria-pressed="true">Zoro</button><button type="button" data-preview-host="sanji" aria-pressed="false">Sanji</button></div></div><div id="previewCards" class="fan-preview-grid">${previewCards()}</div><p class="preview-disclaimer">Pratinjau ilustrasi dengan gerak dekoratif, bukan rekaman atau animasi tubuh manusia. Versi tanpa kontak tersedia.</p></section>`;
+  }
+  function bindPreviewCards() {
+    bind("[data-preview]", (event) => {
+      const m = PREVIEWS[Number(event.currentTarget.dataset.preview)];
+      showDialog(`<section class="fan-preview-modal"><span class="eyebrow">${hostName(previewHost)} \xB7 MOMEN PILIHANMU</span><div class="fan-preview-modal-art" role="img" aria-label="Ilustrasi ${m.name} ${hostName(previewHost)}" style="${poseStyle(previewHost, m.id)}"></div><h2>${m.name}</h2><p>${m.description}</p><small>Aktivitas mengikuti kenyamanan bersama. Ilustrasi bergerak dekoratif.</small></section>`);
+    });
   }
   function bindCosplayGallery() {
-    bind("[data-gallery-photo]", (event) => openPhoto(Number(event.currentTarget.dataset.galleryPhoto)));
+    bindPreviewCards();
+    bind("[data-preview-host]", (event) => {
+      previewHost = event.currentTarget.dataset.previewHost || "zoro";
+      el("#previewCards").innerHTML = previewCards();
+      document.querySelectorAll("[data-preview-host]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.previewHost === previewHost)));
+      bindPreviewCards();
+    });
   }
 
   // src/game-audio.ts
@@ -35489,7 +35500,7 @@ void main() {
 
   // src/fan-v5.ts
   function fanActivityStage(host, momentId = "offering", name = "Pilih ceritamu") {
-    return `<section class="fan-activity-stage" data-activity-host="${host === "sanji" ? "sanji" : "zoro"}" aria-label="Kartu momen ${escape(name)}"><div class="fan-activity-glow" aria-hidden="true"></div><div class="fan-activity-petals" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fan-activity-art pose-art" role="img" aria-label="Karakter Bipy untuk ${escape(name)}" style="background-image:url('${momentImage(momentId)}')"></div><div class="fan-activity-copy"><span class="eyebrow">CERITA DARI TAMAN</span><h2>${escape(name)}</h2><p>Bersama ${hostName(host)}</p><small>Karakter Bipy \xB7 momen mengikuti deskripsi & kenyamananmu</small></div><span class="fan-activity-spark" aria-hidden="true">\u2726</span></section>`;
+    return `<section class="fan-activity-stage" data-activity-host="${host === "sanji" ? "sanji" : "zoro"}" aria-label="Kartu momen ${escape(name)}"><div class="fan-activity-glow" aria-hidden="true"></div><div class="fan-activity-petals" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fan-activity-art pose-art" role="img" aria-label="Ilustrasi pose untuk ${escape(name)}" style="${poseStyle(host, momentId)}"></div><div class="fan-activity-copy"><span class="eyebrow">CERITA DARI TAMAN</span><h2>${escape(name)}</h2><p>Bersama ${hostName(host)}</p><small>Ilustrasi aktivitas \xB7 ikuti kenyamanan bersama</small></div><span class="fan-activity-spark" aria-hidden="true">\u2726</span></section>`;
   }
 
   // src/home-view.ts
@@ -35498,20 +35509,20 @@ void main() {
     return `<span class="gl-sling-art" aria-hidden="true"><i class="gl-flight-path"></i><i class="gl-orbit gl-orbit-one"></i><i class="gl-orbit gl-orbit-two"></i><img class="gl-sling-zoro" src="${bipyImage(2)}" alt=""><img class="gl-sling-sanji" src="${bipyImage(14)}" alt=""><img class="gl-sling-luffy" src="${bipyImage(27)}" alt=""><span class="gl-impact">\u2726</span></span>`;
   }
   function rouletteArt() {
-    return `<span class="gl-roulette-art mini-portraits" aria-hidden="true"><span class="gl-wheel"><i></i><b>\u2726</b></span><span class="gl-photo gl-photo-zoro"><img data-host-photo="zoro" src="${hostImage("zoro")}" alt=""><small>Festival taman</small></span><span class="gl-photo gl-photo-sanji"><img data-host-photo="sanji" src="${hostImage("sanji")}" alt=""><small>Festival warna</small></span><span class="gl-wheel-spark">\u2727</span></span>`;
+    return `<span class="gl-roulette-art mini-portraits" aria-hidden="true"><span class="gl-wheel"><i></i><b>\u2726</b></span><span class="gl-photo gl-photo-zoro"><img data-host-photo="zoro" src="/assets/hosts/zoro-1.jpg" alt=""><small>@limcosfit</small></span><span class="gl-photo gl-photo-sanji"><img data-host-photo="sanji" src="/assets/hosts/sanji-1.webp" alt=""><small>@gelardino99</small></span><span class="gl-wheel-spark">\u2727</span></span>`;
   }
   function pickArt() {
-    return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">BLOOM</span><span class="gl-pick-name gl-pick-name-sanji">SPARK</span><img class="gl-pick-zoro" src="${hostImage("zoro")}" alt=""><img class="gl-pick-sanji" src="${hostImage("sanji")}" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
+    return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">ZORO</span><span class="gl-pick-name gl-pick-name-sanji">SANJI</span><img class="gl-pick-zoro" src="${hostImage("zoro")}" alt=""><img class="gl-pick-sanji" src="${hostImage("sanji")}" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
   }
   function homeHeroMarkup() {
     return `<section class="hero home-hero" data-theme="zoro" aria-labelledby="homeTitle">
     <div class="festival-garden-backdrop" aria-hidden="true"></div>
     <div class="gl-hero-shade" aria-hidden="true"></div><div class="gl-hero-grain" aria-hidden="true"></div>
     <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BIPY BLOOM FESTIVAL</div><h1 id="homeTitle">Mekar bersama.<br><em>Rayakan serunya.</em></h1><p>Satu taman, banyak kejutan.<br>Petualangan serumu dimulai di sini.</p><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
-    <div class="gl-hero-stage" aria-label="Karakter asli Bipy Bloom dan Bipy Spark dalam taman festival">
+    <div class="gl-hero-stage" aria-label="Foto cosplay Zoro dan Sanji bersama maskot Bipy">
       <div class="gl-stage-halo" aria-hidden="true"></div><span class="gl-stage-star gl-star-one" aria-hidden="true">\u2727</span><span class="gl-stage-star gl-star-two" aria-hidden="true">\u2726</span>
-      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="${hostImage("zoro")}" alt="Karakter Bipy Bloom bertudung tulip dengan mahkota"><img class="gl-hero-companion" src="${bipyImage(2)}" alt="Bipy Wizard bertopi bintang"><span class="gl-host-caption"><small>BLOOM YOUR WAY</small><b>Bipy Bloom</b><span>Festival taman <i>\xB7 Bipy original</i></span></span></div>
-      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="${hostImage("sanji")}" alt="Karakter Bipy Spark dengan tanduk pelangi"><img class="gl-hero-companion" src="${bipyImage(14)}" alt="Bipy Melody dengan headphone"><span class="gl-host-caption"><small>A LITTLE MAGIC</small><b>Bipy Spark</b><span>Festival warna <i>\xB7 Bipy original</i></span></span></div>
+      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="/assets/hosts/zoro-cutout-v4.png" alt="Foto cosplay Zoro oleh limcosfit, latar dihapus"><img class="gl-hero-companion" src="/assets/hosts/bipy-zoro.png" alt="Bipy bertema Zoro"><span class="gl-host-caption"><small>THE SWORDSMAN</small><b>Zoro</b><span>@limcosfit <i>\xB7 Foto cosplay</i></span></span></div>
+      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="/assets/hosts/sanji-cutout-v4.png" alt="Foto cosplay Sanji oleh gelardino99, latar dihapus"><img class="gl-hero-companion" src="/assets/hosts/bipy-sanji.png" alt="Bipy bertema Sanji"><span class="gl-host-caption"><small>THE GENTLEMAN</small><b>Sanji</b><span>@gelardino99 <i>\xB7 Foto cosplay</i></span></span></div>
       <div class="gl-scene-markers" aria-hidden="true"><span class="is-active"></span><span></span></div>
     </div>
     <aside id="registrationGuide" class="registration-guide" aria-labelledby="registrationTitle"><span class="registration-kicker">KENALAN DULU, YUK</span><h2 id="registrationTitle">Mulai dari aplikasi Bpedia.</h2><div class="registration-body"><a id="appDownloadQR" class="registration-qr" href="https://beautypediaofc.onelink.me/hebt/9fer7r7y" target="_blank" rel="noopener" aria-label="Buka tautan unduh aplikasi Bpedia untuk Android atau iPhone"><span class="registration-qr-label">PINDAI UNTUK UNDUH</span><img src="/assets/brand/bpedia-app-qr.png" width="410" height="410" alt="Kode QR tautan resmi unduh aplikasi Bpedia"><span class="registration-qr-note">Android & iPhone <i>\u2197</i></span></a><ol><li><span>01</span><div><b>Unduh & buka aplikasinya</b><small>Tersedia di Android dan iPhone.</small></div></li><li><span>02</span><div><b>Mulai pendaftaran akun</b><small>Buka halaman akun di aplikasi.</small></div></li><li><span>03</span><div><b>Lengkapi pendaftaran</b><small>Ikuti petunjuk dan verifikasi di aplikasi.</small></div></li></ol></div><div class="registration-links"><a href="https://play.google.com/store/apps/details?id=com.wot.beautypedia" target="_blank" rel="noopener">Google Play \u2197</a><a href="https://apps.apple.com/id/app/bpedia/id6751265630" target="_blank" rel="noopener">App Store \u2197</a></div></aside>
@@ -35521,14 +35532,14 @@ void main() {
     return `<section class="modes home-modes" aria-labelledby="modesTitle"><div class="section-heading"><div><div class="eyebrow">PILIH PETUALANGANMU</div><h2 id="modesTitle">Tiga cara bikin harimu seru.</h2></div><span class="gl-section-aside">Pilih cara mainmu <span>\u2199</span></span></div><div class="gl-mode-grid">
     <button class="gl-mode-card gl-mode-sling" data-mode="play" aria-label="Main Bipy Sling, tantangan ketapel"><span class="gl-mode-kicker"><b>01</b> POINT CHALLENGE</span>${slingArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP50.000</span><h3>Bipy Sling!</h3><p>3 Bipy, satu kesempatan.<br>Hadiah fisik atau voucher.</p><span class="gl-mode-footer"><span>Mulai tantangan</span><i>${arrow}</i></span></span></button>
     <button class="gl-mode-card gl-mode-roulette" data-mode="roulette" aria-label="Main Roulette Fanservice, buka kartu keberuntungan"><span class="gl-mode-kicker"><b>02</b> LUCKY MOMENT</span>${rouletteArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP100.000</span><h3>Roulette Fanservice</h3><p>Gacha empat momen normal.<br>Satu putaran, satu kejutan.</p><span class="gl-mode-footer"><span>Buka ceritamu</span><i>${arrow}</i></span></span></button>
-    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Bipy Bloom atau Bipy Spark"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP150.000</span><h3>Pilih Momenmu</h3><p>Pilih tepat satu momen.<br>Spesial atau normal, sesukamu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Karakter asli Bipy</span></button>
+    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Zoro atau Sanji"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP150.000</span><h3>Pilih Momenmu</h3><p>Pilih tepat satu momen.<br>Spesial atau normal, sesukamu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
   </div></section>`;
   }
   function adventureDialogMarkup() {
     return `<div class="adventure-dialog"><div class="gl-dialog-heading"><div class="eyebrow">YOUR NEXT CHAPTER</div><h2>Hari ini, kamu<br>mau jadi siapa?</h2><p>Pemburu hadiah, si paling beruntung,<br>atau sutradara ceritamu sendiri.</p></div><div class="gl-adventure-grid">
     <button class="gl-adventure-card gl-mode-sling" type="button" data-adventure="play"><span class="gl-dialog-number">01 <span>THE CHALLENGER</span></span>${slingArt()}<span class="gl-adventure-copy"><small>UJI KEBERANIANMU</small><b>Bipy Sling!</b><span>Kendalikan ketapel dan kekuatan kru. Tembus pertahanan untuk meraih harta karun.</span><i>Mainkan tantangan ${arrow}</i></span></button>
-    <button class="gl-adventure-card gl-mode-roulette" type="button" data-adventure="roulette"><span class="gl-dialog-number">02 <span>THE LUCKY ONE</span></span>${rouletteArt()}<span class="gl-adventure-copy"><small>KEJUTAN UNTUKMU</small><b>Roulette Fanservice</b><span>Biarkan kartu memilih kejutan. Siapkan dirimu untuk momen bersama Bipy Bloom atau Bipy Spark.</span><i>Coba keberuntungan ${arrow}</i></span></button>
-    <button class="gl-adventure-card gl-mode-pick" type="button" data-adventure="pick"><span class="gl-dialog-number">03 <span>THE DIRECTOR</span></span>${pickArt()}<span class="gl-adventure-copy"><small>CERITAMU, PILIHANMU</small><b>Pilih Momenmu</b><span>Tentukan karakter favorit dan aktivitas pilihanmu. Buat momen yang terasa kamu banget.</span><i>Pilih momen favorit ${arrow}</i></span><span class="gl-illustration-label">Karakter asli Bipy</span></button>
+    <button class="gl-adventure-card gl-mode-roulette" type="button" data-adventure="roulette"><span class="gl-dialog-number">02 <span>THE LUCKY ONE</span></span>${rouletteArt()}<span class="gl-adventure-copy"><small>KEJUTAN UNTUKMU</small><b>Roulette Fanservice</b><span>Biarkan kartu memilih kejutan. Siapkan dirimu untuk momen bersama Zoro atau Sanji.</span><i>Coba keberuntungan ${arrow}</i></span></button>
+    <button class="gl-adventure-card gl-mode-pick" type="button" data-adventure="pick"><span class="gl-dialog-number">03 <span>THE DIRECTOR</span></span>${pickArt()}<span class="gl-adventure-copy"><small>CERITAMU, PILIHANMU</small><b>Pilih Momenmu</b><span>Tentukan karakter favorit dan aktivitas pilihanmu. Buat momen yang terasa kamu banget.</span><i>Pilih momen favorit ${arrow}</i></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
   </div><p class="gl-dialog-footnote">Satu pilihan, satu cerita baru. Siap mulai?</p></div>`;
   }
   function startHomeVisuals(root) {
@@ -35571,7 +35582,7 @@ void main() {
         photoIndex = (photoIndex + 1) % 3;
         document.querySelectorAll("[data-host-photo]").forEach((photo) => {
           const host = photo.dataset.hostPhoto;
-          if (host === "zoro" || host === "sanji") photo.src = bipyImage((host === "sanji" ? [13, 14, 27] : [3, 2, 22])[photoIndex]);
+          if (host === "zoro" || host === "sanji") photo.src = `/assets/hosts/${host}-${photoIndex + 1}.${host === "sanji" ? "webp" : "jpg"}`;
         });
       }, 4800);
     };
@@ -35596,10 +35607,10 @@ void main() {
   var battle = null;
   var session = null;
   var raf = 0;
-  var sound = localStorage.getItem("bipy-sound") !== "off";
+  var sound = true;
   var audio;
   var viewRevision = 0;
-  var purchaseCode = "";
+  var gameStartRequestId = crypto.randomUUID();
   var hostedBooth = false;
   var syncAvailable = true;
   var operatorPaused = false;
@@ -35646,28 +35657,13 @@ void main() {
       hostedBooth = Boolean(data.hostedBooth);
       syncAvailable = !data.hostedBooth || data.sync?.ready !== false;
       el("#modeBooth").disabled = !syncAvailable;
-      el("#modeBooth").title = syncAvailable ? "Bermain dengan struk terverifikasi" : "Google Sheets belum tersambung";
+      el("#modeBooth").title = syncAvailable ? "Mode Main \xB7 hasil tercatat" : "Google Sheets belum tersambung";
       applyOperatorSettings();
     }).catch(() => {
     });
   }, 5e3);
-  function authorizeAdventure(kind, proceed) {
-    if (demo) {
-      proceed();
-      return;
-    }
-    const minimum = kind === "play" ? 5e4 : kind === "roulette" ? 1e5 : 15e4;
-    showDialog(`<div class="purchase-entry"><span class="eyebrow">BERMAIN RESMI \xB7 VALIDASI BOOTH</span><h2>Tiket belanjamu,<br>petualanganmu.</h2><p>Minimal belanja <b>Rp${minimum.toLocaleString("id-ID")}</b>. Masukkan kode otorisasi yang diterbitkan petugas setelah struk diperiksa.</p><label>Kode otorisasi<input id="purchaseCode" autocomplete="off" spellcheck="false" placeholder="Kode dari petugas" value="${escape(purchaseCode)}"></label><p class="small">Satu struk untuk satu hasil. Hadiah dan momen mengikuti stok serta kuota yang tersedia.</p><button class="primary wide" id="confirmPurchase">Lanjutkan ke permainan \u2192</button></div>`);
-    bind("#confirmPurchase", () => {
-      purchaseCode = el("#purchaseCode").value.trim();
-      if (!purchaseCode) {
-        toast("Masukkan kode dari petugas.");
-        return;
-      }
-      el("#dialog").close();
-      proceed();
-    });
-    el("#purchaseCode").focus();
+  function authorizeAdventure(_kind, proceed) {
+    proceed();
   }
   var arena3d = null;
   var wheel3d = null;
@@ -35681,6 +35677,16 @@ void main() {
   bgm.loop = true;
   bgm.volume = 0.15;
   jingle.volume = 0.3;
+  function startEntryMusic() {
+    if (!sound || !operatorSound || operatorVolume === 0) return;
+    void bgm.play().then(() => {
+      document.documentElement.dataset.musicPlayback = "playing";
+    }).catch(() => {
+      document.documentElement.dataset.musicPlayback = "awaiting-gesture";
+    });
+  }
+  document.addEventListener("pointerdown", startEntryMusic, { passive: true });
+  document.addEventListener("keydown", startEntryMusic);
   function toggleSound() {
     sound = !sound;
     localStorage.setItem("bipy-sound", sound ? "on" : "off");
@@ -35741,7 +35747,7 @@ void main() {
   }
   function mode() {
     const badge = el("#modeBadge");
-    badge.setAttribute("aria-label", demo ? "Mode demo \xB7 tanpa klaim" : "Mode resmi \xB7 struk terverifikasi");
+    badge.setAttribute("aria-label", demo ? "Mode demo \xB7 tanpa klaim" : "Mode Main \xB7 hasil tercatat");
     const demoBtn = el("#modeDemo"), boothBtn = el("#modeBooth");
     demoBtn.setAttribute("aria-checked", String(demo));
     boothBtn.setAttribute("aria-checked", String(!demo));
@@ -35752,10 +35758,6 @@ void main() {
     if (next === demo) return;
     if (!next && !syncAvailable) {
       toast("Booth resmi dikunci: Google Sheets belum tersambung. Demo tetap dapat dimainkan.");
-      return;
-    }
-    if (!next && !booth && !hostedBooth) {
-      toast("Mode bermain memakai jalur booth. Aktifkan booth di browser ini dari panel admin.");
       return;
     }
     demo = next;
@@ -35780,7 +35782,7 @@ void main() {
     if (dialog.open) dialog.close();
     stopBattle();
     mode();
-    app.innerHTML = homeHeroMarkup() + `<section class="session-ribbon ${demo ? "is-demo" : "is-live"}" role="status"><b>${demo ? "DEMO \xB7 LATIHAN BEBAS" : "BOOTH \xB7 BERMAIN RESMI"}</b><span>${demo ? "Coba seluruh pengalaman. Hasil demo tidak dapat ditukar dan tidak mengurangi stok." : "Gunakan kode otorisasi struk dari petugas. Satu struk, satu hasil."}</span></section>` + homeModesMarkup() + cosplayGalleryMarkup() + `<section class="prize-preview"><div><div class="eyebrow">BEAUTY TREASURE</div><h2>Harta karun untukmu.</h2><p>Hadiah dijaga di dalam benteng. Lumpuhkan penjaganya, lalu sentuh hadiah.</p><button id="prizeList" class="text-button">Lihat semua hadiah \u2192</button></div><div class="prize-gallery"><button id="prizePause" class="subtle">Jeda hadiah \u2161</button><div class="prize-strip" tabindex="0" aria-label="Seluruh hadiah, geser untuk melihat">${config.products.filter((p) => p.enabled).map((p) => `<div><img src="${escape(p.image)}" alt="${escape(p.name)}"><span>${escape(p.name)}</span><b>Hadiah arena</b></div>`).join("")}</div></div></section>`;
+    app.innerHTML = homeHeroMarkup() + `<section class="session-ribbon ${demo ? "is-demo" : "is-live"}" role="status"><b>${demo ? "DEMO \xB7 LATIHAN BEBAS" : "MAIN \xB7 HASIL TERCATAT"}</b><span>${demo ? "Coba seluruh pengalaman. Hasil demo tidak dapat ditukar dan tidak mengurangi stok." : "Hasil Main dicatat otomatis. Pilih Demo untuk latihan tanpa klaim hadiah."}</span></section>` + homeModesMarkup() + cosplayGalleryMarkup() + `<section class="prize-preview"><div><div class="eyebrow">BEAUTY TREASURE</div><h2>Harta karun untukmu.</h2><p>Hadiah dijaga di dalam benteng. Lumpuhkan penjaganya, lalu sentuh hadiah.</p><button id="prizeList" class="text-button">Lihat semua hadiah \u2192</button></div><div class="prize-gallery"><button id="prizePause" class="subtle">Jeda hadiah \u2161</button><div class="prize-strip" tabindex="0" aria-label="Seluruh hadiah, geser untuk melihat">${config.products.filter((p) => p.enabled).map((p) => `<div><img src="${escape(p.image)}" alt="${escape(p.name)}"><span>${escape(p.name)}</span><b>Hadiah arena</b></div>`).join("")}</div></div></section>`;
     homeVisualCleanup = startHomeVisuals(app);
     syncFullscreenControls();
     bindCosplayGallery();
@@ -35822,6 +35824,7 @@ void main() {
     switch (kind) {
       case "play":
         authorizeAdventure(kind, () => {
+          gameStartRequestId = crypto.randomUUID();
           void play().catch((error) => {
             home();
             toast(error.message);
@@ -35852,24 +35855,31 @@ void main() {
   async function play() {
     coverArena();
     stopBattle();
-    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke taman">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="arena-session-label">${demo ? "DEMO \xB7 TANPA KLAIM HADIAH" : "RESMI \xB7 1 STRUK / 1 HASIL"}</div><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><div class="portrait-masthead"><div><span>THE TREASURE CHALLENGE</span><h2>Bidik. Terbang.<br>Rebut hadiahnya.</h2><p>Tiga Bipy untuk menembus pertahanan.</p></div><img src="${bipyImage(27)}" alt="Bipy Party"></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="portrait-console"><div class="portrait-console-title"><span>\u2726 MISI KRU</span><b>Hancurkan penjaga, sentuh petinya.</b></div><label>Sudut tembakan <input id="portraitAngle" type="range" min="0" max="359" value="30" aria-label="Sudut bidikan cepat"></label><label>Kekuatan <input id="portraitPower" type="range" min="20" max="100" value="80" aria-label="Kekuatan bidikan cepat"></label><div><button type="button" id="portraitAuto">\u2727 Bidik otomatis</button><button type="button" id="portraitLaunch">Lepaskan \u2197</button></div><p>Tarik Bipy di arena, atau gunakan penggeser.</p></div><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke taman dan keluar dari layar penuh">Kembali ke taman</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
+    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke taman">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="arena-session-label">${demo ? "DEMO \xB7 TANPA KLAIM HADIAH" : "MAIN \xB7 HASIL TERCATAT"}</div><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><div class="portrait-masthead"><div><span>THE TREASURE CHALLENGE</span><h2>Bidik. Terbang.<br>Rebut hadiahnya.</h2><p>Tiga Bipy untuk menembus pertahanan.</p></div><img src="${bipyImage(27)}" alt="Bipy Party"></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="portrait-console"><div class="portrait-console-title"><span>\u2726 MISI KRU</span><b>Hancurkan penjaga, sentuh petinya.</b></div><label>Sudut tembakan <input id="portraitAngle" type="range" min="0" max="359" value="30" aria-label="Sudut bidikan cepat"></label><label>Kekuatan <input id="portraitPower" type="range" min="20" max="100" value="80" aria-label="Kekuatan bidikan cepat"></label><div><button type="button" id="portraitAuto">\u2727 Bidik otomatis</button><button type="button" id="portraitLaunch">Lepaskan \u2197</button></div><p>Tarik Bipy di arena, atau gunakan penggeser.</p></div><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke taman dan keluar dari layar penuh">Kembali ke taman</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
     gameAudio = new GameAudio();
     gameAudio.setVolume(operatorVolume);
     gameAudio.setEnabled(sound && operatorSound);
     if (sound && operatorSound) void bgm.play().catch(() => {
     });
     bind("#arenaBack", home);
-    bind("#arenaRestart", () => play());
+    bind("#arenaRestart", () => {
+      gameStartRequestId = crypto.randomUUID();
+      return play();
+    });
     bind("#arenaSound", toggleSound);
     bind("#home", home);
     bind("#showPrizes", prizes);
-    bind("#restart", () => play());
+    bind("#restart", () => {
+      gameStartRequestId = crypto.randomUUID();
+      return play();
+    });
     bind("[data-hero]", (ev) => {
       hero = ev.currentTarget.dataset.hero;
       return play();
     });
     el("#level").addEventListener("change", () => {
       level = Number(el("#level").value);
+      gameStartRequestId = crypto.randomUUID();
       void play();
     });
     const settingsPanel = el("#playSettings"), settingsToggle = el("#settingsToggle");
@@ -35881,7 +35891,7 @@ void main() {
     bind("#settingsToggle", () => setSettings(settingsPanel.hidden));
     bind("#settingsClose", () => setSettings(false));
     const canvas = el("#game"), ownRevision = viewRevision;
-    const createdSession = await api("/api/game/start", { level, demo, purchaseCode });
+    const createdSession = await api("/api/game/start", { level, demo, requestId: gameStartRequestId });
     if (ownRevision !== viewRevision) return;
     session = createdSession;
     const crew = createdSession.crew || ["luffy", "chopper", "sanji"];
@@ -36142,6 +36152,7 @@ void main() {
     });
     bind("#again", () => {
       el("#dialog").close();
+      gameStartRequestId = crypto.randomUUID();
       return play();
     });
     bind("#resultHome", home);
@@ -36171,7 +36182,7 @@ void main() {
     });
   }
   function hostCards(list, selected, attr) {
-    return list.map((h) => `<button ${attr}="${escape(h.id)}" class="host-card ${h.id === selected ? "selected" : ""}"><img src="${hostImage(h.id)}" alt="Karakter asli ${hostName(h.id)}"><div><h3>${hostName(h.id)}</h3><span>${h.id === "sanji" ? "Warna, imajinasi & kejutan" : "Mekar dengan caramu"}</span></div></button>`).join("");
+    return list.map((h) => `<button ${attr}="${escape(h.id)}" class="host-card ${h.id === selected ? "selected" : ""}"><img src="${hostImage(h.id)}" alt="Ilustrasi seluruh tubuh ${hostName(h.id)}"><div><h3>${hostName(h.id)}</h3><span>${h.id === "sanji" ? "@gelardino99" : "@limcosfit"}</span></div></button>`).join("");
   }
   function fanservice(kind) {
     stopBattle();
@@ -36231,7 +36242,7 @@ void main() {
       }
       if (busy) return;
       if (!hostId) {
-        toast("Pilih Bipy Bloom atau Bipy Spark dulu.");
+        toast("Pilih Zoro atau Sanji dulu.");
         return;
       }
       busy = true;
@@ -36249,7 +36260,7 @@ void main() {
           wheel3d?.wind();
           btn.textContent = "Kartu sedang bergerak\u2026";
         }
-        const { ticket } = await api("/api/fanservice", { kind, hostId, fanId, demo, purchaseCode, requestId, alternative: withoutContact });
+        const { ticket } = await api("/api/fanservice", { kind, hostId, fanId, demo, requestId, alternative: withoutContact });
         if (ownRevision !== viewRevision) return;
         if (kind === "roulette") {
           const index = moments.findIndex((f) => f.id === ticket.itemId);
@@ -36310,7 +36321,7 @@ void main() {
     void enterFullscreen(app).then(() => wheel3d?.resize());
   }
   function poseArt(host, id, alternative = false) {
-    return `<div class="pose-art" role="img" aria-label="Karakter ${hostName(host)} untuk ${escape(config.fans.find((f) => f.id === id)?.name || id)}" style="background-image:url('${momentImage(id, alternative)}')"></div>`;
+    return `<div class="pose-art" role="img" aria-label="Karakter ${hostName(host)} untuk ${escape(config.fans.find((f) => f.id === id)?.name || id)}" style="${poseStyle(host, id, alternative)}"></div>`;
   }
   function syncFullscreenControls() {
     const active = Boolean(document.fullscreenElement || fallbackFullscreen);
@@ -36358,17 +36369,19 @@ void main() {
   bind("#modeDemo", () => setSessionDemo(true));
   bind("#modeBooth", () => setSessionDemo(false));
   bind("#sound", toggleSound);
-  bind("#credits", () => showDialog(`<h2>Di balik Bipy Bloom Festival</h2><p>Karakter Bipy: 35 gambar asli dari koleksi yang disediakan pemilik Bpedia. Desain ditampilkan sebagai ilustrasi karakter, bukan foto atau rekaman manusia.</p><p>Taman festival dan animasi kepala: aset kreatif Bipy. Produk dan karya voucher: aset Bpedia yang disediakan.</p><p>Arena interaktif: Three.js 0.180.0. Fisika: Matter.js 0.20.0. Musik dan efek menggunakan aset/prosedural audio proyek.</p>`));
+  bind("#credits", () => showDialog(`<h2>Di balik Bipy Bloom Festival</h2><p>Foto cosplay: referensi pengguna Zoro @limcosfit dan Sanji @gelardino99, fotografi @koga.imgn. Potret transparan diproses AI untuk penghapusan latar. Ilustrasi seluruh tubuh dan pose merupakan ilustrasi, bukan foto/rekaman baru atau rig manusia.</p><p>Ketapel: karakter asli Bipy dan taman festival. Pratinjau momen memakai animasi dekoratif antarmuka. Produk dan karya voucher: aset Bpedia yang disediakan.</p><p>Arena interaktif: Three.js 0.180.0. Fisika: Matter.js 0.20.0. Musik dan efek menggunakan aset/prosedural audio proyek.</p>`));
   api("/api/catalog").then((data) => {
     config = data.config;
     booth = data.booth;
     hostedBooth = Boolean(data.hostedBooth);
     syncAvailable = !data.hostedBooth || data.sync?.ready !== false;
     el("#modeBooth").disabled = !syncAvailable;
-    el("#modeBooth").title = syncAvailable ? "Bermain dengan struk terverifikasi" : "Google Sheets belum tersambung";
-    demo = !booth || !syncAvailable;
+    el("#modeBooth").title = syncAvailable ? "Mode Main \xB7 hasil tercatat" : "Google Sheets belum tersambung";
+    demo = false;
     applyOperatorSettings();
+    startEntryMusic();
     if (data.publicDemo) {
+      demo = true;
       el("#modeBooth").disabled = true;
       el("#modeBooth").style.display = "none";
       document.querySelector('[aria-label="Panel admin"]')?.remove();

@@ -75770,6 +75770,18 @@ __export(server_exports, {
 });
 module.exports = __toCommonJS(server_exports);
 
+// src/walkup-log.ts
+function walkupRows(state) {
+  const rows = [["play_id", "created", "mode", "session_id", "ticket_id", "status", "score", "source"]];
+  for (const play of state.walkups || []) {
+    const session = state.sessions.find((s) => s.id === play.sessionId), ticket = state.tickets.find((t) => t.id === play.ticketId || Boolean(play.sessionId && t.id === session?.ticketId));
+    if (session?.demo || ticket?.demo) continue;
+    const status = ticket ? ticket.status : session?.score !== void 0 ? (session.collected?.length || 0) > 0 ? "reward_pending" : "no_reward" : session ? "playing" : "started";
+    rows.push([play.id, play.created, play.mode, play.sessionId || "", ticket?.id || play.ticketId || "", status, session?.score ?? ticket?.score ?? "", play.source]);
+  }
+  return rows;
+}
+
 // src/crew.ts
 var CREW_IDS = ["luffy", "zoro", "nami", "usopp", "sanji", "chopper", "robin", "franky", "brook", "jinbe"];
 var CREW = {
@@ -75804,7 +75816,7 @@ var import_node_fs = __toESM(require("node:fs"));
 var import_node_crypto = require("node:crypto");
 var GAME8_SPREADSHEET = "1UZda6hAIu81ja2MVpx0Jxy2gCiZo-aysZ8P9qkEKq7M";
 var GAME8_PRIVATE_SPREADSHEET = "1y_1d9ThaamYb3usjwcErPyXbR52luBweqFqENGYxaPo";
-var names = ["Bipy Settings", "Bipy Claims", "Bipy Purchases", "Bipy Sync", "Bipy Inventory", "Bipy State"];
+var names = ["Bipy Settings", "Bipy Claims", "Bipy Purchases", "Bipy Sync", "Bipy Inventory", "Bipy State", "Bipy Plays"];
 var metadataCache = /* @__PURE__ */ new Map();
 function storage(options) {
   return { ...options, spreadsheetId: options.privateSpreadsheetId || process.env.BIPY_PRIVATE_SHEETS_ID || (options.spreadsheetId === GAME8_SPREADSHEET ? GAME8_PRIVATE_SPREADSHEET : options.spreadsheetId) };
@@ -75936,7 +75948,7 @@ async function ensure(options, config) {
       const p = reply.addSheet.properties;
       metadata.sheets.push({ properties: { ...p, gridProperties: { rowCount: 1e4, columnCount: 16 } } });
     }
-    const rows = { "Bipy Settings": settingsRows(config), "Bipy Claims": [["ticket_id", "code", "created", "mode", "prize_id", "prize_name", "host", "status", "demo", "receipt_id", "amount", "purchase_id"]], "Bipy Purchases": [["purchase_id", "code", "receipt_id", "amount", "mode", "created", "ticket_id"]], "Bipy Sync": [["operation_id", "time", "revision", "settings_sha256", "ticket_count", "purchase_count"]], "Bipy Inventory": [["kind", "id", "name", "allocated", "reserved_and_redeemed", "available", "weight", "enabled"]], "Bipy State": [["revision", "json_chunk", "sha256", "operation_id"]] };
+    const rows = { "Bipy Settings": settingsRows(config), "Bipy Claims": [["ticket_id", "code", "created", "mode", "prize_id", "prize_name", "host", "status", "demo", "receipt_id", "amount", "purchase_id", "source", "walkup_session_id"]], "Bipy Purchases": [["purchase_id", "code", "receipt_id", "amount", "mode", "created", "ticket_id"]], "Bipy Sync": [["operation_id", "time", "revision", "settings_sha256", "ticket_count", "purchase_count"]], "Bipy Inventory": [["kind", "id", "name", "allocated", "reserved_and_redeemed", "available", "weight", "enabled"]], "Bipy State": [["revision", "json_chunk", "sha256", "operation_id"]], "Bipy Plays": walkupRows({ walkups: [], sessions: [], tickets: [] }) };
     await api(options, ":batchUpdate", { requests: missing.flatMap((name) => {
       const sheetId = metadata.sheets.find((t) => t.properties.title === name).properties.sheetId;
       return [update(sheetId, rows[name]), { repeatCell: { range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: rows[name][0].length }, cell: { userEnteredFormat: { backgroundColor: { red: 0.93, green: 0.93, blue: 0.93 }, textFormat: { bold: true } } }, fields: "userEnteredFormat" } }, { updateDimensionProperties: { range: { sheetId, dimension: "COLUMNS", startIndex: 0, endIndex: rows[name][0].length }, properties: { pixelSize: 180 }, fields: "pixelSize" } }];
@@ -75952,7 +75964,7 @@ function inventoryRows(config, snapshot) {
   const normalIds = ["offering", "vow", "hug", "pat"], normalHeld = snapshot.tickets.filter((t) => !t.demo && t.status !== "cancelled" && normalIds.includes(t.itemId)).length, normalTotal = config.settings?.normalPoolTotal || 0;
   for (const kind of ["products", "fans", "hosts"]) for (const item of config[kind]) {
     let held = snapshot.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (kind === "hosts" ? t.hostId === item.id : t.itemId === item.id)).length;
-    if (kind === "products") held += snapshot.sessions.filter((s) => !s.demo && s.purchaseId && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || (s.collected?.length || 0) > 0) && s.rewardTargets?.some((t) => t.productId === item.id)).length;
+    if (kind === "products") held += snapshot.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || (s.collected?.length || 0) > 0) && s.rewardTargets?.some((t) => t.productId === item.id)).length;
     const available = Math.max(0, Math.min(item.total - held, kind === "fans" && normalIds.includes(item.id) ? normalTotal - normalHeld : 1e5));
     rows.push([kind, item.id, item.name, item.total, held, available, "weight" in item ? item.weight || 0 : 0, item.enabled]);
   }
@@ -75968,7 +75980,7 @@ async function projectPublic(options, inventory, config) {
   projectionCache.set(options.spreadsheetId, fingerprint(inventory));
 }
 async function readAll(options, publicOptions = options) {
-  const ranges = ["'Bipy Settings'!A1:H500", "'Bipy Claims'!A1:L10000", "'Bipy Purchases'!A1:G10000", "'Bipy Sync'!A1:F10000", "'Bipy Inventory'!A1:H500", "'Bipy State'!A1:F1000"];
+  const ranges = ["'Bipy Settings'!A1:H500", "'Bipy Claims'!A1:N10000", "'Bipy Purchases'!A1:G10000", "'Bipy Sync'!A1:F10000", "'Bipy Inventory'!A1:H500", "'Bipy State'!A1:F1000", "'Bipy Plays'!A1:H10000"];
   const query = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE" });
   for (const range of ranges) query.append("ranges", range);
   const result = await api(options, "/values:batchGet?" + query), all = result.valueRanges.map((range) => range.values || []);
@@ -76025,7 +76037,8 @@ async function syncSheets(snapshot, options) {
     const pulled = { config: parseSettings(all[0], snapshot.config, snapshot.tickets), tickets: structuredClone(snapshot.tickets), settingsHash: fingerprint(all[0]) };
     if (options.settingsHash && options.settingsHash !== pulled.settingsHash) problem("Pengaturan Sheet berubah saat transaksi. Coba lagi.", 409);
     const claims = all[1], purchases = all[2], history = all[3];
-    const operationId = (0, import_node_crypto.createHash)("sha256").update(JSON.stringify({ revision: snapshot.revision, tickets: snapshot.tickets, purchases: snapshot.purchases || [], settings: pulled.settingsHash })).digest("hex");
+    claims[0] = ["ticket_id", "code", "created", "mode", "prize_id", "prize_name", "host", "status", "demo", "receipt_id", "amount", "purchase_id", "source", "walkup_session_id"];
+    const operationId = (0, import_node_crypto.createHash)("sha256").update(JSON.stringify({ revision: snapshot.revision, tickets: snapshot.tickets, purchases: snapshot.purchases || [], walkups: snapshot.walkups || [], sessions: snapshot.sessions, settings: pulled.settingsHash })).digest("hex");
     if (remote && snapshot.revision === remote.revision && all[5][1]?.[3] !== operationId) problem("Revisi Google Sheets sudah dipakai transaksi berbeda", 409);
     const merge = (existing, next) => {
       const index = new Map(existing.slice(1).map((row, i) => [String(row[0]), i + 1]));
@@ -76038,11 +76051,14 @@ async function syncSheets(snapshot, options) {
       }
       return existing;
     };
-    merge(claims, pulled.tickets.filter((t) => !t.demo).map((t) => [t.id, t.code, t.created, t.kind, t.itemId, t.itemName, t.hostName || "", t.status, t.demo, t.receiptId || "", t.amount || 0, t.purchaseId || ""]));
+    merge(claims, pulled.tickets.filter((t) => !t.demo).map((t) => [t.id, t.code, t.created, t.kind, t.itemId, t.itemName, t.hostName || "", t.status, t.demo, t.receiptId || "", t.amount ?? "", t.purchaseId || "", t.source || "", t.walkupSessionId || ""]));
     merge(purchases, (snapshot.purchases || []).map((p) => [p.id, p.code, p.receiptId, p.amount, p.mode, p.created, p.ticketId || ""]));
+    const plays = all[6] || walkupRows({ walkups: [], sessions: [], tickets: [] });
+    plays[0] = walkupRows({ walkups: [], sessions: [], tickets: [] })[0];
+    merge(plays, walkupRows({ ...snapshot, tickets: pulled.tickets }).slice(1));
     const syncedAt = (/* @__PURE__ */ new Date()).toISOString();
     if (!history.some((row) => row[0] === operationId)) history.push([operationId, syncedAt, snapshot.revision, pulled.settingsHash, snapshot.tickets.filter((t) => !t.demo).length, (snapshot.purchases || []).length]);
-    if (claims.length > 1e4 || purchases.length > 1e4 || history.length > 1e4) problem("Sheet mencapai kapasitas sinkronisasi; arsipkan dahulu", 409);
+    if (plays.length > 1e4 || claims.length > 1e4 || purchases.length > 1e4 || history.length > 1e4) problem("Sheet mencapai kapasitas sinkronisasi; arsipkan dahulu", 409);
     if (fingerprint(await readRows(publicOptions, names[0], "H500")) !== pulled.settingsHash) problem("Sheet diubah saat sinkronisasi. Muat ulang.", 409);
     const effectiveConfig = options.pushConfig ? snapshot.config : pulled.config;
     const inventory = inventoryRows(effectiveConfig, { ...snapshot, tickets: pulled.tickets });
@@ -76054,7 +76070,7 @@ async function syncSheets(snapshot, options) {
     const intendedHash = options.pushConfig ? fingerprint(settingsRows(effectiveConfig)) : pulled.settingsHash;
     const stateRows = [["revision", "json_chunk", "sha256", "operation_id", "public_base_hash", "public_intended_hash"], ...chunks.map((chunk) => [snapshot.revision, chunk, sha, operationId, pulled.settingsHash, intendedHash])];
     while (stateRows.length < all[5].length) stateRows.push(["", "", "", ""]);
-    requests.push(update(metadata.sheets.find((t) => t.properties.title === names[5]).properties.sheetId, stateRows));
+    requests.push(update(metadata.sheets.find((t) => t.properties.title === names[5]).properties.sheetId, stateRows), update(metadata.sheets.find((t) => t.properties.title === names[6]).properties.sheetId, plays));
     await api(options, ":batchUpdate", { requests: [...requests, { deleteNamedRange: { namedRangeId: lockId } }] });
     const verified = await readRows(options, names[3], "F10000");
     if (!verified.some((row) => row[0] === operationId)) problem("Commit Google Sheets belum terverifikasi");
@@ -76498,7 +76514,7 @@ async function createApp(options = {}) {
   function demo(req, value) {
     if (value === true) return true;
     if (value !== false) fail("Pilih mode bermain");
-    if (PUBLIC_DEMO || !options.hostedBooth && !has(req, "bipy_booth", booths)) fail("Mode booth belum diaktifkan petugas", 403);
+    if (PUBLIC_DEMO) fail("Mode booth belum diaktifkan petugas", 403);
     return false;
   }
   async function body(req) {
@@ -76520,17 +76536,16 @@ async function createApp(options = {}) {
     res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     res.end(JSON.stringify(value));
   }
-  const localKey = import_node_path.default.join(process.env.USERPROFILE || "", ".config", "bipy-game8", "sheets-service-account.json");
-  const credentialsPath = process.env.BIPY_SHEETS_CREDENTIALS || (!options.hostedBooth && import_node_fs2.default.existsSync(localKey) ? localKey : import_node_path.default.join(DATA, "sheets-service-account.json"));
-  const syncEnabled = Boolean(options.hostedBooth || process.env.BIPY_SHEETS_CREDENTIALS || !PUBLIC_DEMO && DATA === import_node_path.default.join(ROOT, "data") && import_node_fs2.default.existsSync(credentialsPath));
+  const credentialsPath = process.env.BIPY_SHEETS_CREDENTIALS || import_node_path.default.join(DATA, "sheets-service-account.json");
+  const syncEnabled = Boolean(options.sheets || options.hostedBooth || process.env.BIPY_SHEETS_CREDENTIALS || !PUBLIC_DEMO && import_node_fs2.default.existsSync(credentialsPath));
   let lastPullAt = 0;
   let queue = Promise.resolve();
-  let syncStatus = { mode: syncEnabled ? "sheets" : "local", ready: !syncEnabled, lastSync: "", error: options.hostedBooth ? "Kredensial Google Sheets belum diperiksa" : "" };
+  let syncStatus = { mode: syncEnabled ? "sheets" : "local", ready: false, lastSync: "", error: options.hostedBooth ? "Kredensial Google Sheets belum diperiksa" : "" };
   const sheetsOptions = { spreadsheetId: process.env.BIPY_SHEETS_ID || GAME8_SPREADSHEET, credentialsPath };
   const demoStore = { state: structuredClone(initial), commit(next) {
     this.state = next;
   } };
-  const standaloneDemo = syncEnabled && !cloud ? new Engine2(demoStore) : null;
+  const standaloneDemo = !cloud ? new Engine2(demoStore) : null;
   const server = import_node_http.default.createServer(async (req, res) => {
     const previous = queue;
     let release;
@@ -76545,9 +76560,9 @@ async function createApp(options = {}) {
       let fingerprint3 = function() {
         return (0, import_node_crypto2.createHash)("sha256").update(JSON.stringify(state.config)).digest("hex");
       }, held2 = function(id, host3 = false) {
-        return state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (host3 ? t.hostId === id : t.itemId === id)).length + (!host3 ? state.sessions.filter((s) => !s.demo && s.purchaseId && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length)) && s.rewardTargets?.some((p) => p.productId === id)).length : 0);
+        return state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && (host3 ? t.hostId === id : t.itemId === id)).length + (!host3 ? state.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && Date.now() - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length)) && s.rewardTargets?.some((p) => p.productId === id)).length : 0);
       }, catalog2 = function() {
-        return { ...state.config, title: "Bipy Bloom Festival", products: state.config.products.map((p) => ({ ...p, available: Math.max(0, p.total - held2(p.id)) })), fans: state.config.fans.map((p) => ({ ...p, available: Math.max(0, Math.min(p.total - held2(p.id), ["offering", "vow", "hug", "pat"].includes(p.id) ? (state.config.settings?.normalPoolTotal ?? 100) - state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && ["offering", "vow", "hug", "pat"].includes(t.itemId)).length : 1e5)) })), hosts: state.config.hosts.map((p) => ({ ...p, ...p.id === "zoro" ? { name: "Bipy Bloom", image: "/assets/original-bipy/bipy-03.webp" } : p.id === "sanji" ? { name: "Bipy Spark", image: "/assets/original-bipy/bipy-14.webp" } : {}, available: Math.max(0, p.total - held2(p.id, true)) })) };
+        return { ...state.config, title: "Bipy Bloom Festival", products: state.config.products.map((p) => ({ ...p, available: Math.max(0, p.total - held2(p.id)) })), fans: state.config.fans.map((p) => ({ ...p, available: Math.max(0, Math.min(p.total - held2(p.id), ["offering", "vow", "hug", "pat"].includes(p.id) ? (state.config.settings?.normalPoolTotal ?? 100) - state.tickets.filter((t) => !t.demo && t.status !== "cancelled" && ["offering", "vow", "hug", "pat"].includes(t.itemId)).length : 1e5)) })), hosts: state.config.hosts.map((p) => ({ ...p, ...p.id === "zoro" ? { name: "Zoro", image: "/assets/hosts/zoro-1.jpg" } : p.id === "sanji" ? { name: "Sanji", image: "/assets/hosts/sanji-1.webp" } : {}, available: Math.max(0, p.total - held2(p.id, true)) })) };
       }, validateConfig2 = function(v) {
         const c = obj2(v);
         if (!Array.isArray(c.products) || !Array.isArray(c.fans) || !Array.isArray(c.hosts) || c.products.length > 100 || c.fans.length > 30 || c.hosts.length > 10) fail("Katalog terlalu besar");
@@ -76576,8 +76591,22 @@ async function createApp(options = {}) {
         const p = state.purchases?.find((p2) => p2.code === code);
         if (!p || p.mode !== mode) fail("Kode transaksi belum disahkan petugas", 403);
         return p;
+      }, walkup2 = function(value, mode) {
+        const key = str(value, 100);
+        if (!/^[a-zA-Z0-9-]{20,100}$/.test(key)) fail("ID permintaan tidak valid");
+        state.walkups ??= [];
+        const found = state.walkups.find((w) => w.requestId === key);
+        if (found) {
+          if (found.mode !== mode) fail("ID permintaan sudah digunakan mode lain", 409);
+          return found;
+        }
+        const item = { id: uuid(), requestId: key, mode, source: "walkup", created: (/* @__PURE__ */ new Date()).toISOString() };
+        state.walkups.push(item);
+        return item;
+      }, walkupFields2 = function(w) {
+        return w ? { source: "walkup", walkupSessionId: w.id } : {};
       }, purchaseFields2 = function(p) {
-        return p ? { purchaseId: p.id, receiptId: p.receiptId, amount: p.amount } : {};
+        return p ? { source: "purchase", purchaseId: p.id, receiptId: p.receiptId, amount: p.amount } : {};
       }, chooseProduct2 = function(isDemo) {
         const pool = catalog2().products.filter((p) => p.enabled && (isDemo || p.available > 0));
         const weights = pool.map((p) => state.config.settings?.weightMode === "stock" ? p.available || 0 : p.weight ?? 1);
@@ -76591,7 +76620,7 @@ async function createApp(options = {}) {
         return t;
       }, session2 = function(v) {
         const s = state.sessions.find((s2) => s2.id === v);
-        if (!s || Date.now() - s.created > 2 * 60 * 60 * 1e3 && !s.purchaseId) fail("Sesi tidak ditemukan atau kedaluwarsa");
+        if (!s || Date.now() - s.created > 2 * 60 * 60 * 1e3 && !s.purchaseId && !s.walkupSessionId) fail("Sesi tidak ditemukan atau kedaluwarsa");
         return s;
       }, sessionMode2 = function(req2, s) {
         if (!s.demo) demo(req2, false);
@@ -76599,7 +76628,7 @@ async function createApp(options = {}) {
         if (!t) fail("Tiket tidak ditemukan", 404);
         return { ticket: t, id: t.id, demo: t.demo };
       };
-      var fingerprint2 = fingerprint3, held = held2, catalog = catalog2, validateConfig = validateConfig2, purchase = purchase2, purchaseFields = purchaseFields2, chooseProduct = chooseProduct2, ticket = ticket2, session = session2, sessionMode = sessionMode2, ticketResult = ticketResult2;
+      var fingerprint2 = fingerprint3, held = held2, catalog = catalog2, validateConfig = validateConfig2, purchase = purchase2, walkup = walkup2, walkupFields = walkupFields2, purchaseFields = purchaseFields2, chooseProduct = chooseProduct2, ticket = ticket2, session = session2, sessionMode = sessionMode2, ticketResult = ticketResult2;
       const host2 = req.headers.host || "";
       if (publicOrigin ? host2 !== publicOrigin.host : !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host2)) fail("Host tidak diizinkan", 403);
       const url = new URL(req.url || "/", `http://${host2}`), route = url.pathname;
@@ -76611,17 +76640,17 @@ async function createApp(options = {}) {
         b = await body(req);
       }
       const visitorEngine = route.startsWith("/api/") ? cloud ? cloud.engineFor(req, engine) : standaloneDemo : null;
-      const visitorRequest = syncEnabled && (b.demo === true && ["/api/game/start", "/api/fanservice"].includes(route) || ["/api/game/finish", "/api/game/claim"].includes(route) && visitorEngine?.state.sessions.some((s) => s.id === b.id));
+      const visitorRequest = Boolean(visitorEngine) && (b.demo === true && ["/api/game/start", "/api/fanservice"].includes(route) || ["/api/game/finish", "/api/game/claim"].includes(route) && visitorEngine?.state.sessions.some((s) => s.id === b.id));
       const selectedEngine = visitorEngine && (PUBLIC_DEMO || visitorRequest) ? visitorEngine : engine;
       if (route.startsWith("/api/admin/") && route !== "/api/admin/login") admin(req);
-      if (req.method === "POST" && b.demo === false && ["/api/game/start", "/api/fanservice"].includes(route) && !/^BELI-[A-F0-9]{12}$/.test(String(b.purchaseCode))) fail("Kode transaksi belum disahkan petugas", 403);
       const state = structuredClone(selectedEngine.state);
       let settingsHash;
-      const official = syncEnabled && !visitorRequest && !PUBLIC_DEMO;
+      const directOfficial = req.method === "POST" && !visitorRequest && !PUBLIC_DEMO && (b.demo === false && !b.purchaseCode && ["/api/game/start", "/api/fanservice"].includes(route) || ["/api/game/finish", "/api/game/claim"].includes(route) && state.sessions.some((s) => s.id === b.id && s.walkupSessionId));
+      const official = (syncEnabled || directOfficial) && !visitorRequest && !PUBLIC_DEMO;
       const mutates = req.method === "POST" && !["/api/admin/login", "/api/admin/logout", "/api/admin/booth", "/api/admin/upload"].includes(route);
       if (official && (mutates || route === "/api/admin/sync" || (route === "/api/admin/state" || route === "/api/catalog") && Date.now() - lastPullAt >= 5e3)) {
         try {
-          const pulled = await readSheetsState(state, sheetsOptions);
+          const pulled = await (options.sheets?.read || readSheetsState)(state, sheetsOptions);
           if (pulled.recoveredState) Object.assign(state, pulled.recoveredState);
           state.config = pulled.config;
           state.tickets = pulled.tickets;
@@ -76644,7 +76673,7 @@ async function createApp(options = {}) {
         }
         if (official) {
           try {
-            const synced = await syncSheets(state, { ...sheetsOptions, settingsHash, pushConfig: route === "/api/admin/config" });
+            const synced = await (options.sheets?.sync || syncSheets)(state, { ...sheetsOptions, settingsHash, pushConfig: route === "/api/admin/config" });
             state.config = synced.config;
             state.tickets = synced.tickets;
             lastPullAt = Date.now();
@@ -76736,18 +76765,20 @@ async function createApp(options = {}) {
           }
         }
         if (route === "/api/game/start") {
-          const isDemo = demo(req, b.demo), authorized = isDemo ? void 0 : purchase2(b.purchaseCode, "product");
+          const isDemo = demo(req, b.demo), authorized = isDemo || !b.purchaseCode ? void 0 : purchase2(b.purchaseCode, "product"), walk = !isDemo && !authorized ? walkup2(b.requestId, "product") : void 0;
           if (state.config.settings?.paused) fail("Permainan dijeda petugas", 409);
           if (authorized?.ticketId) fail("Transaksi sudah mendapat hadiah", 409);
+          if (walk?.sessionId) return send(res, session2(walk.sessionId));
           if (authorized?.sessionId) return send(res, session2(authorized.sessionId));
           const level = integer(b.level, 2), crew = crewDeck((0, import_node_crypto2.randomInt)(10)), hero = crew[0];
           const selected = chooseProduct2(isDemo);
           const rewardTargets = Array.from({ length: 3 }, (_2, slot) => ({ slot, productId: selected.id, name: selected.name, image: selected.image }));
-          state.sessions = state.sessions.filter((s2) => s2.purchaseId || Date.now() - s2.created < 2 * 36e5);
+          state.sessions = state.sessions.filter((s2) => s2.purchaseId || s2.walkupSessionId || Date.now() - s2.created < 2 * 36e5);
           if (state.sessions.length > 2e3) fail("Terlalu banyak sesi aktif", 429);
-          const s = { purchaseId: authorized?.id, id: uuid(), level, hero, crew, rewardTargets, rulesVersion: 3, demo: isDemo, created: Date.now() };
+          const s = { walkupSessionId: walk?.id, purchaseId: authorized?.id, id: uuid(), level, hero, crew, rewardTargets, rulesVersion: 3, demo: isDemo, created: Date.now() };
           state.sessions.push(s);
           if (authorized) authorized.sessionId = s.id;
+          if (walk) walk.sessionId = s.id;
           await save();
           return send(res, s);
         }
@@ -76773,22 +76804,24 @@ async function createApp(options = {}) {
           if (s.score === void 0) fail("Permainan belum selesai");
           const p = catalog2().products.find((p2) => p2.id === b.productId && p2.enabled);
           if (!p || !s.rewardTargets?.some((target) => target.productId === p.id && s.collected?.includes(target.slot))) fail("Hadiah ini belum disentuh Bipy");
-          if (!s.demo && p.available < 1 && (!s.purchaseId || Date.now() - s.created >= 2 * 36e5)) fail("Hadiah sudah habis", 409);
+          if (!s.demo && p.available < 1 && (!(s.purchaseId || s.walkupSessionId) || Date.now() - s.created >= 2 * 36e5)) fail("Hadiah sudah habis", 409);
           const authorized = s.demo ? void 0 : state.purchases?.find((p2) => p2.id === s.purchaseId);
-          if (!s.demo && (!authorized || authorized.ticketId)) fail("Transaksi sudah dipakai atau tidak sah", 409);
-          const t = ticket2({ ...purchaseFields2(authorized), voucherCode: p.voucherCode, minimumPurchase: p.minimumPurchase, kind: "product", itemId: p.id, itemName: p.name, image: p.image, demo: s.demo, score: s.score });
+          const walk = s.walkupSessionId ? state.walkups?.find((w) => w.id === s.walkupSessionId) : void 0;
+          if (!s.demo && (!authorized && !walk || authorized?.ticketId || walk?.ticketId)) fail("Transaksi sudah dipakai atau tidak sah", 409);
+          const t = ticket2({ ...purchaseFields2(authorized), ...walkupFields2(walk), voucherCode: p.voucherCode, minimumPurchase: p.minimumPurchase, kind: "product", itemId: p.id, itemName: p.name, image: p.image, demo: s.demo, score: s.score });
           s.ticketId = t.id;
           if (authorized) authorized.ticketId = t.id;
+          if (walk) walk.ticketId = t.id;
           await save();
           return send(res, ticketResult2(t));
         }
         if (route === "/api/fanservice") {
           const isDemo = demo(req, b.demo), key = str(b.requestId, 100);
           if (!/^[a-zA-Z0-9-]{20,100}$/.test(key)) fail("ID permintaan tidak valid");
-          const authorized = isDemo ? void 0 : purchase2(b.purchaseCode, b.kind === "pick" ? "pick" : "roulette");
+          const authorized = isDemo || !b.purchaseCode ? void 0 : purchase2(b.purchaseCode, b.kind === "pick" ? "pick" : "roulette"), walk = !isDemo && !authorized ? walkup2(b.requestId, b.kind === "pick" ? "pick" : "roulette") : void 0;
           if (state.requests[key]) {
             const prior = state.tickets.find((t2) => t2.id === state.requests[key]);
-            if (prior?.demo !== isDemo || !isDemo && prior?.purchaseId !== authorized?.id) fail("ID permintaan sudah dipakai transaksi lain", 409);
+            if (prior?.kind !== b.kind || prior?.demo !== isDemo || !isDemo && (authorized ? prior?.purchaseId !== authorized.id : prior?.walkupSessionId !== walk?.id)) fail("ID permintaan sudah dipakai transaksi lain", 409);
             return send(res, ticketResult2(prior));
           }
           if (state.config.settings?.paused) fail("Permainan dijeda petugas", 409);
@@ -76806,17 +76839,18 @@ async function createApp(options = {}) {
             fan = weighted.find((f) => (choice -= f.weight) < 0);
           } else fail("Mode tidak dikenal");
           if (!fan) fail("Fanservice sudah habis", 409);
-          const t = ticket2({ ...purchaseFields2(authorized), kind: b.kind, itemId: fan.id, itemName: fan.name, image: host3.image, hostId: host3.id, hostName: host3.name, demo: isDemo, alternative: b.alternative === true, description: b.alternative === true ? fan.alternative : fan.description });
+          const t = ticket2({ ...purchaseFields2(authorized), ...walkupFields2(walk), kind: b.kind, itemId: fan.id, itemName: fan.name, image: host3.image, hostId: host3.id, hostName: host3.name, demo: isDemo, alternative: b.alternative === true, description: b.alternative === true ? fan.alternative : fan.description });
           state.requests[key] = t.id;
           if (authorized) authorized.ticketId = t.id;
+          if (walk) walk.ticketId = t.id;
           await save();
           return send(res, ticketResult2(t));
         }
         fail("Endpoint tidak ditemukan", 404);
       }
       if (req.method !== "GET") fail("Metode tidak didukung", 405);
-      if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO && (Boolean(options.hostedBooth) || has(req, "bipy_booth", booths)), publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
-      if (route === "/api/health") return send(res, { ok: true, version: "8.0.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO, publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/health") return send(res, { ok: true, version: "8.1.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
       if (route === "/api/admin/sync") {
         admin(req);
         return send(res, { sync: syncStatus });
@@ -76827,7 +76861,7 @@ async function createApp(options = {}) {
       }
       if (route === "/api/admin/state") {
         admin(req);
-        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
+        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], walkups: state.walkups || [], plays: walkupRows(state), sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
       }
       if (route === "/api/admin/history.xlsx") {
         admin(req);
@@ -76856,7 +76890,9 @@ async function createApp(options = {}) {
         const purchases = book.addWorksheet("Transaksi");
         purchases.addRow(["ID", "Struk", "Belanja", "Mode", "Tiket", "Waktu"]);
         for (const p of state.purchases || []) purchases.addRow([p.id, p.receiptId, p.amount, p.mode, p.ticketId, p.created]);
-        const widths = { Persediaan: [20, 27, 10, 10, 10, 13, 18, 18], Fanservice: [20, 38, 12, 14, 12, 12], Host: [18, 20, 25, 14, 12, 12], Pengaturan: [30, 68], Tiket: [20, 20, 17, 13, 28, 14, 14, 9, 25], Transaksi: [24, 22, 18, 15, 24, 25] };
+        const plays = book.addWorksheet("Permainan");
+        plays.addRows(walkupRows(state));
+        const widths = { Permainan: [24, 25, 15, 24, 24, 20, 12, 15], Persediaan: [20, 27, 10, 10, 10, 13, 18, 18], Fanservice: [20, 38, 12, 14, 12, 12], Host: [18, 20, 25, 14, 12, 12], Pengaturan: [30, 68], Tiket: [20, 20, 17, 13, 28, 14, 14, 9, 25], Transaksi: [24, 22, 18, 15, 24, 25] };
         for (const sheet of book.worksheets) {
           const sizes = widths[sheet.name];
           sheet.columns.forEach((column, index) => {

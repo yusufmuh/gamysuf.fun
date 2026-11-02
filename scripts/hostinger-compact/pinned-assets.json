@@ -1,0 +1,1592 @@
+{
+  "version": 1,
+  "repository": "yusufmuh/gamysuf.fun",
+  "commit": "6388bfda180f397ca199cd210e62d57473b936a3",
+  "assets": [
+    {
+      "path": "hub/public/assets/audio/bpedia-jingle.mp3",
+      "bytes": 512878,
+      "sha256": "3fdbf36536fc36aea0d9838f6e338c696b7e47d3b5277a6ca03eb4a58e398674"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-champion.png",
+      "bytes": 1591295,
+      "sha256": "a6454a192ddf3cdfde3f06a17bef10a7844beab74cd9b885f534aefc3e660328"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-collector.png",
+      "bytes": 812047,
+      "sha256": "0a6511feb26aa8bb98a558ea2d85efcd458cdf91b04a11a6f2d24ff6ebc007b2"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-explorer.png",
+      "bytes": 896261,
+      "sha256": "c300f831718c618c324ee835a1f0410fccb359c018268c3f334b19772b8fc0c7"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-stand.png",
+      "bytes": 1177550,
+      "sha256": "0b1a17a47cabd08fb84e8f2a06878d928f0ce35cf0b40376de79df64f54a41c0"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-star.png",
+      "bytes": 1147829,
+      "sha256": "731be771a90bf289aa061fd703a1b766a4212aa28bab99b211f0997c6e7a13a0"
+    },
+    {
+      "path": "hub/public/assets/avatars/character-wave.png",
+      "bytes": 1159835,
+      "sha256": "89c840ed98351f790d99b54d4af1f69711adf1a491f3eac74542a7f797cd9bb8"
+    },
+    {
+      "path": "hub/public/assets/brand/bipy-peek.png",
+      "bytes": 248834,
+      "sha256": "2ebf334a88aab45d9475503c8deabdb9c8790228c8285dfbcb7c4447f60cfe17"
+    },
+    {
+      "path": "hub/public/assets/brand/bipy-wave.png",
+      "bytes": 150693,
+      "sha256": "23df8c221f8695f27cd518b32f39aa8679aae51a8c116bf09c7c33b1baa9d07e"
+    },
+    {
+      "path": "hub/public/assets/brand/bipy-wink.png",
+      "bytes": 189481,
+      "sha256": "8c71788ce9e8c253182a7587015ee8ab1ffd1e6721a67148a702e5a3fadfa0a1"
+    },
+    {
+      "path": "hub/public/assets/brand/bpedia-pink.png",
+      "bytes": 778038,
+      "sha256": "2299a61ee4178aeb22e65ee443bea26855fedc4c83c63c282d0847e39e3c2c8f"
+    },
+    {
+      "path": "hub/public/assets/brand/bpedia-white.png",
+      "bytes": 280075,
+      "sha256": "9f292f6d65e2d052d7280aa4aa55f2783771bc608152a84e0069108ff38151da"
+    },
+    {
+      "path": "hub/public/assets/brand/gamysuf-3d-dark.png",
+      "bytes": 924679,
+      "sha256": "f1b77a13fdf200d1c680b49e5051dded27dc9f189c1d3663ef686351c56fae71"
+    },
+    {
+      "path": "hub/public/assets/brand/gamysuf-3d-light.png",
+      "bytes": 941492,
+      "sha256": "99f58ab723bd8dbeea5ba3525a50bd9efd8a63e19bed3ef6984cf1f9873e9113"
+    },
+    {
+      "path": "hub/public/assets/brand/gamysuf-arcade-logo-v2.png",
+      "bytes": 472151,
+      "sha256": "c7cb9ce8e60217f17d475dbfa09e147a0869a6fedc3101cd88fc77c284121fe3"
+    },
+    {
+      "path": "hub/public/assets/covers/drop.jpg",
+      "bytes": 152020,
+      "sha256": "99f7d265160b55b7aecb7e8b4c774ca61f4ebd7e90b245df492018287920339e"
+    },
+    {
+      "path": "hub/public/assets/covers/gacha.jpg",
+      "bytes": 159793,
+      "sha256": "04451a98c487dbd46bc6606e2c0cddab79e9f51559e13487d06e555611112016"
+    },
+    {
+      "path": "hub/public/assets/covers/heart.jpg",
+      "bytes": 151739,
+      "sha256": "7bddae36981e23c15cdd541af1a5ae8ddce1882be25a201ef01e1829dd0c40ce"
+    },
+    {
+      "path": "hub/public/assets/covers/nyapit.jpg",
+      "bytes": 174217,
+      "sha256": "b62a57d9b9d1ce672c13a0e9a8f6bdd3540e082fea92803f425dbb42d37350c5"
+    },
+    {
+      "path": "hub/public/assets/covers/spin.jpg",
+      "bytes": 103241,
+      "sha256": "679b804f63ded58e15511400f50c8ea1ad8be831772361fd212a128301017abc"
+    },
+    {
+      "path": "hub/public/assets/fonts/Fraunces-Italic-Variable.woff2",
+      "bytes": 149720,
+      "sha256": "04a14ea380db53a35a3ec651934b21061234685bb604d30aac82663b5d9e539b"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-festival-bgm.mp3",
+      "bytes": 751244,
+      "sha256": "45042ca127ec0e14eaf5181b9d32e6e918946f720630415aa0f544d6efad06f9"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-jingle-festival.mp3",
+      "bytes": 151244,
+      "sha256": "40f578083b298e60564d2c780039079249d107c37a9520ac9fc04b19206bb926"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-main-bgm.mp3",
+      "bytes": 2882416,
+      "sha256": "473c767a8df149d5ae04b9a52a92ea87e8bf43bca712144f3b7b1acd0142642e"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-bgm.mp3",
+      "bytes": 3602945,
+      "sha256": "ec7a5c5e8334d1cacbb2c0324d4888bde7b6ade51256a90b057b6b68e0b2cc29"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-bgm.ogg",
+      "bytes": 3436362,
+      "sha256": "4b7b48b5364b76d254ffbe80a9500222829f554a9bdfd0e4401764999c4cf387"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-intro.mp3",
+      "bytes": 938977,
+      "sha256": "500b681807d12cf15efed38da9305bd70982df4aa80f2f0cb0ff5846b2f01b3a"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-intro.ogg",
+      "bytes": 893104,
+      "sha256": "9f5be0d72835800bd0be4f5b225f47b4c2d0d82d3a908740fa1df5dfa429b7c4"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-jingle.mp3",
+      "bytes": 641088,
+      "sha256": "77d76c09f25e0c25209f11639d1cadf36de7a1e88c05b12b6f87a4731aa35854"
+    },
+    {
+      "path": "games/domain/assets/audio/bpedia-owner-jingle.ogg",
+      "bytes": 606130,
+      "sha256": "4cee686b0ff971b4940077cd67b40a07b0ab46fe27cf260c13cedc601206cc3c"
+    },
+    {
+      "path": "games/domain/assets/brand/bipy-pink.webp",
+      "bytes": 148644,
+      "sha256": "441ae3e4cee3b898e71170475e51a3f2c082949887dd25405253d2d1787bb5ed"
+    },
+    {
+      "path": "games/domain/assets/brand/bpedia-pink.webp",
+      "bytes": 212066,
+      "sha256": "26da0112767c94603df3e96e2f70fceeed5f7c8197b136a2df1bfd605080bdf3"
+    },
+    {
+      "path": "games/domain/assets/brand/bpedia-white.webp",
+      "bytes": 119318,
+      "sha256": "8a85d70c643bbc5dcfbcfdc7b823b49b340cb912057c4b3691518ec4ad5d297a"
+    },
+    {
+      "path": "games/domain/assets/brand/bpedia-wordmark-plum.png",
+      "bytes": 281608,
+      "sha256": "cd7337bb4f9ca4d2795a06923ac761ca7f15ded2b0819a6cbff17f4e4910fb77"
+    },
+    {
+      "path": "games/domain/assets/brand/bpedia-wordmark-putih.png",
+      "bytes": 280075,
+      "sha256": "9f292f6d65e2d052d7280aa4aa55f2783771bc608152a84e0069108ff38151da"
+    },
+    {
+      "path": "games/domain/assets/characters/bipy-cast-atlas.png",
+      "bytes": 2761026,
+      "sha256": "d305ea0313fd6f9bcf47c93e78e24b522a95133a150672dac7b5a77e28fce5b9"
+    },
+    {
+      "path": "games/domain/assets/characters/geto-action.png",
+      "bytes": 1890147,
+      "sha256": "985202238f05898dd657542e549867a642a7f6276bf2293e92c8bb1fa974100d"
+    },
+    {
+      "path": "games/domain/assets/characters/geto-master.png",
+      "bytes": 1890147,
+      "sha256": "985202238f05898dd657542e549867a642a7f6276bf2293e92c8bb1fa974100d"
+    },
+    {
+      "path": "games/domain/assets/characters/geto-original-action.png",
+      "bytes": 1816938,
+      "sha256": "9b1701ebeb75e7f820653ddac069641c1adcc59c801e0294857ff4f2c3447733"
+    },
+    {
+      "path": "games/domain/assets/characters/geto-original-master.png",
+      "bytes": 1595671,
+      "sha256": "bff0144a300b3b378a2d2dc9bcd7172611278802cd98e28797b6779369d0cd0c"
+    },
+    {
+      "path": "games/domain/assets/characters/gojo-action.png",
+      "bytes": 1923903,
+      "sha256": "10bb716cf2bfca641b61083e8fe402bba15d81f78426a2151d2d7848b9d8b1e1"
+    },
+    {
+      "path": "games/domain/assets/characters/gojo-master.png",
+      "bytes": 1923903,
+      "sha256": "10bb716cf2bfca641b61083e8fe402bba15d81f78426a2151d2d7848b9d8b1e1"
+    },
+    {
+      "path": "games/domain/assets/characters/kenjaku-action.png",
+      "bytes": 1871338,
+      "sha256": "369bebad9a055f72e5979208751cab734002c107b2d556a2bc5ccc703dde658a"
+    },
+    {
+      "path": "games/domain/assets/characters/kenjaku-master.png",
+      "bytes": 1583825,
+      "sha256": "60ddaaf14989ed877a7754a13e913a67181af563be0b403a413f375fc952d3a4"
+    },
+    {
+      "path": "games/domain/assets/fonts/Fraunces-Italic-Variable.woff2",
+      "bytes": 149720,
+      "sha256": "04a14ea380db53a35a3ec651934b21061234685bb604d30aac82663b5d9e539b"
+    },
+    {
+      "path": "games/domain/assets/models/geto.glb",
+      "bytes": 742780,
+      "sha256": "18b7018bbb19ca842f189eb87c1de789f21b339e7c43b3ea833650135f8b7618"
+    },
+    {
+      "path": "games/domain/assets/models/gojo.glb",
+      "bytes": 771312,
+      "sha256": "9f5f0656234d679bdab04cdb08a1a0f79e3332e61e979f8d832492284d1b048f"
+    },
+    {
+      "path": "games/domain/assets/models/kenjaku.glb",
+      "bytes": 826956,
+      "sha256": "1aec7a7e8440c9b272c3bf47367a2a3327d10182b9c400fbe280135c1cd4ba59"
+    },
+    {
+      "path": "games/domain/assets/models/maki.glb",
+      "bytes": 747936,
+      "sha256": "2c711be724cf9874f3ff80ca60bfdb46a5762a56aa49b5bef926790a1215f3c3"
+    },
+    {
+      "path": "games/domain/assets/models/megumi.glb",
+      "bytes": 771340,
+      "sha256": "bbbe685c103f1ca8c3035b36c135aa99fbf707e5248096d0de4f2c359af109a0"
+    },
+    {
+      "path": "games/domain/assets/models/nanami.glb",
+      "bytes": 758936,
+      "sha256": "dce8ebdd3267d37988033ec995bccc4cb267ed580918c2c71199cfd2553b3f47"
+    },
+    {
+      "path": "games/domain/assets/models/nobara.glb",
+      "bytes": 700568,
+      "sha256": "3d5b08fbb164dd543aae8995d8df65233bce4781d3508faeedab4329d7efb285"
+    },
+    {
+      "path": "games/domain/assets/models/panda.glb",
+      "bytes": 696660,
+      "sha256": "dc1004a6af350cd15ca749a293aaed0e221b1abbee2ae840af48625297b61f7e"
+    },
+    {
+      "path": "games/domain/assets/models/sukuna.glb",
+      "bytes": 813684,
+      "sha256": "a25fc50808e8e8db131fe1a894a0961728d84c8f65c75ff79731406c21e9140d"
+    },
+    {
+      "path": "games/domain/assets/models/toge.glb",
+      "bytes": 707372,
+      "sha256": "56802d49acc0eaa55a916eab20f9c6ada366a19b52dc16c390128d91ce425311"
+    },
+    {
+      "path": "games/domain/assets/models/toji.glb",
+      "bytes": 707220,
+      "sha256": "82300dd711c71a0c27693cac37f659f0c8130f855f1b3058828e615462af0585"
+    },
+    {
+      "path": "games/domain/assets/models/yuji.glb",
+      "bytes": 771764,
+      "sha256": "7c76129c14ae8bd70f497334f1d1370495548188e9799bb3efb90479a41e81b1"
+    },
+    {
+      "path": "games/domain/assets/models/yuta.glb",
+      "bytes": 716764,
+      "sha256": "1b6d8328ddbe6f7b1ad8d1ba01aa945dc5ff7069116144b39931a55c140ecca4"
+    },
+    {
+      "path": "games/domain/assets/products/creamy-rd01.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/domain/assets/products/powder-000.jpg",
+      "bytes": 134481,
+      "sha256": "2316513def722c8b74c5d36d69865aaa5cdaf5e3cfa49fa3079d55c4a557e1c5"
+    },
+    {
+      "path": "games/domain/assets/scene/domain-city.png",
+      "bytes": 2847080,
+      "sha256": "9e83a238fdefefaeaf6b9b7e5c8f5b69eaaef793c0c032648c64419b47f76d54"
+    },
+    {
+      "path": "games/drop/assets/audio/bd-bloom.wav",
+      "bytes": 260738,
+      "sha256": "d61e44666db5d182738a4596d8e7a285799f7d85247b3c1513afcf0355cb59a0"
+    },
+    {
+      "path": "games/drop/assets/audio/bd-drop.wav",
+      "bytes": 327518,
+      "sha256": "3a7dec22f6dceec5dfe86bd5fd61908071bc3bc1b0eae7141708f088efd26c3e"
+    },
+    {
+      "path": "games/drop/assets/audio/bd-welcome.wav",
+      "bytes": 492678,
+      "sha256": "21dcd58959ec09ad75279d8b972056a5d47d9adfb07489678f2a1106b2ca271c"
+    },
+    {
+      "path": "games/drop/assets/audio/bd-zonk.wav",
+      "bytes": 501962,
+      "sha256": "c5a1081572729b520145c588a94f09744bf59f77aa059cb383ca757c66805856"
+    },
+    {
+      "path": "games/drop/assets/audio/bpedia-bgm.wav",
+      "bytes": 8467278,
+      "sha256": "3c1703a2b9317628381eff579cbced24669551352ea3f812661b32a65a7cd02d"
+    },
+    {
+      "path": "games/drop/assets/audio/bpedia_jingle_utama.mp3",
+      "bytes": 411941,
+      "sha256": "1f9257da23e74d93d2337cecb694fd1bbd89e65e065418a6c8986189c03955e4"
+    },
+    {
+      "path": "games/drop/assets/audio/bpedia_sonic_logo_pop.mp3",
+      "bytes": 129819,
+      "sha256": "9e22ff2bbd1b3074a1692fedbd49610184f63029e953d8e2a3e112de22b066d0"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-back-hug.wav",
+      "bytes": 617126,
+      "sha256": "296e5755d0abcd2741565aecbd96690fd930bfab91b01b182861c977d1712f63"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-flower.wav",
+      "bytes": 672738,
+      "sha256": "9ed4559102fcb3922c0e47270e6c77654f9546509b331e8df5b8e1aa46dce9dd"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-hug.wav",
+      "bytes": 635666,
+      "sha256": "e4e4dcde8fdf3f6cdf2b44205dd74ddf34bfa942be9425aa2fedcc9a515de05f"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-intro.wav",
+      "bytes": 394160,
+      "sha256": "0b2673e8546e929d1a58372dde2f90d9e8a338fc4c727801affbd228fdef7113"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-kiss-hand.wav",
+      "bytes": 664302,
+      "sha256": "9ff59e0fe9f65f79ee11ad1327c7cf85943614853fc67e99cae99cc6773da005"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-pet-pet.wav",
+      "bytes": 635946,
+      "sha256": "caa857c874eac76eccc452f4db2f046fd26e36b83e7abb70057752b3caa2bd65"
+    },
+    {
+      "path": "games/drop/assets/audio/fs-pick.wav",
+      "bytes": 394800,
+      "sha256": "1943662b252f734b1b54f7c576a27b6da9c7e379ed5c27a6ff78f497befa0748"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-ayo.wav",
+      "bytes": 366284,
+      "sha256": "ef884a407f0179f3d02428344b83d87b40d07524c5ddeacb4895c418ed446afe"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-bidik.wav",
+      "bytes": 332416,
+      "sha256": "13f0515c27616659c76f6a8e2b8e914176c4e623077e7efd11c72d16e423cfb8"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-hampir.wav",
+      "bytes": 273146,
+      "sha256": "35c7ba67a26b6c3114c5a863fc362b2cb654e5bb7a85653fdfd7636915b02dc8"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-koin.wav",
+      "bytes": 474242,
+      "sha256": "07f09a53786dae28c7969bcd6a43531188148285a48a3e7831cc9daf9952857b"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-mantap.wav",
+      "bytes": 522928,
+      "sha256": "cb7dc34e12a396cd940903ac1727d64ea8541b07f55a2683b61fb1258ef7ca33"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-semangat.wav",
+      "bytes": 336650,
+      "sha256": "8961cce9e004847156583c491bc5410c730e50f3d0dfe372b4c062a737ee254a"
+    },
+    {
+      "path": "games/drop/assets/audio/mc-tegang.wav",
+      "bytes": 209642,
+      "sha256": "b4f18928f33858c80f86c159240162844ac0540b472a4780db80711527f5016b"
+    },
+    {
+      "path": "games/drop/assets/audio/notif_promo_kilat.mp3",
+      "bytes": 165554,
+      "sha256": "3291fe7fdb6b3d99062c684dcc1c61a19e48a7e10e3029f15ec12d705b77e3e0"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-balm-pk01.wav",
+      "bytes": 520812,
+      "sha256": "9fb29b27200618d845a1d337dd0117f09902d423d1cd1dd19a6e0aec3d43d737"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-bundling.wav",
+      "bytes": 649936,
+      "sha256": "a13dfdea6220587bace2cf543b720fed894f5f206023721c00b4c57912694d4c"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-creamy-or01.wav",
+      "bytes": 599134,
+      "sha256": "586629528f703c32608a7ffa8ae9faa915d8c0966118a45c5132b427a57e9bdb"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-creamy-rd01.wav",
+      "bytes": 599134,
+      "sha256": "145b07b1c1ad63881b718410f61be50481cdda37fd500d0366a2a88b8f71be8d"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-duo-m03.wav",
+      "bytes": 573732,
+      "sha256": "e7e3b967b21c6b1d2cf59cce0f84a5ba5c9b66336263dd5bd5ea009750273233"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-foundation-03.wav",
+      "bytes": 527162,
+      "sha256": "b6187e358aba243c790f6f9bfa451d88c5fcb399b534c54c9f79cd2f8901cacd"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-foundation-04.wav",
+      "bytes": 565264,
+      "sha256": "12370d652658d4583e9d8a4a32bfdd048218ba4e244f1115b41827a76438f81e"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-glossy-g03.wav",
+      "bytes": 656286,
+      "sha256": "e9edd42646e2d43787351194a911dd5532ca2baabccbf98bf8868d245b4e9b30"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-powder-000.wav",
+      "bytes": 622418,
+      "sha256": "b2dd65c55309fc73ee5ed4d7f67f056d2d6c108853928687b059713b53c4002b"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-salsa-vinilash-pro.wav",
+      "bytes": 537746,
+      "sha256": "94bd83f532cdc183cebf5c8cc8da27eaae1757217ce037e9a6506ead21e1856d"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-salsa-vinilash.wav",
+      "bytes": 505994,
+      "sha256": "83cdafc546b61c2d153141bd0e630f692c233d03dde9943a1cf712a24d1a4018"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-stick-hs03.wav",
+      "bytes": 529278,
+      "sha256": "3ca3c4e5d80b299037f4433f5e048701bb8358c66732090a54a0098acb5077d3"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-voucher-100000.wav",
+      "bytes": 609718,
+      "sha256": "e227d471713a1b3036948a0410e97dcc142bce9589e833ebeaf22daa48f9fca5"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-voucher-25.wav",
+      "bytes": 611834,
+      "sha256": "9b7b9f32da71f987d2b4cbb7c30d8a84b79f4dd428dfce64f832f5f32d76eb55"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-voucher-50.wav",
+      "bytes": 592782,
+      "sha256": "8185fa44ff8bc5187ed6b4aba80c1b8c54016f62107da2ee3e275b2fd7db213b"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-voucher-500000.wav",
+      "bytes": 679572,
+      "sha256": "a2e4b6530f5bea1f64123c6787860beba43098a5d18fda9088406a0ddf71e0cb"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-voucher-newuser.wav",
+      "bytes": 643586,
+      "sha256": "c2b6b8e71b45d1667cd9c5002382e532f3890803ed593952b545fc26e117c76f"
+    },
+    {
+      "path": "games/drop/assets/audio/prize-watery-nu02.wav",
+      "bytes": 529278,
+      "sha256": "7dbd299541240c26282944a45ec1e28f5dfa295d2293023b8468991cd0379885"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-adaada.wav",
+      "bytes": 730374,
+      "sha256": "d94a1287816a88da7d0f11c860cdbd9e852b40cde144d198344005af85759b09"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-app.wav",
+      "bytes": 395920,
+      "sha256": "e381d20cd58da53047588f769d57705c3a9588717ec8534ba7c229c4db4bb7a3"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-belanja.wav",
+      "bytes": 378986,
+      "sha256": "d761acccb559a068e058b6062c2f0b8d571c1029328b42f3d40b7f14378b5066"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-cantik.wav",
+      "bytes": 332416,
+      "sha256": "b6b8b60a7e30f240fa4636734b643f38dac789871f0ef0aa01cbe98d85e7f0b6"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-halo.wav",
+      "bytes": 309132,
+      "sha256": "16c1e2345e1628274c4eae2921585d646165a10e40442d40e95a9cb265a3062f"
+    },
+    {
+      "path": "games/drop/assets/audio/slogan-skincare.wav",
+      "bytes": 495410,
+      "sha256": "087b07bba27f7eb1d406485650669e8b221fbb00b59dbf8315ea39e1473e53b9"
+    },
+    {
+      "path": "games/drop/assets/brand/bpedia-logo-horizontal-3d.png",
+      "bytes": 1382406,
+      "sha256": "186a562a00ab583e15c1ca1cd6dcb3211973f9132942bedc98291620bc3b2d3b"
+    },
+    {
+      "path": "games/drop/assets/brand/bpedia-logo-horizontal-flat.png",
+      "bytes": 1061153,
+      "sha256": "5b531f4be25bf1cbd0f0186e485ee09f8a2b623d9778a3817506cff0bea2948c"
+    },
+    {
+      "path": "games/drop/assets/brand/bpedia-logo-reverse.png",
+      "bytes": 126420,
+      "sha256": "13c70d961ffd8dfc4e1f1ae879a3e4ec4f7bdc628805b1c4b23d79bd036ef3a8"
+    },
+    {
+      "path": "games/drop/assets/brand/bpedia-logo.png",
+      "bytes": 179210,
+      "sha256": "715984b991be30488d3511722ba0c1f96c814c2fd92abcd90bdb526e297e94b0"
+    },
+    {
+      "path": "games/drop/assets/brand/rt-bipy-bag.png",
+      "bytes": 300499,
+      "sha256": "c22122502463c0e726ba2f05a1fb800973ffdeb4480e582c8d8bd192fc9ce996"
+    },
+    {
+      "path": "games/drop/assets/brand/rt-bipy-peek.png",
+      "bytes": 329377,
+      "sha256": "3674df8bcb3196bc095744432173e82337b964db23b30167ac3b77efde2dfb05"
+    },
+    {
+      "path": "games/drop/assets/brand/rt-bipy-stand.png",
+      "bytes": 241896,
+      "sha256": "5b5186a9226b6f3796f159195b4e0ed501569d0288f92a8f9dac7463bde8f5b6"
+    },
+    {
+      "path": "games/drop/assets/brand/rt-bipy-wave.png",
+      "bytes": 241359,
+      "sha256": "22c0a6dfe4ac8d28ae4e24eecf86aab3b5c31e865177bc7cbbc9c9c781197992"
+    },
+    {
+      "path": "games/drop/assets/brand/rt-bipy-wink.png",
+      "bytes": 285102,
+      "sha256": "afdaeb663e570767151ad59220ac68bb86c42fb57477bc37ec6a23d99491d579"
+    },
+    {
+      "path": "games/drop/assets/fonts/Fraunces-Italic-Variable.woff2",
+      "bytes": 149720,
+      "sha256": "04a14ea380db53a35a3ec651934b21061234685bb604d30aac82663b5d9e539b"
+    },
+    {
+      "path": "games/drop/assets/fonts/editorial.woff2",
+      "bytes": 293244,
+      "sha256": "14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90"
+    },
+    {
+      "path": "games/drop/assets/images/hosts-duo.png",
+      "bytes": 907457,
+      "sha256": "ab7df21c3f4a55ab33c13a76c83abd1a61d00fb609499bf57cdadca129b48071"
+    },
+    {
+      "path": "games/drop/assets/products/creamy-rd01.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/drop/assets/products/curler.jpg",
+      "bytes": 168438,
+      "sha256": "df9b02debf03f2b0cff24911b83aa59a7f704ec242870089c372500c9a187ba9"
+    },
+    {
+      "path": "games/drop/assets/products/powder-000.jpg",
+      "bytes": 134481,
+      "sha256": "2316513def722c8b74c5d36d69865aaa5cdaf5e3cfa49fa3079d55c4a557e1c5"
+    },
+    {
+      "path": "games/drop/assets/products/vinilash-pro.jpg",
+      "bytes": 168438,
+      "sha256": "df9b02debf03f2b0cff24911b83aa59a7f704ec242870089c372500c9a187ba9"
+    },
+    {
+      "path": "games/gacha/assets/audio/bpedia_jingle_utama.mp3",
+      "bytes": 411941,
+      "sha256": "1f9257da23e74d93d2337cecb694fd1bbd89e65e065418a6c8986189c03955e4"
+    },
+    {
+      "path": "games/gacha/assets/audio/bpedia_sonic_logo_pop.mp3",
+      "bytes": 129819,
+      "sha256": "9e22ff2bbd1b3074a1692fedbd49610184f63029e953d8e2a3e112de22b066d0"
+    },
+    {
+      "path": "games/gacha/assets/audio/gacha-bgm.mp3",
+      "bytes": 2882382,
+      "sha256": "a1b5b462c7f6e922a4ae1b097d99c70872a138c6ec44653197d8726aa57e24d5"
+    },
+    {
+      "path": "games/gacha/assets/audio/notif_promo_kilat.mp3",
+      "bytes": 165554,
+      "sha256": "3291fe7fdb6b3d99062c684dcc1c61a19e48a7e10e3029f15ec12d705b77e3e0"
+    },
+    {
+      "path": "games/gacha/assets/brand/bpedia-logo-reverse.png",
+      "bytes": 126420,
+      "sha256": "13c70d961ffd8dfc4e1f1ae879a3e4ec4f7bdc628805b1c4b23d79bd036ef3a8"
+    },
+    {
+      "path": "games/gacha/assets/brand/bpedia-logo.png",
+      "bytes": 179210,
+      "sha256": "715984b991be30488d3511722ba0c1f96c814c2fd92abcd90bdb526e297e94b0"
+    },
+    {
+      "path": "games/gacha/assets/brand/rt-bipy-bag.png",
+      "bytes": 300499,
+      "sha256": "c22122502463c0e726ba2f05a1fb800973ffdeb4480e582c8d8bd192fc9ce996"
+    },
+    {
+      "path": "games/gacha/assets/brand/rt-bipy-peek.png",
+      "bytes": 329377,
+      "sha256": "3674df8bcb3196bc095744432173e82337b964db23b30167ac3b77efde2dfb05"
+    },
+    {
+      "path": "games/gacha/assets/brand/rt-bipy-stand.png",
+      "bytes": 241896,
+      "sha256": "5b5186a9226b6f3796f159195b4e0ed501569d0288f92a8f9dac7463bde8f5b6"
+    },
+    {
+      "path": "games/gacha/assets/brand/rt-bipy-wave.png",
+      "bytes": 241359,
+      "sha256": "22c0a6dfe4ac8d28ae4e24eecf86aab3b5c31e865177bc7cbbc9c9c781197992"
+    },
+    {
+      "path": "games/gacha/assets/brand/rt-bipy-wink.png",
+      "bytes": 285102,
+      "sha256": "afdaeb663e570767151ad59220ac68bb86c42fb57477bc37ec6a23d99491d579"
+    },
+    {
+      "path": "games/gacha/assets/fonts/Fraunces-Italic-Variable.woff2",
+      "bytes": 149720,
+      "sha256": "04a14ea380db53a35a3ec651934b21061234685bb604d30aac82663b5d9e539b"
+    },
+    {
+      "path": "games/gacha/assets/fonts/editorial.woff2",
+      "bytes": 293244,
+      "sha256": "14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90"
+    },
+    {
+      "path": "games/gacha/assets/products/creamy-rd01.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/gacha/assets/products/powder-000.jpg",
+      "bytes": 134481,
+      "sha256": "2316513def722c8b74c5d36d69865aaa5cdaf5e3cfa49fa3079d55c4a557e1c5"
+    },
+    {
+      "path": "games/heart/assets/audio/bpedia-home-suite.mp3",
+      "bytes": 5603330,
+      "sha256": "1bfeba19dd65cea446e5abf90bc16317a0a0bbedf173e92d85a34e87c576da5d"
+    },
+    {
+      "path": "games/heart/assets/audio/bpedia-jingle-hook.mp3",
+      "bytes": 109966,
+      "sha256": "a8dcac2770bff10d6281343a735c1845123b33468a96c6e7481da87b7ec41117"
+    },
+    {
+      "path": "games/heart/assets/audio/bpedia-jingle.mp3",
+      "bytes": 512878,
+      "sha256": "3fdbf36536fc36aea0d9838f6e338c696b7e47d3b5277a6ca03eb4a58e398674"
+    },
+    {
+      "path": "games/heart/assets/audio/bpedia-main-bgm.mp3",
+      "bytes": 2882416,
+      "sha256": "473c767a8df149d5ae04b9a52a92ea87e8bf43bca712144f3b7b1acd0142642e"
+    },
+    {
+      "path": "games/heart/assets/audio/garden-bgm.mp3",
+      "bytes": 672957,
+      "sha256": "e7dd2c9484f1efdc0894762a66fd5037cae681e0d590d0a3223d4af508e44645"
+    },
+    {
+      "path": "games/heart/assets/audio/heart-parade-bgm.mp3",
+      "bytes": 449427,
+      "sha256": "168196f778557aa4a32af1043867148b428adb983e7e028c080d8c3e131b2a66"
+    },
+    {
+      "path": "games/heart/assets/audio/sanji-welcome-ja.mp3",
+      "bytes": 101664,
+      "sha256": "af4f2d61e91a70a98b4ebf548bc3abc2099db1021af48ddd0c935968e68aba3b"
+    },
+    {
+      "path": "games/heart/assets/audio/zoro-welcome-ja.mp3",
+      "bytes": 105264,
+      "sha256": "68d6ff1816b6759745e24899aba2e79f19f0e8768591c272adcc059311e880b5"
+    },
+    {
+      "path": "games/heart/assets/bipy-variants/bipy-cinderella.webp",
+      "bytes": 110864,
+      "sha256": "706991e6820e3776408c460d469c2972cf9ebd9b978eac65f18fb45502e9d4a4"
+    },
+    {
+      "path": "games/heart/assets/brand/bipy-gold.webp",
+      "bytes": 160582,
+      "sha256": "af314f38a34a5d5f4e87dc0c9622b75e94749f04f32f481b3fc5fdb7e9a89e30"
+    },
+    {
+      "path": "games/heart/assets/brand/bipy-jade.webp",
+      "bytes": 173476,
+      "sha256": "e1f33ccd410de2e6a888535b74b160513238ecdee0ad7e4f4aa91eed917cba4e"
+    },
+    {
+      "path": "games/heart/assets/brand/bipy-pink.webp",
+      "bytes": 148644,
+      "sha256": "441ae3e4cee3b898e71170475e51a3f2c082949887dd25405253d2d1787bb5ed"
+    },
+    {
+      "path": "games/heart/assets/brand/bpedia-pink.webp",
+      "bytes": 212066,
+      "sha256": "26da0112767c94603df3e96e2f70fceeed5f7c8197b136a2df1bfd605080bdf3"
+    },
+    {
+      "path": "games/heart/assets/brand/bpedia-white.webp",
+      "bytes": 119318,
+      "sha256": "8a85d70c643bbc5dcfbcfdc7b823b49b340cb912057c4b3691518ec4ad5d297a"
+    },
+    {
+      "path": "games/heart/assets/characters/sanji-hero-hd.webp",
+      "bytes": 214434,
+      "sha256": "2935e71a1be49114d8b3792e63e2785d7dc73b87a14cd01c4a13f71c09cbc21b"
+    },
+    {
+      "path": "games/heart/assets/characters/sanji.webp",
+      "bytes": 145138,
+      "sha256": "a38ff74b9fae7a7752daf296f43feda7f60811652a52bb8f37f87f1f07f0f2d4"
+    },
+    {
+      "path": "games/heart/assets/characters/zoro-hero-hd.webp",
+      "bytes": 415920,
+      "sha256": "52aeb98bd82a269bcde24871bc4947f9f6495c74601d632c193ae74a138a72bd"
+    },
+    {
+      "path": "games/heart/assets/characters/zoro.webp",
+      "bytes": 222676,
+      "sha256": "f041a142b226e1dc931eceaf567cc174b76b376efc6cf8791123a07f48e42297"
+    },
+    {
+      "path": "games/heart/assets/dealers/zoro-jump.webp",
+      "bytes": 109154,
+      "sha256": "6d674018f099ad95520c15b59bd0cedf531fe7a4587a4b2e427847bbfe51a401"
+    },
+    {
+      "path": "games/heart/assets/dealers/zoro-ready.webp",
+      "bytes": 109468,
+      "sha256": "ced7677e065a5444c3aae1183082a947fed0ad702f1c7f5ad917241f10df3196"
+    },
+    {
+      "path": "games/heart/assets/dealers/zoro.webp",
+      "bytes": 102060,
+      "sha256": "108a2ef9c0c8a359404e749dc6e3df4f257570a937995c6afa0c9c92f9603813"
+    },
+    {
+      "path": "games/heart/assets/fonts/Fraunces-Italic-Variable.woff2",
+      "bytes": 149720,
+      "sha256": "04a14ea380db53a35a3ec651934b21061234685bb604d30aac82663b5d9e539b"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-cinderella.webp",
+      "bytes": 278510,
+      "sha256": "f3762394ca87492455cde2dda93e6f28099bebcf5b4972bc3401e8dcf44a96b0"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-hug.webp",
+      "bytes": 173230,
+      "sha256": "f249716d65b773eeaf72ebf1b2c3eab7028ab8d01bd749efdd1582378ecb5b1b"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-offering.webp",
+      "bytes": 239938,
+      "sha256": "ba1ad38e2b915ba155ee84d32650288b37bd4adafcc3869a4d9d88e6fad0efca"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-pat.webp",
+      "bytes": 210986,
+      "sha256": "9bb510923313b3461b92a633149c03da10fe52c711b025ba12dbca43e148706f"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-twirl.webp",
+      "bytes": 406000,
+      "sha256": "cbb0479e5b225c5c6ba6f763c8721f064ecc741036c43d15e3ccff65e8c58780"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-vow.webp",
+      "bytes": 229248,
+      "sha256": "e9c55e944a7a55352fe823c97bcaee8efb2f056aaec753722f1c19c71b1b5be5"
+    },
+    {
+      "path": "games/heart/assets/moments/sanji-whisper.webp",
+      "bytes": 227206,
+      "sha256": "d37f903ebd310e082f4d6433065e12b445fd314b9312ec8cb39e418597a17567"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-cinderella.webp",
+      "bytes": 289378,
+      "sha256": "e70ce28e0373e9b191215c73089836f0e75f3f1ba01814a540500c9d9df08cd2"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-hug.webp",
+      "bytes": 241792,
+      "sha256": "7bf7d5585dc0b36c43fa8fbe7abf23d4823e9549d3231deee1717bb622d7b7e3"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-offering.webp",
+      "bytes": 266582,
+      "sha256": "892268f9a6f8a1cbf6518ba89bc8b0ba7af61c746626c990b8541cdbbb5d12f8"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-pat.webp",
+      "bytes": 248928,
+      "sha256": "3ff7c38a50656d43d1802b132be1434f034999bed86b636f0c9ac66e4b6d7477"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-twirl.webp",
+      "bytes": 270386,
+      "sha256": "0b63dd84c6e52fceef508e59d6f0e28e91399de3bcc7f143e99d5e26bc5a8cc1"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-vow.webp",
+      "bytes": 234952,
+      "sha256": "c68d10956f15128d222c6b4a41607c775d3f5b176594a0e6984650682bd74dbf"
+    },
+    {
+      "path": "games/heart/assets/moments/zoro-whisper.webp",
+      "bytes": 254002,
+      "sha256": "82791e832ff593fedc6a7f592e30d012c013c99195ca196952677b2a3034d931"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-cinderella.webp",
+      "bytes": 269240,
+      "sha256": "9871e2388802a21155c8933a084cdc3fe65d9a93dfcf388fd1d3129a16c764f7"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-hug.webp",
+      "bytes": 279192,
+      "sha256": "3374b8e614fea1d9c8c1b99bc6ea826d6ed7c492b6ed7c25fee4892fc9d36677"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-offering.webp",
+      "bytes": 249712,
+      "sha256": "6de4f1b129d0dd72963582b390cd148482081574beaf9603bd150498362dc0e2"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-pat.webp",
+      "bytes": 277962,
+      "sha256": "c81914d59f40d667e000c7e55e11eb3b471452c8bc4daf13c7bdb51dc210071e"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-twirl.webp",
+      "bytes": 248402,
+      "sha256": "0e8f0626df14696f820fa41ed25d496fb747d9abb8dc35dbe44de604ce8af412"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-vow.webp",
+      "bytes": 321256,
+      "sha256": "ebd5ae7fdf62f033a3754cbdb75d1d677cf5618f1c2f38964fc9077ecd80bf60"
+    },
+    {
+      "path": "games/heart/assets/pov/sanji-whisper.webp",
+      "bytes": 300756,
+      "sha256": "d76400b98f7bab0fdfbccbd31811376cb694b50870f304d79befd3b85e83c08b"
+    },
+    {
+      "path": "games/heart/assets/stickers/sanji-tulip.webp",
+      "bytes": 105018,
+      "sha256": "5506fb1bc0a302eb7fa4f65b536777d77de87d107b54a3af1772ca0808f680d1"
+    },
+    {
+      "path": "games/heart/assets/ui/scene-sanji.webp",
+      "bytes": 111274,
+      "sha256": "a19d7a11de1bc676ba4bcff5bef4069419956868ecb66632b871712025e393fc"
+    },
+    {
+      "path": "games/heart/assets/ui/scene-zoro.webp",
+      "bytes": 115018,
+      "sha256": "b362351838cf93e4538ca7aee712cf658793f8c1a9df144ea36bff83d05c6fdf"
+    },
+    {
+      "path": "games/heart/assets/video/bipy-princess-rivalry-gemini.mp4",
+      "bytes": 2198889,
+      "sha256": "87ff07773a4f516a4aa16193254c463909a73a4b16fa1a4ffe30f192b1ebc3b2"
+    },
+    {
+      "path": "games/heart/assets/video/heart-parade-bipy-promo.mp4",
+      "bytes": 1671935,
+      "sha256": "1bbbeb424e46328978741c1a42703f5a495ee8d1d1a1ef53d5b67a1f4b57d647"
+    },
+    {
+      "path": "games/heart/assets/video/heart-parade-promo.mp4",
+      "bytes": 2483844,
+      "sha256": "52f474f2b7c35c7ae26ced3fe9b2b56ced3d468168753d02ca83872073f8c5d8"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-cinderella-bipy.mp4",
+      "bytes": 135171,
+      "sha256": "7d0486e9f15440fab0f0b5e6ee79242d3ed7d6b50dc955efeb4a8ce7557ef24f"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-cinderella-gemini.mp4",
+      "bytes": 885971,
+      "sha256": "7f7d84b4e335c1c74ff8bc023d523922a6bd66a77bd3590a845d3720399f17b3"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-cinderella.mp4",
+      "bytes": 328279,
+      "sha256": "21ba681025d864ffb0aef34af160a371f8e0e25305771ac33e740a00ff9a7de3"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-hug-bipy.mp4",
+      "bytes": 120040,
+      "sha256": "27f5ee3567dc732eb115a2406291a57e10fedbd4a12cb99efce0777a02224b42"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-hug.mp4",
+      "bytes": 188974,
+      "sha256": "a9ab03246dc65adcfa3d00e35710d49dc3514f30b71864b72b7b5b9ffd078ebe"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-offering-bipy.mp4",
+      "bytes": 152866,
+      "sha256": "ca10fb2832090f60d6d49d868287817d42a1c5264129b5328292b07aa0065b49"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-offering.mp4",
+      "bytes": 270387,
+      "sha256": "9965de489f55889e6d5692062ae92ac497e3493f26f5768c7c4100e55b863fcf"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-pat-bipy.mp4",
+      "bytes": 138759,
+      "sha256": "01b7f2160e7c64f482a20ac491cdbbd11f2e1ca21364a3580ae6f4ed9e99d282"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-pat.mp4",
+      "bytes": 240398,
+      "sha256": "20a94a1812627756a64d8e3b3d7883594fd4d8062194ef6d662faf665dd64d3a"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-twirl-bipy.mp4",
+      "bytes": 143092,
+      "sha256": "730acffd3be6b764f36cedab169ac7068f09f7810af70d1bd5b9197535b933be"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-twirl-gemini.mp4",
+      "bytes": 1411987,
+      "sha256": "a128c7dadf432b3b534f0eb42d9c7fb04e7178542f9c96c6ca68f5a759aab835"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-twirl.mp4",
+      "bytes": 272960,
+      "sha256": "d720b25fb0e53b6ca32915c3a387de1430213b03195bd36273942323976a6650"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-vow-bipy.mp4",
+      "bytes": 139151,
+      "sha256": "15381d5df5cad040561a2b1315ef70c3b3c4feddf0281928068b68f2be12c7c3"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-vow-gemini.mp4",
+      "bytes": 356646,
+      "sha256": "03f346152b09ba691813d0e104db99220a61aeeb9790d82eb39702f53eb4450b"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-vow.mp4",
+      "bytes": 184402,
+      "sha256": "38ac468ff99fe8783460141d15cc897e81116374fb1f01887d5e4bd08a43f9fa"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-whisper-bipy.mp4",
+      "bytes": 144141,
+      "sha256": "2a66f7e5e4d0956903ff9b898dd66edea86d50a14310fc7800ccb8e3fbae46da"
+    },
+    {
+      "path": "games/heart/assets/video/moments/sanji-whisper.mp4",
+      "bytes": 229454,
+      "sha256": "a84f0e6b948d102a15e58cd9b64c3f30b33487db575ac390d4222ee20776f902"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-cinderella-bipy.mp4",
+      "bytes": 158768,
+      "sha256": "158e3a2977d43d4510606ec11c0102d4268c1372a7b557c997c07b507af7ba6d"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-cinderella.mp4",
+      "bytes": 292868,
+      "sha256": "9a9b1b45d5b2bab5c1b310fe96a238bd160ebe77bc01f888fdc6ad9ae56d06a5"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-hug-bipy.mp4",
+      "bytes": 159229,
+      "sha256": "fd6aa6de4335dedf83822d2d68ca2142ba38ef02570f0e3396deac0db6bb4172"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-hug-gemini.mp4",
+      "bytes": 197136,
+      "sha256": "55eb2e124ed99c4e5b72eeea08fa059c6327a6b7a473012ffa8daa6b78f534e5"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-hug.mp4",
+      "bytes": 277931,
+      "sha256": "4b7c1f1bbc7d487048d2b5b3d1dca24ad3e395d15ef8e96d03fbaaa1735dcc97"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-offering-bipy.mp4",
+      "bytes": 158005,
+      "sha256": "45d3520da182d21b75e1a9fe45ba1f1dbbc4dfcba41d0586c769df8148fc9d87"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-offering.mp4",
+      "bytes": 302247,
+      "sha256": "61e0cc5d13afe5c417e1bb8e85f5ed89c833263ff93cac022c1bd6ad91f92dd4"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-pat-bipy.mp4",
+      "bytes": 164413,
+      "sha256": "419ae2541bc2ce93e145273a799f9492c98539171e669364c0c3a5cdd7477a12"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-pat.mp4",
+      "bytes": 297486,
+      "sha256": "309cbf6d48770b2fd7f374dfd9bba99ea0269373c6dbd56efdcf04bb57f288d0"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-twirl-bipy.mp4",
+      "bytes": 155585,
+      "sha256": "40ac3888b9bd11d6a932632797244f03658ce7a27440e1860b4425cf3c4741c4"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-twirl-gemini.mp4",
+      "bytes": 1154035,
+      "sha256": "0a22a179f62cb973b5822229dea369b12a244bf57558ab67140c33bf222e051b"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-twirl.mp4",
+      "bytes": 323036,
+      "sha256": "4706aa93af570fc620fed21e29828f363be4bab1438f8de39835de04fe304791"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-vow-bipy.mp4",
+      "bytes": 161363,
+      "sha256": "46ad90ed85c837a3c156877649641137d5839482be9110518d0325b3d03064f9"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-vow.mp4",
+      "bytes": 799746,
+      "sha256": "ef7b8465bbaf68ece64e83462d921fb9e751761c572e81a9b1a149bcdacd9bd6"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-whisper-bipy.mp4",
+      "bytes": 161230,
+      "sha256": "97f56af3dbb6216acb4a74f75405ef6be2f4df132d66cedc6367a88c4bd783e9"
+    },
+    {
+      "path": "games/heart/assets/video/moments/zoro-whisper.mp4",
+      "bytes": 332004,
+      "sha256": "98e1801c5e4535986dcd1c5153fc6ff079454746ac6c875a8fe51124f561052e"
+    },
+    {
+      "path": "games/nyapit/assets/audio/bpedia-bgm.wav",
+      "bytes": 8467278,
+      "sha256": "3c1703a2b9317628381eff579cbced24669551352ea3f812661b32a65a7cd02d"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-ayo.wav",
+      "bytes": 366284,
+      "sha256": "ef884a407f0179f3d02428344b83d87b40d07524c5ddeacb4895c418ed446afe"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-bidik.wav",
+      "bytes": 332416,
+      "sha256": "13f0515c27616659c76f6a8e2b8e914176c4e623077e7efd11c72d16e423cfb8"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-hampir.wav",
+      "bytes": 273146,
+      "sha256": "35c7ba67a26b6c3114c5a863fc362b2cb654e5bb7a85653fdfd7636915b02dc8"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-koin.wav",
+      "bytes": 474242,
+      "sha256": "07f09a53786dae28c7969bcd6a43531188148285a48a3e7831cc9daf9952857b"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-mantap.wav",
+      "bytes": 522928,
+      "sha256": "cb7dc34e12a396cd940903ac1727d64ea8541b07f55a2683b61fb1258ef7ca33"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-semangat.wav",
+      "bytes": 336650,
+      "sha256": "8961cce9e004847156583c491bc5410c730e50f3d0dfe372b4c062a737ee254a"
+    },
+    {
+      "path": "games/nyapit/assets/audio/mc-tegang.wav",
+      "bytes": 209642,
+      "sha256": "b4f18928f33858c80f86c159240162844ac0540b472a4780db80711527f5016b"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-balm-pk01.wav",
+      "bytes": 520812,
+      "sha256": "9fb29b27200618d845a1d337dd0117f09902d423d1cd1dd19a6e0aec3d43d737"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-bundling.wav",
+      "bytes": 649936,
+      "sha256": "a13dfdea6220587bace2cf543b720fed894f5f206023721c00b4c57912694d4c"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-creamy-or01.wav",
+      "bytes": 599134,
+      "sha256": "586629528f703c32608a7ffa8ae9faa915d8c0966118a45c5132b427a57e9bdb"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-creamy-rd01.wav",
+      "bytes": 599134,
+      "sha256": "145b07b1c1ad63881b718410f61be50481cdda37fd500d0366a2a88b8f71be8d"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-duo-m03.wav",
+      "bytes": 573732,
+      "sha256": "e7e3b967b21c6b1d2cf59cce0f84a5ba5c9b66336263dd5bd5ea009750273233"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-foundation-03.wav",
+      "bytes": 527162,
+      "sha256": "b6187e358aba243c790f6f9bfa451d88c5fcb399b534c54c9f79cd2f8901cacd"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-foundation-04.wav",
+      "bytes": 565264,
+      "sha256": "12370d652658d4583e9d8a4a32bfdd048218ba4e244f1115b41827a76438f81e"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-glossy-g03.wav",
+      "bytes": 656286,
+      "sha256": "e9edd42646e2d43787351194a911dd5532ca2baabccbf98bf8868d245b4e9b30"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-powder-000.wav",
+      "bytes": 622418,
+      "sha256": "b2dd65c55309fc73ee5ed4d7f67f056d2d6c108853928687b059713b53c4002b"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-salsa-vinilash-pro.wav",
+      "bytes": 537746,
+      "sha256": "94bd83f532cdc183cebf5c8cc8da27eaae1757217ce037e9a6506ead21e1856d"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-salsa-vinilash.wav",
+      "bytes": 505994,
+      "sha256": "83cdafc546b61c2d153141bd0e630f692c233d03dde9943a1cf712a24d1a4018"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-stick-hs03.wav",
+      "bytes": 529278,
+      "sha256": "3ca3c4e5d80b299037f4433f5e048701bb8358c66732090a54a0098acb5077d3"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-voucher-100000.wav",
+      "bytes": 609718,
+      "sha256": "e227d471713a1b3036948a0410e97dcc142bce9589e833ebeaf22daa48f9fca5"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-voucher-25.wav",
+      "bytes": 611834,
+      "sha256": "9b7b9f32da71f987d2b4cbb7c30d8a84b79f4dd428dfce64f832f5f32d76eb55"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-voucher-50.wav",
+      "bytes": 592782,
+      "sha256": "8185fa44ff8bc5187ed6b4aba80c1b8c54016f62107da2ee3e275b2fd7db213b"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-voucher-500000.wav",
+      "bytes": 679572,
+      "sha256": "a2e4b6530f5bea1f64123c6787860beba43098a5d18fda9088406a0ddf71e0cb"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-voucher-newuser.wav",
+      "bytes": 643586,
+      "sha256": "c2b6b8e71b45d1667cd9c5002382e532f3890803ed593952b545fc26e117c76f"
+    },
+    {
+      "path": "games/nyapit/assets/audio/prize-watery-nu02.wav",
+      "bytes": 529278,
+      "sha256": "7dbd299541240c26282944a45ec1e28f5dfa295d2293023b8468991cd0379885"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-adaada.wav",
+      "bytes": 730374,
+      "sha256": "d94a1287816a88da7d0f11c860cdbd9e852b40cde144d198344005af85759b09"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-app.wav",
+      "bytes": 395920,
+      "sha256": "e381d20cd58da53047588f769d57705c3a9588717ec8534ba7c229c4db4bb7a3"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-belanja.wav",
+      "bytes": 378986,
+      "sha256": "d761acccb559a068e058b6062c2f0b8d571c1029328b42f3d40b7f14378b5066"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-cantik.wav",
+      "bytes": 332416,
+      "sha256": "b6b8b60a7e30f240fa4636734b643f38dac789871f0ef0aa01cbe98d85e7f0b6"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-halo.wav",
+      "bytes": 309132,
+      "sha256": "16c1e2345e1628274c4eae2921585d646165a10e40442d40e95a9cb265a3062f"
+    },
+    {
+      "path": "games/nyapit/assets/audio/slogan-skincare.wav",
+      "bytes": 495410,
+      "sha256": "087b07bba27f7eb1d406485650669e8b221fbb00b59dbf8315ea39e1473e53b9"
+    },
+    {
+      "path": "games/nyapit/assets/brand/bpedia-logo.png",
+      "bytes": 168171,
+      "sha256": "62972310e94a41b11b4fd582188dec604762321f714368f6a72631a5a22e2d57"
+    },
+    {
+      "path": "games/nyapit/assets/fonts/editorial.woff2",
+      "bytes": 293244,
+      "sha256": "14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-celebrate-3d-v2.png",
+      "bytes": 1787760,
+      "sha256": "31ef5fa7305045acd72283a54ed4e2ebbdbb7d227a7190ec9a022e4ba0c51cd5"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-claw-3d-v2.png",
+      "bytes": 1815187,
+      "sha256": "9db4ee31416a60b8f6b5d2cbaa3a8bbbfe75810d9468c343c44c8b46a38e606c"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-encourage-3d-v2.png",
+      "bytes": 1766111,
+      "sha256": "1b911344f7e67314a1ee8de6fd42f118287bf86ff0907e15220fb2a635b1ee76"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-host-3d-v2.png",
+      "bytes": 1766144,
+      "sha256": "13ae819aed9d452e91d281a30c4aa842bd0a9cadf7c1f4e5123f388a7f52b0e2"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-v3/celebrate.png",
+      "bytes": 1787760,
+      "sha256": "31ef5fa7305045acd72283a54ed4e2ebbdbb7d227a7190ec9a022e4ba0c51cd5"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-v3/encourage.png",
+      "bytes": 1766111,
+      "sha256": "1b911344f7e67314a1ee8de6fd42f118287bf86ff0907e15220fb2a635b1ee76"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-v3/focus.png",
+      "bytes": 1815187,
+      "sha256": "9db4ee31416a60b8f6b5d2cbaa3a8bbbfe75810d9468c343c44c8b46a38e606c"
+    },
+    {
+      "path": "games/nyapit/assets/images/mascot-v3/host.png",
+      "bytes": 1770850,
+      "sha256": "2e7a282bf71575992207dd921b442a5c755cfdb80fa0c3c248ea1ae36cd0b126"
+    },
+    {
+      "path": "games/nyapit/assets/images/poses/mascot_head_chin.png",
+      "bytes": 150613,
+      "sha256": "06903632577b7af6bfa7f63f79c0035e72ae2ce55931cdb36973bf41a0230416"
+    },
+    {
+      "path": "games/nyapit/assets/products/creamy-rd01.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/nyapit/assets/products/curler.jpg",
+      "bytes": 168438,
+      "sha256": "df9b02debf03f2b0cff24911b83aa59a7f704ec242870089c372500c9a187ba9"
+    },
+    {
+      "path": "games/nyapit/assets/products/powder-000.jpg",
+      "bytes": 134481,
+      "sha256": "2316513def722c8b74c5d36d69865aaa5cdaf5e3cfa49fa3079d55c4a557e1c5"
+    },
+    {
+      "path": "games/nyapit/assets/products/vinilash-pro.jpg",
+      "bytes": 168438,
+      "sha256": "df9b02debf03f2b0cff24911b83aa59a7f704ec242870089c372500c9a187ba9"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-bgm.mp3",
+      "bytes": 1153610,
+      "sha256": "51ccfb164254d18db8579a687fe37a6834dae6d1d60f79919871206bdd50e938"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-bgm.wav",
+      "bytes": 8467278,
+      "sha256": "3c1703a2b9317628381eff579cbced24669551352ea3f812661b32a65a7cd02d"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-jingle.mp3",
+      "bytes": 216963,
+      "sha256": "1c871b561e5e0ea9d5b0aa68a4bc927bfb3a82bdfc130a77947c93f504ba7a26"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-jingle.wav",
+      "bytes": 1582182,
+      "sha256": "d759ee337e33cc0f6c56226d19f1197655def76bb2bf32c69e546f072e9e7483"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-ringtone.mp3",
+      "bytes": 594381,
+      "sha256": "0c63d9a1f09ce0a968d9bda1fc01de869c1a023c8d9d76c34d28ef28f37b6edd"
+    },
+    {
+      "path": "games/spin/assets/audio/bpedia-ringtone.wav",
+      "bytes": 4358314,
+      "sha256": "81bcf3fa107d74941f2beca52e005a64ba6f391574b8fa21e6b226915350aaf7"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-brand.mp3",
+      "bytes": 132954,
+      "sha256": "13f69eb48a99dfc9d5e9b3b745edd96fb8ad7823090bbeb2460ddfcb92d7f53b"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-brand.wav",
+      "bytes": 482708,
+      "sha256": "c4696bb2342b0e776d5cddcab707a036d849b01168d02795a818e8c28c596753"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-bundle.mp3",
+      "bytes": 131700,
+      "sha256": "e85aaa33335853804b22f97c432324920ec383417919a6daa1a130b901e9b6e8"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-bundle.wav",
+      "bytes": 478476,
+      "sha256": "74564147692e6200c88b1a567c549bd9db779656ce61c866cd947a23df4c11f1"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-grand.mp3",
+      "bytes": 121042,
+      "sha256": "db212f010828be80940eb7da916b6f4f1f8255eb7684d737ea39f7f1939e30fa"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-grand.wav",
+      "bytes": 438256,
+      "sha256": "5b94e6de6154ac61dd3fb68df2121d35a67a8e77b9a64a7a7b5efce2b8f11106"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-mystery.mp3",
+      "bytes": 166181,
+      "sha256": "6927e09b32a26f599a1b6b12a63cc16f44a769de46b39d480ae3eea16ae64f0a"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-mystery.wav",
+      "bytes": 605484,
+      "sha256": "3b80a2ba930515ac94c06a6ed8cecc7e297df034eb474d080c15cf9410663373"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-spin.mp3",
+      "bytes": 169316,
+      "sha256": "cfa02312915865ad54b0032da7659dbba5f6deb5bdb58a68b567a2d54119db98"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-spin.wav",
+      "bytes": 616068,
+      "sha256": "5b41e3d4ba99195b15fe7ad684da1af9f34d7fe0a8c4e87dfdc5e7411fb3259e"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-suspense.mp3",
+      "bytes": 131700,
+      "sha256": "2fdd741d0a22594508be80b9f5f02bbd5967691132cc96f997cf4ded30b771df"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-suspense.wav",
+      "bytes": 478476,
+      "sha256": "26a71770949d3653b5a265891b1b05b8f6f5c432cb5cab63562aa8be699af517"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-welcome.mp3",
+      "bytes": 215710,
+      "sha256": "de671a26fb1e1da1df8c3d6e9f9bb34ff8e27298d5e8c3197062d18ec864701e"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-welcome.wav",
+      "bytes": 787528,
+      "sha256": "49339c514da1fbd8f56b1f4b9da4be5500e38defc630bf3e10bf5c0b425d5928"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-win.mp3",
+      "bytes": 122296,
+      "sha256": "f42549d97deecd3aaaf81269d84fbebd614feea8c320135ee5c4a3996cca057e"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-win.wav",
+      "bytes": 444606,
+      "sha256": "d607e02dbef93f9559b8808a8eb85dfb21c7feae9df8ddd89e545b4e9f0c00da"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-zonk.mp3",
+      "bytes": 170570,
+      "sha256": "a946ebc39539905dc6b2632ca512db3c099377db26f3ea1ebc8a48b0dac41fc7"
+    },
+    {
+      "path": "games/spin/assets/audio/voice-zonk.wav",
+      "bytes": 620300,
+      "sha256": "012a58f735530bfe5add139b41655aad1ef438e35677bdda50578b8c129bc379"
+    },
+    {
+      "path": "games/spin/assets/brand/app-icon.png",
+      "bytes": 1595693,
+      "sha256": "ff5f06bf599130984462b1477841c2326db243389aafe4c7dcbd289e8ece0595"
+    },
+    {
+      "path": "games/spin/assets/brand/bpedia-logo.png",
+      "bytes": 168171,
+      "sha256": "62972310e94a41b11b4fd582188dec604762321f714368f6a72631a5a22e2d57"
+    },
+    {
+      "path": "games/spin/assets/fonts/editorial.woff2",
+      "bytes": 293244,
+      "sha256": "14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90"
+    },
+    {
+      "path": "games/spin/assets/images/bipy-full-berdiri.png",
+      "bytes": 1177550,
+      "sha256": "0b1a17a47cabd08fb84e8f2a06878d928f0ce35cf0b40376de79df64f54a41c0"
+    },
+    {
+      "path": "games/spin/assets/images/bipy-full-menyapa.png",
+      "bytes": 1159835,
+      "sha256": "89c840ed98351f790d99b54d4af1f69711adf1a491f3eac74542a7f797cd9bb8"
+    },
+    {
+      "path": "games/spin/assets/images/mascot-bpedia.png",
+      "bytes": 744938,
+      "sha256": "64796b9ec6e270f837604049ec363add126aa0b4b0f5fb241ea9fd3b501f79df"
+    },
+    {
+      "path": "games/spin/assets/images/mascot-clean.png",
+      "bytes": 1015284,
+      "sha256": "d8dfb1d332d259c72d3c2bf8ffe159085cca65edb2c6c47361d23db5eb337c23"
+    },
+    {
+      "path": "games/spin/assets/images/mascot_front_raw.png",
+      "bytes": 102212,
+      "sha256": "8d031de1a84eab5176ab9566689ee4a1f43a53612aa69ccb7f792d951ab76911"
+    },
+    {
+      "path": "games/spin/assets/products/bioaqua.jpg",
+      "bytes": 191595,
+      "sha256": "1e8ca154a6b7116aac1334f7dd7837cbde6b86782a6f4807ba87a53c5afdedd5"
+    },
+    {
+      "path": "games/spin/assets/products/creamy-detail.jpg",
+      "bytes": 126759,
+      "sha256": "ac3b89740ba8741f134b51a70e8b038f2b8c42b623d2f35b817cdbe917b1c622"
+    },
+    {
+      "path": "games/spin/assets/products/creamy-main.jpg",
+      "bytes": 118978,
+      "sha256": "2dd528e642e5e506d70ec3877f67358fa3d9525e531d0c7b82a9253c449092db"
+    },
+    {
+      "path": "games/spin/assets/products/creamy-or01-alt.jpg",
+      "bytes": 807307,
+      "sha256": "09af6060bd69d87d97dd70d2df039265e45d7157a0359caadc74e9c98ecfc59f"
+    },
+    {
+      "path": "games/spin/assets/products/creamy-rd01-clean.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/spin/assets/products/creamy-rd01.jpg",
+      "bytes": 267785,
+      "sha256": "a11be395799e1967aee4a18d439ca9046eb95604b60e5faa517f85a1f6655976"
+    },
+    {
+      "path": "games/spin/assets/products/curler.jpg",
+      "bytes": 168438,
+      "sha256": "df9b02debf03f2b0cff24911b83aa59a7f704ec242870089c372500c9a187ba9"
+    },
+    {
+      "path": "games/spin/assets/products/eyebrow-ash.jpg",
+      "bytes": 117535,
+      "sha256": "5c2c5ba746198e370692cc6a0b70386b750b6124e551ab5b2d2270371103d195"
+    },
+    {
+      "path": "games/spin/assets/products/eyebrow-black.png",
+      "bytes": 1190325,
+      "sha256": "42366f95d99074b98bb2f7e4c2ca5b8bbde81b819ba81ae2c9650c81b24d5915"
+    },
+    {
+      "path": "games/spin/assets/products/eyebrow-guru.jpg",
+      "bytes": 249503,
+      "sha256": "6ab417310659852cf6ee23d9df270cdb909fb0f299d1001d0f36ecdfcb388285"
+    },
+    {
+      "path": "games/spin/assets/products/foundation.jpg",
+      "bytes": 332340,
+      "sha256": "85b94a160240287e5df14b153fa6e27a3a8255f512ba7948a244494081676766"
+    },
+    {
+      "path": "games/spin/assets/products/powder-000.jpg",
+      "bytes": 134481,
+      "sha256": "2316513def722c8b74c5d36d69865aaa5cdaf5e3cfa49fa3079d55c4a557e1c5"
+    },
+    {
+      "path": "games/spin/assets/products/powder-222.jpg",
+      "bytes": 139639,
+      "sha256": "0b836008e7f28056df0f9a414ebb16a3aff4a895b2a5757bd354b1ce2b36b034"
+    },
+    {
+      "path": "games/spin/assets/products/spon-mandi.jpg",
+      "bytes": 225358,
+      "sha256": "a6268c5849eeb94ce1d8b089e96817d73a9932f53d249621da3017f027f0ad38"
+    },
+    {
+      "path": "games/spin/assets/products/ticket-BPFOLKA100.png",
+      "bytes": 157495,
+      "sha256": "5e095afb2029fa74fc17728531cb60be919cf1d922baff0498df6c71590dfd3a"
+    },
+    {
+      "path": "games/spin/assets/products/ticket-BPFOLKA25.png",
+      "bytes": 136524,
+      "sha256": "ab00cbaba9829976b224748bc968855722f4206d3163db5e84be3f1805b8ebef"
+    },
+    {
+      "path": "games/spin/assets/products/ticket-BPFOLKA50.png",
+      "bytes": 133229,
+      "sha256": "4ed1ddfbcb920770432de8fa26a591f79b21f3c778b1b5a60c745b51a2b7d810"
+    },
+    {
+      "path": "games/spin/assets/products/ticket-BPFOLKA500.png",
+      "bytes": 1169736,
+      "sha256": "9499c988c83d1d3115d2ec91850a5ad67a1e563b0c93b218b2f23a7db6316100"
+    }
+  ]
+}
