@@ -1,3 +1,5 @@
+> **Live1.21.1 / Game8.4.1:** logo Bpedia × JKTGO × Trademark2026, panduanSCANME+Bipy ringkas dan teksfanservice terbaca. Baca [RELEASE-1.21.1](RELEASE-1.21.1.md). Live2November2026pukul18:25:47WIB; admin/Sheet18:32WIB484/0/484, auditreset tetap.
+
 > **Live1.21 / Game8.4:** hadiah hiburan tiga miss, reset reservasi dengan audit, persentase stok dan kartu animasi. Baca [RELEASE-1.21.0](RELEASE-1.21.0.md).354endpoint publik lulus; stok484/0/484 terverifikasi17:37:58WIB2November2026.
 
 # PRD — GAMYSUF ARCADE (hub 7 game Bpedia)

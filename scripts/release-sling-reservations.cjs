@@ -5,11 +5,11 @@ const base='https://gamysuf.fun/g/sling/',out=path.resolve('artifacts/stock-rele
 async function main(){
  fs.mkdirSync(out,{recursive:true});const jar=new Map();
  const call=async(route,body)=>{const response=await fetch(base+route,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json',Origin:'https://gamysuf.fun'}:{}),...(jar.size?{Cookie:[...jar].map(([k,v])=>k+'='+v).join('; ')}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(120000)});const cookies=response.headers.getSetCookie();for(const entry of cookies){const part=entry.split(';')[0],sep=part.indexOf('=');jar.set(part.slice(0,sep),part.slice(sep+1));}const result=await response.json();if(!response.ok)throw Error(response.status+' '+JSON.stringify(result));return result;};
- await call('api/catalog');assert.equal((await call('api/health')).version,'8.4.0');
+ await call('api/catalog');const health=await call('api/health');assert.match(health.version,/^8\.4\./);
  await call('api/admin/login',{pin:process.env.GAME8_ADMIN_PIN||'0000'});
  const before=await call('api/admin/state');assert.equal(before.sync.ready,true);
  const preview={sessionIds:before.reservations.sessions.map(s=>s.id),ticketIds:before.reservations.tickets.map(t=>t.id)};
- console.log(JSON.stringify({action:process.argv.includes('--release')?'release-authorized-snapshot':'read-only-preview',before:before.inventory.totals,sessions:preview.sessionIds.length,tickets:preview.ticketIds.length}));
+ const status={at:new Date().toISOString(),version:health.version,action:process.argv.includes('--release')?'release-authorized-snapshot':'read-only-preview',before:before.inventory.totals,sessions:preview.sessionIds.length,tickets:preview.ticketIds.length,auditCount:before.reservationReleases.length,lastReleaseAt:before.reservationReleases.at(-1)?.created,sync:before.sync};fs.writeFileSync(path.join(out,'latest-preview.json'),JSON.stringify(status,null,2));console.log(JSON.stringify(status));
  if(!process.argv.includes('--release'))return;
  const requestFile=path.join(out,'request.json');let request;
  if(fs.existsSync(requestFile)){request=JSON.parse(fs.readFileSync(requestFile));console.log('Reusing saved idempotency request.');}
