@@ -6,7 +6,7 @@
 ## 1. Ringkasan
 | Item | Isi |
 |---|---|
-| Produk | Gamysuf Arcade 1.18.0: dashboard 7 game booth Bpedia + slot game tambahan |
+| Produk | Gamysuf Arcade 1.19.0: dashboard 7 game booth Bpedia + slot game tambahan |
 | Domain | **gamysuf.fun** (Hostinger, akun pemilik) |
 | Folder | `C:\Users\Yusuf\coding\00 game\00 gamysuf-arcade` |
 | Repo | GitHub `yusufmuh/gamysuf.fun` — lihat §10 |
@@ -116,6 +116,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**2 November 2026, 14.38 WIB · LIVE 1.19.0 / Game 8.2.0.** Build `01a19b2a-6d6a-7387-94b3-9cf49da9b3aa` completed 14:31:32 WIB. Dashboard seluruh stok, rumus Sheet diperbaiki, ilustrasi tubuh utuh, video event asli, slogan/QR/CTA dan fullscreen hero sesuai sembilan komentar. Sumber 39 tes, hub 89 tes, empat viewport, 352 pemeriksaan publik dan 17 Sling lulus. Stok aktual 484 alokasi / 482 tersedia / 2 ditahan / 0 selisih; sesi pengguna tidak dihapus. Excel tujuh worksheet memuat semua stok. Lokal masih runtime 8.1 karena restart ditolak pemeriksaan otomatis. Lihat [RELEASE-1.19.0.md](RELEASE-1.19.0.md). Entri berikut adalah riwayat.
+
 **2 November 2026, 13.37 WIB · LIVE 1.18.0, Game 8.1.0.** Hostinger completed 13:19:37 WIB, build `01a19ae9-55d4-7105-aa05-1e6732e66df8`; 350 pemeriksaan publik dan 15 khusus Sling lulus. Sepuluh komentar pengguna diterapkan: Zoro/Sanji dipulihkan pada fanservice, tujuh preview bergerak, arena Bipy orisinal, Main default tanpa kode kasir, Admin teks dan percobaan autoplay dengan fallback gestur. Credential privat telah dipasang dengan izin eksplisit, permission 0600; Sheets produksi siap, stok 294. Main langsung dicatat privat pada Bipy Plays dan Excel tujuh sheet. Sumber 36 dan hub 89 tes lulus. Lokal 8.1 aktif pada port 3088. Sumber utama status/paket/hash/bukti/koreksi audit ada pada [RELEASE-1.18.0.md](RELEASE-1.18.0.md). Semua entri berikut adalah riwayat; ketentuan kode kasir wajib serta credential hosting belum terpasang sudah digantikan.
 
 **2 November 2026, 11.55 WIB · Kandidat 1.16.0-r2, Game 8 7.0.0.** Final ZIP dan 349 pemeriksaan ekstraksi bersih lulus, 27 tes sumber serta 88 tes portal lulus. Koreksi r2 meliputi gerak saat jeda, kamera/cleanup dan versi cache portal. Laptop booth sudah V7/Sheets siap; domain aktual masih 1.15.0 / V6 / Sheets belum siap. Unggah tertahan akses browser Work yang tetap nonaktif setelah restart; konektor hosting tidak tersedia. Target sebelumnya gamysuf.fun/g/sling/ tetap disahkan. Lihat RELEASE-1.16.0.md untuk hash final, bukti dan langkah lanjut. Jangan menganggap fixture sebagai deployment.
@@ -161,6 +163,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+- **2026-11-02, produksi 1.19.0 / Game 8.2:** runtime commit3137da5, build selesai, proyeksi stok dan semua aset publik diverifikasi. Rincian sumber, media, paket, bukti dan batas restart lokal pada RELEASE-1.19.0 serta STATUS-V8.2. Tidak ada push GitHub atau perubahan credential.
 
 - **2026-11-02, 13.37 WIB (Codex, produksi 1.18.0/Game 8.1):** runtime commit `6608e83d94b87a6640fba7586496dcb708f0a0b5`, tanpa push GitHub. Compact 52 MB selesai di Hostinger setelah memulihkan 317 aset publik dengan SHA; seluruh 113 berkas Sling disertakan utuh. Full ZIP 237031429 byte SHA `2cf71f31e409ef6cc2ec1639f76c0c00e6736e18706e118dabecdc36d32f7b0b`. Koneksi Google produksi dan Excel tujuh worksheet terbukti langsung. Uji Main memakai workbook QA terisolasi; uji UI publik memakai Demo. Satu tiket tes produksi sebelumnya sudah cancelled dan stok pulih dengan audit dipertahankan. Jalur kunci aktual `/home/u124773254/domains/gamysuf.fun/gamysuf-data/games/sling/sheets-service-account.json` 0600, di luar public_html; jangan masukkan kunci ke Git/ZIP. Ikuti RELEASE-1.18.0 dan STATUS-V8.1 sumber untuk melanjutkan.
 
