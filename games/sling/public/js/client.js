@@ -561,14 +561,14 @@
                   return Vertices.create(points, body);
                 };
                 Vertices.centre = function(vertices) {
-                  var area = Vertices.area(vertices, true), centre = { x: 0, y: 0 }, cross, temp, j;
+                  var area2 = Vertices.area(vertices, true), centre = { x: 0, y: 0 }, cross, temp, j;
                   for (var i = 0; i < vertices.length; i++) {
                     j = (i + 1) % vertices.length;
                     cross = Vector.cross(vertices[i], vertices[j]);
                     temp = Vector.mult(Vector.add(vertices[i], vertices[j]), cross);
                     centre = Vector.add(centre, temp);
                   }
-                  return Vector.div(centre, 6 * area);
+                  return Vector.div(centre, 6 * area2);
                 };
                 Vertices.mean = function(vertices) {
                   var average = { x: 0, y: 0 };
@@ -579,14 +579,14 @@
                   return Vector.div(average, vertices.length);
                 };
                 Vertices.area = function(vertices, signed) {
-                  var area = 0, j = vertices.length - 1;
+                  var area2 = 0, j = vertices.length - 1;
                   for (var i = 0; i < vertices.length; i++) {
-                    area += (vertices[j].x - vertices[i].x) * (vertices[j].y + vertices[i].y);
+                    area2 += (vertices[j].x - vertices[i].x) * (vertices[j].y + vertices[i].y);
                     j = i;
                   }
                   if (signed)
-                    return area / 2;
-                  return Math.abs(area) / 2;
+                    return area2 / 2;
+                  return Math.abs(area2) / 2;
                 };
                 Vertices.inertia = function(vertices, mass) {
                   var numerator = 0, denominator = 0, v = vertices, cross, j;
@@ -4904,35 +4904,35 @@
     }
   });
 
-  // src/moments.ts
-  var MOMENT_POSE_IDS = ["cinderella", "twirl", "whisper", "offering", "vow", "hug", "pat"];
-  function momentPoseIndex(id, alternative = false) {
-    if (alternative) return 7;
-    const index = MOMENT_POSE_IDS.findIndex((pose) => pose === id);
-    return index < 0 ? 7 : index;
-  }
+  // src/festival.ts
+  var bipyImage = (index) => `/assets/original-bipy/bipy-${String(index).padStart(2, "0")}.webp`;
+  var hostName = (id) => id === "sanji" ? "Bipy Spark" : "Bipy Bloom";
+  var hostImage = (id) => bipyImage(id === "sanji" ? 14 : 3);
+  var momentImages = { cinderella: 3, twirl: 29, whisper: 22, offering: 8, vow: 2, hug: 21, pat: 32 };
+  var momentImage = (id, alternative = false) => bipyImage(alternative ? 20 : momentImages[id] || 4);
+  var bipyNames = ["Kitty", "Wizard", "Bloom", "Classic", "Scholar", "Cosmic", "Flame", "Angel", "Mystic", "Chef", "Vampire", "Artist", "Spark", "Melody", "Thorn", "Wonder", "Voyager", "Rainy", "Pop", "Wink", "Heart", "Berry", "Nocturne", "Explorer", "Kiss", "Neon", "Party", "Builder", "Bunny", "Phantom", "Imp", "Sunshine", "Swimmer", "Brave", "Shadow"];
 
   // src/crew.ts
   var CREW_IDS = ["luffy", "zoro", "nami", "usopp", "sanji", "chopper", "robin", "franky", "brook", "jinbe"];
   var CREW = {
-    luffy: { name: "Luffy", power: "Gum-Gum Meteor", description: "Tubuh membesar, menghantam batu dan mendorong benteng.", color: 15754341, counter: "Batu & gravitasi" },
-    zoro: { name: "Zoro", power: "Three Sword Slash", description: "Tiga tebasan menembus kayu dan memutus benang pelindung.", color: 5356678, counter: "Kayu & benang" },
-    nami: { name: "Nami", power: "Thunder Tempo", description: "Petir melumpuhkan penjaga terdekat dan memadamkan medan mereka.", color: 16758869, counter: "Medan penjaga" },
-    usopp: { name: "Usopp", power: "Pop Green", description: "Tiga benih menyebar, melilit penjaga dan menghantam celah sempit.", color: 10667603, counter: "Celah & penjaga" },
-    sanji: { name: "Sanji", power: "Diable Jambe", description: "Tendangan api mempercepat terbang dan membakar lapis kayu.", color: 16746569, counter: "Kayu & magma" },
-    chopper: { name: "Chopper", power: "Guard Point", description: "Perisai menolak debuff; Monster Point menghantam pelindung dekat.", color: 16029105, counter: "Semua debuff" },
-    robin: { name: "Robin", power: "Clutch Bloom", description: "Tangan bunga mencengkeram penyangga bawah dan melemahkan perisai.", color: 13078248, counter: "Penyangga & perisai" },
-    franky: { name: "Franky", power: "Radical Beam", description: "Sinar lurus melubangi logam, batu dan lapisan kaca.", color: 7524326, counter: "Batu & baja" },
-    brook: { name: "Brook", power: "Soul Freeze", description: "Membekukan semua penjaga, mematikan medan dan merapuhkan kaca.", color: 12185081, counter: "Kaca & medan" },
-    jinbe: { name: "Jinbe", power: "Ocean Current", description: "Gelombang air menyapu rintangan dan menetralkan magma.", color: 5422527, counter: "Magma & benteng" }
+    luffy: { name: "Bipy Kelopak", power: "Meteor Mekar", description: "Tubuh membesar, menghantam batu dan mendorong benteng.", color: 15754341, counter: "Batu & gravitasi" },
+    zoro: { name: "Bipy Ranting", power: "Tebasan Ranting", description: "Tiga tebasan menembus kayu dan memutus benang pelindung.", color: 5356678, counter: "Kayu & benang" },
+    nami: { name: "Bipy Kilau", power: "Petir Cahaya", description: "Petir melumpuhkan penjaga terdekat dan memadamkan medan mereka.", color: 16758869, counter: "Medan penjaga" },
+    usopp: { name: "Bipy Benih", power: "Sebar Benih", description: "Tiga benih menyebar, melilit penjaga dan menghantam celah sempit.", color: 10667603, counter: "Celah & penjaga" },
+    sanji: { name: "Bipy Bara", power: "Tendangan Bara", description: "Tendangan api mempercepat terbang dan membakar lapis kayu.", color: 16746569, counter: "Kayu & magma" },
+    chopper: { name: "Bipy Pelindung", power: "Perisai Kelopak", description: "Perisai menolak debuff; Wujud Mekar menghantam pelindung dekat.", color: 16029105, counter: "Semua debuff" },
+    robin: { name: "Bipy Sulur", power: "Pelukan Sulur", description: "Tangan bunga mencengkeram penyangga bawah dan melemahkan perisai.", color: 13078248, counter: "Penyangga & perisai" },
+    franky: { name: "Bipy Prisma", power: "Sinar Prisma", description: "Sinar lurus melubangi logam, batu dan lapisan kaca.", color: 7524326, counter: "Batu & baja" },
+    brook: { name: "Bipy Embun", power: "Embun Beku", description: "Membekukan semua penjaga, mematikan medan dan merapuhkan kaca.", color: 12185081, counter: "Kaca & medan" },
+    jinbe: { name: "Bipy Arus", power: "Arus Segar", description: "Gelombang air menyapu rintangan dan menetralkan magma.", color: 5422527, counter: "Magma & benteng" }
   };
   var ENEMIES = {
-    blackbeard: { name: "Blackbeard", power: "Dark Gravity", description: "Menarik Bipy ke bawah dan mengurangi kecepatannya.", color: 7952311 },
-    akainu: { name: "Akainu", power: "Magma Wall", description: "Panas magma memperlambat Bipy. Jinbe dan Sanji kebal.", color: 15755842 },
-    doflamingo: { name: "Doflamingo", power: "String Cage", description: "Benang menahan hadiah. Zoro memutusnya; kalahkan penjaga untuk membuka.", color: 15562669 },
-    law: { name: "Law", power: "ROOM", description: "Medan ROOM menggeser lintasan ke atas.", color: 6936529 },
-    ace: { name: "Ace", power: "Flame Ring", description: "Cincin api mendorong Bipy menjauh dari hadiah.", color: 16757067 },
-    shanks: { name: "Shanks", power: "Haki Guard", description: "Perisai membuat penjaga lebih tahan terhadap benturan.", color: 14054784 }
+    blackbeard: { name: "Penjaga Kabut", power: "Tarikan Kabut", description: "Menarik Bipy ke bawah dan mengurangi kecepatannya.", color: 7952311 },
+    akainu: { name: "Penjaga Bara", power: "Dinding Bara", description: "Panas magma memperlambat Bipy. Bipy Arus dan Bipy Bara kebal.", color: 15755842 },
+    doflamingo: { name: "Penjaga Sulur", power: "Jaring Sulur", description: "Benang menahan hadiah. Bipy Ranting memutusnya; kalahkan penjaga untuk membuka.", color: 15562669 },
+    law: { name: "Penjaga Angin", power: "Pusaran Angin", description: "Medan Pusaran Angin menggeser lintasan ke atas.", color: 6936529 },
+    ace: { name: "Penjaga Pijar", power: "Cincin Pijar", description: "Cincin api mendorong Bipy menjauh dari hadiah.", color: 16757067 },
+    shanks: { name: "Penjaga Perisai", power: "Perisai Taman", description: "Perisai membuat penjaga lebih tahan terhadap benturan.", color: 14054784 }
   };
 
   // node_modules/three/build/three.core.js
@@ -10645,29 +10645,29 @@
       _edge2.subVectors(c, a);
       _normal$1.crossVectors(_edge1, _edge2);
       let DdN = this.direction.dot(_normal$1);
-      let sign;
+      let sign2;
       if (DdN > 0) {
         if (backfaceCulling) return null;
-        sign = 1;
+        sign2 = 1;
       } else if (DdN < 0) {
-        sign = -1;
+        sign2 = -1;
         DdN = -DdN;
       } else {
         return null;
       }
       _diff.subVectors(this.origin, a);
-      const DdQxE2 = sign * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
+      const DdQxE2 = sign2 * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
       if (DdQxE2 < 0) {
         return null;
       }
-      const DdE1xQ = sign * this.direction.dot(_edge1.cross(_diff));
+      const DdE1xQ = sign2 * this.direction.dot(_edge1.cross(_diff));
       if (DdE1xQ < 0) {
         return null;
       }
       if (DdQxE2 + DdE1xQ > DdN) {
         return null;
       }
-      const QdN = -sign * _diff.dot(_normal$1);
+      const QdN = -sign2 * _diff.dot(_normal$1);
       if (QdN < 0) {
         return null;
       }
@@ -15995,7 +15995,7 @@
      * @param {Raycaster} raycaster - The raycaster.
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const geometry = this.geometry;
       const material2 = this.material;
       const matrixWorld = this.matrixWorld;
@@ -16013,9 +16013,9 @@
       if (geometry.boundingBox !== null) {
         if (_ray$3.intersectsBox(geometry.boundingBox) === false) return;
       }
-      this._computeIntersections(raycaster, intersects, _ray$3);
+      this._computeIntersections(raycaster, intersects2, _ray$3);
     }
-    _computeIntersections(raycaster, intersects, rayLocalSpace) {
+    _computeIntersections(raycaster, intersects2, rayLocalSpace) {
       let intersection;
       const geometry = this.geometry;
       const material2 = this.material;
@@ -16041,7 +16041,7 @@
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -16055,7 +16055,7 @@
             intersection = checkGeometryIntersection(this, material2, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -16074,7 +16074,7 @@
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -16088,7 +16088,7 @@
             intersection = checkGeometryIntersection(this, material2, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -17897,7 +17897,7 @@
      * @param {Raycaster} raycaster - The raycaster.
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       if (raycaster.camera === null) {
         console.error('THREE.Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.');
       }
@@ -17932,7 +17932,7 @@
       }
       const distance = raycaster.ray.origin.distanceTo(_intersectPoint);
       if (distance < raycaster.near || distance > raycaster.far) return;
-      intersects.push({
+      intersects2.push({
         distance,
         point: _intersectPoint.clone(),
         uv: Triangle.getInterpolation(_intersectPoint, _vA, _vB, _vC, _uvA, _uvB, _uvC, new Vector2()),
@@ -18615,10 +18615,10 @@
         const vertex2 = new Vector3();
         let groupCount = 0;
         const radius = top === true ? radiusTop : radiusBottom;
-        const sign = top === true ? 1 : -1;
+        const sign2 = top === true ? 1 : -1;
         for (let x = 1; x <= radialSegments; x++) {
-          vertices.push(0, halfHeight * sign, 0);
-          normals.push(0, sign, 0);
+          vertices.push(0, halfHeight * sign2, 0);
+          normals.push(0, sign2, 0);
           uvs.push(0.5, 0.5);
           index++;
         }
@@ -18629,12 +18629,12 @@
           const cosTheta = Math.cos(theta);
           const sinTheta = Math.sin(theta);
           vertex2.x = radius * sinTheta;
-          vertex2.y = halfHeight * sign;
+          vertex2.y = halfHeight * sign2;
           vertex2.z = radius * cosTheta;
           vertices.push(vertex2.x, vertex2.y, vertex2.z);
-          normals.push(0, sign, 0);
+          normals.push(0, sign2, 0);
           uv.x = cosTheta * 0.5 + 0.5;
-          uv.y = sinTheta * 0.5 * sign + 0.5;
+          uv.y = sinTheta * 0.5 * sign2 + 0.5;
           uvs.push(uv.x, uv.y);
           index++;
         }
@@ -19903,6 +19903,927 @@
     QuadraticBezierCurve3,
     SplineCurve
   });
+  var CurvePath = class extends Curve {
+    /**
+     * Constructs a new curve path.
+     */
+    constructor() {
+      super();
+      this.type = "CurvePath";
+      this.curves = [];
+      this.autoClose = false;
+    }
+    /**
+     * Adds a curve to this curve path.
+     *
+     * @param {Curve} curve - The curve to add.
+     */
+    add(curve) {
+      this.curves.push(curve);
+    }
+    /**
+     * Adds a line curve to close the path.
+     *
+     * @return {CurvePath} A reference to this curve path.
+     */
+    closePath() {
+      const startPoint = this.curves[0].getPoint(0);
+      const endPoint = this.curves[this.curves.length - 1].getPoint(1);
+      if (!startPoint.equals(endPoint)) {
+        const lineType = startPoint.isVector2 === true ? "LineCurve" : "LineCurve3";
+        this.curves.push(new Curves[lineType](endPoint, startPoint));
+      }
+      return this;
+    }
+    /**
+     * This method returns a vector in 2D or 3D space (depending on the curve definitions)
+     * for the given interpolation factor.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {?(Vector2|Vector3)} The position on the curve. It can be a 2D or 3D vector depending on the curve definition.
+     */
+    getPoint(t, optionalTarget) {
+      const d = t * this.getLength();
+      const curveLengths = this.getCurveLengths();
+      let i = 0;
+      while (i < curveLengths.length) {
+        if (curveLengths[i] >= d) {
+          const diff = curveLengths[i] - d;
+          const curve = this.curves[i];
+          const segmentLength = curve.getLength();
+          const u = segmentLength === 0 ? 0 : 1 - diff / segmentLength;
+          return curve.getPointAt(u, optionalTarget);
+        }
+        i++;
+      }
+      return null;
+    }
+    getLength() {
+      const lens = this.getCurveLengths();
+      return lens[lens.length - 1];
+    }
+    updateArcLengths() {
+      this.needsUpdate = true;
+      this.cacheLengths = null;
+      this.getCurveLengths();
+    }
+    /**
+     * Returns list of cumulative curve lengths of the defined curves.
+     *
+     * @return {Array<number>} The curve lengths.
+     */
+    getCurveLengths() {
+      if (this.cacheLengths && this.cacheLengths.length === this.curves.length) {
+        return this.cacheLengths;
+      }
+      const lengths = [];
+      let sums = 0;
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        sums += this.curves[i].getLength();
+        lengths.push(sums);
+      }
+      this.cacheLengths = lengths;
+      return lengths;
+    }
+    getSpacedPoints(divisions = 40) {
+      const points = [];
+      for (let i = 0; i <= divisions; i++) {
+        points.push(this.getPoint(i / divisions));
+      }
+      if (this.autoClose) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    getPoints(divisions = 12) {
+      const points = [];
+      let last;
+      for (let i = 0, curves = this.curves; i < curves.length; i++) {
+        const curve = curves[i];
+        const resolution = curve.isEllipseCurve ? divisions * 2 : curve.isLineCurve || curve.isLineCurve3 ? 1 : curve.isSplineCurve ? divisions * curve.points.length : divisions;
+        const pts = curve.getPoints(resolution);
+        for (let j = 0; j < pts.length; j++) {
+          const point = pts[j];
+          if (last && last.equals(point)) continue;
+          points.push(point);
+          last = point;
+        }
+      }
+      if (this.autoClose && points.length > 1 && !points[points.length - 1].equals(points[0])) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    copy(source) {
+      super.copy(source);
+      this.curves = [];
+      for (let i = 0, l = source.curves.length; i < l; i++) {
+        const curve = source.curves[i];
+        this.curves.push(curve.clone());
+      }
+      this.autoClose = source.autoClose;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.autoClose = this.autoClose;
+      data.curves = [];
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        const curve = this.curves[i];
+        data.curves.push(curve.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.autoClose = json.autoClose;
+      this.curves = [];
+      for (let i = 0, l = json.curves.length; i < l; i++) {
+        const curve = json.curves[i];
+        this.curves.push(new Curves[curve.type]().fromJSON(curve));
+      }
+      return this;
+    }
+  };
+  var Path = class extends CurvePath {
+    /**
+     * Constructs a new path.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the path.
+     */
+    constructor(points) {
+      super();
+      this.type = "Path";
+      this.currentPoint = new Vector2();
+      if (points) {
+        this.setFromPoints(points);
+      }
+    }
+    /**
+     * Creates a path from the given list of points. The points are added
+     * to the path as instances of {@link LineCurve}.
+     *
+     * @param {Array<Vector2>} points - An array of 2D points.
+     * @return {Path} A reference to this path.
+     */
+    setFromPoints(points) {
+      this.moveTo(points[0].x, points[0].y);
+      for (let i = 1, l = points.length; i < l; i++) {
+        this.lineTo(points[i].x, points[i].y);
+      }
+      return this;
+    }
+    /**
+     * Moves {@link Path#currentPoint} to the given point.
+     *
+     * @param {number} x - The x coordinate.
+     * @param {number} y - The y coordinate.
+     * @return {Path} A reference to this path.
+     */
+    moveTo(x, y) {
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link LineCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} x - The x coordinate of the end point.
+     * @param {number} y - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    lineTo(x, y) {
+      const curve = new LineCurve(this.currentPoint.clone(), new Vector2(x, y));
+      this.curves.push(curve);
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link QuadraticBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCPx - The x coordinate of the control point.
+     * @param {number} aCPy - The y coordinate of the control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    quadraticCurveTo(aCPx, aCPy, aX, aY) {
+      const curve = new QuadraticBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCPx, aCPy),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link CubicBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCP1x - The x coordinate of the first control point.
+     * @param {number} aCP1y - The y coordinate of the first control point.
+     * @param {number} aCP2x - The x coordinate of the second control point.
+     * @param {number} aCP2y - The y coordinate of the second control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    bezierCurveTo(aCP1x, aCP1y, aCP2x, aCP2y, aX, aY) {
+      const curve = new CubicBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCP1x, aCP1y),
+        new Vector2(aCP2x, aCP2y),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link SplineCurve} to the path by connecting
+     * the current point with the given list of points.
+     *
+     * @param {Array<Vector2>} pts - An array of points in 2D space.
+     * @return {Path} A reference to this path.
+     */
+    splineThru(pts) {
+      const npts = [this.currentPoint.clone()].concat(pts);
+      const curve = new SplineCurve(npts);
+      this.curves.push(curve);
+      this.currentPoint.copy(pts[pts.length - 1]);
+      return this;
+    }
+    /**
+     * Adds an arc as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point.
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the arc offsetted from the previous curve.
+     * @param {number} [aY=0] - The y coordinate of the center of the arc offsetted from the previous curve.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    arc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absarc(
+        aX + x0,
+        aY + y0,
+        aRadius,
+        aStartAngle,
+        aEndAngle,
+        aClockwise
+      );
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned arc as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the arc.
+     * @param {number} [aY=0] - The y coordinate of the center of the arc.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    absarc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      this.absellipse(aX, aY, aRadius, aRadius, aStartAngle, aEndAngle, aClockwise);
+      return this;
+    }
+    /**
+     * Adds an ellipse as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the ellipse offsetted from the previous curve.
+     * @param {number} [aY=0] - The y coordinate of the center of the ellipse offsetted from the previous curve.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    ellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absellipse(aX + x0, aY + y0, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned ellipse as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the absolute center of the ellipse.
+     * @param {number} [aY=0] - The y coordinate of the absolute center of the ellipse.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    absellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const curve = new EllipseCurve(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      if (this.curves.length > 0) {
+        const firstPoint = curve.getPoint(0);
+        if (!firstPoint.equals(this.currentPoint)) {
+          this.lineTo(firstPoint.x, firstPoint.y);
+        }
+      }
+      this.curves.push(curve);
+      const lastPoint = curve.getPoint(1);
+      this.currentPoint.copy(lastPoint);
+      return this;
+    }
+    copy(source) {
+      super.copy(source);
+      this.currentPoint.copy(source.currentPoint);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.currentPoint = this.currentPoint.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.currentPoint.fromArray(json.currentPoint);
+      return this;
+    }
+  };
+  var Shape = class extends Path {
+    /**
+     * Constructs a new shape.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the shape.
+     */
+    constructor(points) {
+      super(points);
+      this.uuid = generateUUID();
+      this.type = "Shape";
+      this.holes = [];
+    }
+    /**
+     * Returns an array representing each contour of the holes
+     * as a list of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {Array<Array<Vector2>>} The holes as a series of 2D points.
+     */
+    getPointsHoles(divisions) {
+      const holesPts = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        holesPts[i] = this.holes[i].getPoints(divisions);
+      }
+      return holesPts;
+    }
+    // get points of shape and holes (keypoints based on segments parameter)
+    /**
+     * Returns an object that holds contour data for the shape and its holes as
+     * arrays of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {{shape:Array<Vector2>,holes:Array<Array<Vector2>>}} An object with contour data.
+     */
+    extractPoints(divisions) {
+      return {
+        shape: this.getPoints(divisions),
+        holes: this.getPointsHoles(divisions)
+      };
+    }
+    copy(source) {
+      super.copy(source);
+      this.holes = [];
+      for (let i = 0, l = source.holes.length; i < l; i++) {
+        const hole = source.holes[i];
+        this.holes.push(hole.clone());
+      }
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.uuid = this.uuid;
+      data.holes = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        const hole = this.holes[i];
+        data.holes.push(hole.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.uuid = json.uuid;
+      this.holes = [];
+      for (let i = 0, l = json.holes.length; i < l; i++) {
+        const hole = json.holes[i];
+        this.holes.push(new Path().fromJSON(hole));
+      }
+      return this;
+    }
+  };
+  function earcut(data, holeIndices, dim = 2) {
+    const hasHoles = holeIndices && holeIndices.length;
+    const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+    let outerNode = linkedList(data, 0, outerLen, dim, true);
+    const triangles = [];
+    if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+    let minX, minY, invSize;
+    if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
+    if (data.length > 80 * dim) {
+      minX = Infinity;
+      minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (let i = dim; i < outerLen; i += dim) {
+        const x = data[i];
+        const y = data[i + 1];
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      invSize = Math.max(maxX - minX, maxY - minY);
+      invSize = invSize !== 0 ? 32767 / invSize : 0;
+    }
+    earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+    return triangles;
+  }
+  function linkedList(data, start, end, dim, clockwise) {
+    let last;
+    if (clockwise === signedArea(data, start, end, dim) > 0) {
+      for (let i = start; i < end; i += dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    } else {
+      for (let i = end - dim; i >= start; i -= dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    }
+    if (last && equals(last, last.next)) {
+      removeNode(last);
+      last = last.next;
+    }
+    return last;
+  }
+  function filterPoints(start, end) {
+    if (!start) return start;
+    if (!end) end = start;
+    let p = start, again;
+    do {
+      again = false;
+      if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
+        removeNode(p);
+        p = end = p.prev;
+        if (p === p.next) break;
+        again = true;
+      } else {
+        p = p.next;
+      }
+    } while (again || p !== end);
+    return end;
+  }
+  function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+    if (!ear) return;
+    if (!pass && invSize) indexCurve(ear, minX, minY, invSize);
+    let stop = ear;
+    while (ear.prev !== ear.next) {
+      const prev = ear.prev;
+      const next = ear.next;
+      if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+        triangles.push(prev.i, ear.i, next.i);
+        removeNode(ear);
+        ear = next.next;
+        stop = next.next;
+        continue;
+      }
+      ear = next;
+      if (ear === stop) {
+        if (!pass) {
+          earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
+        } else if (pass === 1) {
+          ear = cureLocalIntersections(filterPoints(ear), triangles);
+          earcutLinked(ear, triangles, dim, minX, minY, invSize, 2);
+        } else if (pass === 2) {
+          splitEarcut(ear, triangles, dim, minX, minY, invSize);
+        }
+        break;
+      }
+    }
+  }
+  function isEar(ear) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    let p = c.next;
+    while (p !== a) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.next;
+    }
+    return true;
+  }
+  function isEarHashed(ear, minX, minY, invSize) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    const minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
+    let p = ear.prevZ, n = ear.nextZ;
+    while (p && p.z >= minZ && n && n.z <= maxZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    while (p && p.z >= minZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+    }
+    while (n && n.z <= maxZ) {
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    return true;
+  }
+  function cureLocalIntersections(start, triangles) {
+    let p = start;
+    do {
+      const a = p.prev, b = p.next.next;
+      if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+        triangles.push(a.i, p.i, b.i);
+        removeNode(p);
+        removeNode(p.next);
+        p = start = b;
+      }
+      p = p.next;
+    } while (p !== start);
+    return filterPoints(p);
+  }
+  function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+    let a = start;
+    do {
+      let b = a.next.next;
+      while (b !== a.prev) {
+        if (a.i !== b.i && isValidDiagonal(a, b)) {
+          let c = splitPolygon(a, b);
+          a = filterPoints(a, a.next);
+          c = filterPoints(c, c.next);
+          earcutLinked(a, triangles, dim, minX, minY, invSize, 0);
+          earcutLinked(c, triangles, dim, minX, minY, invSize, 0);
+          return;
+        }
+        b = b.next;
+      }
+      a = a.next;
+    } while (a !== start);
+  }
+  function eliminateHoles(data, holeIndices, outerNode, dim) {
+    const queue = [];
+    for (let i = 0, len = holeIndices.length; i < len; i++) {
+      const start = holeIndices[i] * dim;
+      const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+      const list = linkedList(data, start, end, dim, false);
+      if (list === list.next) list.steiner = true;
+      queue.push(getLeftmost(list));
+    }
+    queue.sort(compareXYSlope);
+    for (let i = 0; i < queue.length; i++) {
+      outerNode = eliminateHole(queue[i], outerNode);
+    }
+    return outerNode;
+  }
+  function compareXYSlope(a, b) {
+    let result = a.x - b.x;
+    if (result === 0) {
+      result = a.y - b.y;
+      if (result === 0) {
+        const aSlope = (a.next.y - a.y) / (a.next.x - a.x);
+        const bSlope = (b.next.y - b.y) / (b.next.x - b.x);
+        result = aSlope - bSlope;
+      }
+    }
+    return result;
+  }
+  function eliminateHole(hole, outerNode) {
+    const bridge = findHoleBridge(hole, outerNode);
+    if (!bridge) {
+      return outerNode;
+    }
+    const bridgeReverse = splitPolygon(bridge, hole);
+    filterPoints(bridgeReverse, bridgeReverse.next);
+    return filterPoints(bridge, bridge.next);
+  }
+  function findHoleBridge(hole, outerNode) {
+    let p = outerNode;
+    const hx = hole.x;
+    const hy = hole.y;
+    let qx = -Infinity;
+    let m;
+    if (equals(hole, p)) return p;
+    do {
+      if (equals(hole, p.next)) return p.next;
+      else if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
+        const x = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+        if (x <= hx && x > qx) {
+          qx = x;
+          m = p.x < p.next.x ? p : p.next;
+          if (x === hx) return m;
+        }
+      }
+      p = p.next;
+    } while (p !== outerNode);
+    if (!m) return null;
+    const stop = m;
+    const mx = m.x;
+    const my = m.y;
+    let tanMin = Infinity;
+    p = m;
+    do {
+      if (hx >= p.x && p.x >= mx && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+        const tan = Math.abs(hy - p.y) / (hx - p.x);
+        if (locallyInside(p, hole) && (tan < tanMin || tan === tanMin && (p.x > m.x || p.x === m.x && sectorContainsSector(m, p)))) {
+          m = p;
+          tanMin = tan;
+        }
+      }
+      p = p.next;
+    } while (p !== stop);
+    return m;
+  }
+  function sectorContainsSector(m, p) {
+    return area(m.prev, m, p.prev) < 0 && area(p.next, m, m.next) < 0;
+  }
+  function indexCurve(start, minX, minY, invSize) {
+    let p = start;
+    do {
+      if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
+      p.prevZ = p.prev;
+      p.nextZ = p.next;
+      p = p.next;
+    } while (p !== start);
+    p.prevZ.nextZ = null;
+    p.prevZ = null;
+    sortLinked(p);
+  }
+  function sortLinked(list) {
+    let numMerges;
+    let inSize = 1;
+    do {
+      let p = list;
+      let e;
+      list = null;
+      let tail = null;
+      numMerges = 0;
+      while (p) {
+        numMerges++;
+        let q = p;
+        let pSize = 0;
+        for (let i = 0; i < inSize; i++) {
+          pSize++;
+          q = q.nextZ;
+          if (!q) break;
+        }
+        let qSize = inSize;
+        while (pSize > 0 || qSize > 0 && q) {
+          if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
+            e = p;
+            p = p.nextZ;
+            pSize--;
+          } else {
+            e = q;
+            q = q.nextZ;
+            qSize--;
+          }
+          if (tail) tail.nextZ = e;
+          else list = e;
+          e.prevZ = tail;
+          tail = e;
+        }
+        p = q;
+      }
+      tail.nextZ = null;
+      inSize *= 2;
+    } while (numMerges > 1);
+    return list;
+  }
+  function zOrder(x, y, minX, minY, invSize) {
+    x = (x - minX) * invSize | 0;
+    y = (y - minY) * invSize | 0;
+    x = (x | x << 8) & 16711935;
+    x = (x | x << 4) & 252645135;
+    x = (x | x << 2) & 858993459;
+    x = (x | x << 1) & 1431655765;
+    y = (y | y << 8) & 16711935;
+    y = (y | y << 4) & 252645135;
+    y = (y | y << 2) & 858993459;
+    y = (y | y << 1) & 1431655765;
+    return x | y << 1;
+  }
+  function getLeftmost(start) {
+    let p = start, leftmost = start;
+    do {
+      if (p.x < leftmost.x || p.x === leftmost.x && p.y < leftmost.y) leftmost = p;
+      p = p.next;
+    } while (p !== start);
+    return leftmost;
+  }
+  function pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2) {
+    return (cx - px2) * (ay - py2) >= (ax - px2) * (cy - py2) && (ax - px2) * (by - py2) >= (bx - px2) * (ay - py2) && (bx - px2) * (cy - py2) >= (cx - px2) * (by - py2);
+  }
+  function pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, px2, py2) {
+    return !(ax === px2 && ay === py2) && pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2);
+  }
+  function isValidDiagonal(a, b) {
+    return a.next.i !== b.i && a.prev.i !== b.i && !intersectsPolygon(a, b) && // doesn't intersect other edges
+    (locallyInside(a, b) && locallyInside(b, a) && middleInside(a, b) && // locally visible
+    (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
+    equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
+  }
+  function area(p, q, r) {
+    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+  }
+  function equals(p1, p2) {
+    return p1.x === p2.x && p1.y === p2.y;
+  }
+  function intersects(p1, q1, p2, q2) {
+    const o1 = sign(area(p1, q1, p2));
+    const o2 = sign(area(p1, q1, q2));
+    const o3 = sign(area(p2, q2, p1));
+    const o4 = sign(area(p2, q2, q1));
+    if (o1 !== o2 && o3 !== o4) return true;
+    if (o1 === 0 && onSegment(p1, p2, q1)) return true;
+    if (o2 === 0 && onSegment(p1, q2, q1)) return true;
+    if (o3 === 0 && onSegment(p2, p1, q2)) return true;
+    if (o4 === 0 && onSegment(p2, q1, q2)) return true;
+    return false;
+  }
+  function onSegment(p, q, r) {
+    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+  }
+  function sign(num) {
+    return num > 0 ? 1 : num < 0 ? -1 : 0;
+  }
+  function intersectsPolygon(a, b) {
+    let p = a;
+    do {
+      if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i && intersects(p, p.next, a, b)) return true;
+      p = p.next;
+    } while (p !== a);
+    return false;
+  }
+  function locallyInside(a, b) {
+    return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
+  }
+  function middleInside(a, b) {
+    let p = a;
+    let inside = false;
+    const px2 = (a.x + b.x) / 2;
+    const py2 = (a.y + b.y) / 2;
+    do {
+      if (p.y > py2 !== p.next.y > py2 && p.next.y !== p.y && px2 < (p.next.x - p.x) * (py2 - p.y) / (p.next.y - p.y) + p.x)
+        inside = !inside;
+      p = p.next;
+    } while (p !== a);
+    return inside;
+  }
+  function splitPolygon(a, b) {
+    const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
+    a.next = b;
+    b.prev = a;
+    a2.next = an;
+    an.prev = a2;
+    b2.next = a2;
+    a2.prev = b2;
+    bp.next = b2;
+    b2.prev = bp;
+    return b2;
+  }
+  function insertNode(i, x, y, last) {
+    const p = createNode(i, x, y);
+    if (!last) {
+      p.prev = p;
+      p.next = p;
+    } else {
+      p.next = last.next;
+      p.prev = last;
+      last.next.prev = p;
+      last.next = p;
+    }
+    return p;
+  }
+  function removeNode(p) {
+    p.next.prev = p.prev;
+    p.prev.next = p.next;
+    if (p.prevZ) p.prevZ.nextZ = p.nextZ;
+    if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+  }
+  function createNode(i, x, y) {
+    return {
+      i,
+      // vertex index in coordinates array
+      x,
+      y,
+      // vertex coordinates
+      prev: null,
+      // previous and next vertex nodes in a polygon ring
+      next: null,
+      z: 0,
+      // z-order curve value
+      prevZ: null,
+      // previous and next nodes in z-order
+      nextZ: null,
+      steiner: false
+      // indicates whether this is a steiner point
+    };
+  }
+  function signedArea(data, start, end, dim) {
+    let sum = 0;
+    for (let i = start, j = end - dim; i < end; i += dim) {
+      sum += (data[j] - data[i]) * (data[i + 1] + data[j + 1]);
+      j = i;
+    }
+    return sum;
+  }
+  var Earcut = class {
+    /**
+     * Triangulates the given shape definition by returning an array of triangles.
+     *
+     * @param {Array<number>} data - An array with 2D points.
+     * @param {Array<number>} holeIndices - An array with indices defining holes.
+     * @param {number} [dim=2] - The number of coordinates per vertex in the input array.
+     * @return {Array<number>} An array representing the triangulated faces. Each face is defined by three consecutive numbers
+     * representing vertex indices.
+     */
+    static triangulate(data, holeIndices, dim = 2) {
+      return earcut(data, holeIndices, dim);
+    }
+  };
+  var ShapeUtils = class _ShapeUtils {
+    /**
+     * Calculate area of a ( 2D ) contour polygon.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points.
+     * @return {number} The area.
+     */
+    static area(contour) {
+      const n = contour.length;
+      let a = 0;
+      for (let p = n - 1, q = 0; q < n; p = q++) {
+        a += contour[p].x * contour[q].y - contour[q].x * contour[p].y;
+      }
+      return a * 0.5;
+    }
+    /**
+     * Returns `true` if the given contour uses a clockwise winding order.
+     *
+     * @param {Array<Vector2>} pts - An array of 2D points defining a polygon.
+     * @return {boolean} Whether the given contour uses a clockwise winding order or not.
+     */
+    static isClockWise(pts) {
+      return _ShapeUtils.area(pts) < 0;
+    }
+    /**
+     * Triangulates the given shape definition.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points defining the contour.
+     * @param {Array<Array<Vector2>>} holes - An array that holds arrays of 2D points defining the holes.
+     * @return {Array<Array<number>>} An array that holds for each face definition an array with three indices.
+     */
+    static triangulateShape(contour, holes) {
+      const vertices = [];
+      const holeIndices = [];
+      const faces = [];
+      removeDupEndPts(contour);
+      addContour(vertices, contour);
+      let holeIndex = contour.length;
+      holes.forEach(removeDupEndPts);
+      for (let i = 0; i < holes.length; i++) {
+        holeIndices.push(holeIndex);
+        holeIndex += holes[i].length;
+        addContour(vertices, holes[i]);
+      }
+      const triangles = Earcut.triangulate(vertices, holeIndices);
+      for (let i = 0; i < triangles.length; i += 3) {
+        faces.push(triangles.slice(i, i + 3));
+      }
+      return faces;
+    }
+  };
+  function removeDupEndPts(points) {
+    const l = points.length;
+    if (l > 2 && points[l - 1].equals(points[0])) {
+      points.pop();
+    }
+  }
+  function addContour(vertices, contour) {
+    for (let i = 0; i < contour.length; i++) {
+      vertices.push(contour[i].x);
+      vertices.push(contour[i].y);
+    }
+  }
   var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
     /**
      * Constructs a new icosahedron geometry.
@@ -20179,6 +21100,114 @@
       return new _RingGeometry(data.innerRadius, data.outerRadius, data.thetaSegments, data.phiSegments, data.thetaStart, data.thetaLength);
     }
   };
+  var ShapeGeometry = class _ShapeGeometry extends BufferGeometry {
+    /**
+     * Constructs a new shape geometry.
+     *
+     * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
+     * @param {number} [curveSegments=12] - Number of segments per shape.
+     */
+    constructor(shapes = new Shape([new Vector2(0, 0.5), new Vector2(-0.5, -0.5), new Vector2(0.5, -0.5)]), curveSegments = 12) {
+      super();
+      this.type = "ShapeGeometry";
+      this.parameters = {
+        shapes,
+        curveSegments
+      };
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      let groupStart = 0;
+      let groupCount = 0;
+      if (Array.isArray(shapes) === false) {
+        addShape(shapes);
+      } else {
+        for (let i = 0; i < shapes.length; i++) {
+          addShape(shapes[i]);
+          this.addGroup(groupStart, groupCount, i);
+          groupStart += groupCount;
+          groupCount = 0;
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+      function addShape(shape) {
+        const indexOffset = vertices.length / 3;
+        const points = shape.extractPoints(curveSegments);
+        let shapeVertices = points.shape;
+        const shapeHoles = points.holes;
+        if (ShapeUtils.isClockWise(shapeVertices) === false) {
+          shapeVertices = shapeVertices.reverse();
+        }
+        for (let i = 0, l = shapeHoles.length; i < l; i++) {
+          const shapeHole = shapeHoles[i];
+          if (ShapeUtils.isClockWise(shapeHole) === true) {
+            shapeHoles[i] = shapeHole.reverse();
+          }
+        }
+        const faces = ShapeUtils.triangulateShape(shapeVertices, shapeHoles);
+        for (let i = 0, l = shapeHoles.length; i < l; i++) {
+          const shapeHole = shapeHoles[i];
+          shapeVertices = shapeVertices.concat(shapeHole);
+        }
+        for (let i = 0, l = shapeVertices.length; i < l; i++) {
+          const vertex2 = shapeVertices[i];
+          vertices.push(vertex2.x, vertex2.y, 0);
+          normals.push(0, 0, 1);
+          uvs.push(vertex2.x, vertex2.y);
+        }
+        for (let i = 0, l = faces.length; i < l; i++) {
+          const face = faces[i];
+          const a = face[0] + indexOffset;
+          const b = face[1] + indexOffset;
+          const c = face[2] + indexOffset;
+          indices.push(a, b, c);
+          groupCount += 3;
+        }
+      }
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      const shapes = this.parameters.shapes;
+      return toJSON(shapes, data);
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @param {Array<Shape>} shapes - An array of shapes.
+     * @return {ShapeGeometry} A new instance.
+     */
+    static fromJSON(data, shapes) {
+      const geometryShapes = [];
+      for (let j = 0, jl = data.shapes.length; j < jl; j++) {
+        const shape = shapes[data.shapes[j]];
+        geometryShapes.push(shape);
+      }
+      return new _ShapeGeometry(geometryShapes, data.curveSegments);
+    }
+  };
+  function toJSON(shapes, data) {
+    data.shapes = [];
+    if (Array.isArray(shapes)) {
+      for (let i = 0, l = shapes.length; i < l; i++) {
+        const shape = shapes[i];
+        data.shapes.push(shape.uuid);
+      }
+    } else {
+      data.shapes.push(shapes.uuid);
+    }
+    return data;
+  }
   var SphereGeometry = class _SphereGeometry extends BufferGeometry {
     /**
      * Constructs a new sphere geometry.
@@ -22611,10 +23640,10 @@
      * @param {Array<Raycaster~Intersection>} [intersects=[]] The target array that holds the result of the method.
      * @return {Array<Raycaster~Intersection>} An array holding the intersection points.
      */
-    intersectObject(object, recursive = true, intersects = []) {
-      intersect(object, this, intersects, recursive);
-      intersects.sort(ascSort);
-      return intersects;
+    intersectObject(object, recursive = true, intersects2 = []) {
+      intersect(object, this, intersects2, recursive);
+      intersects2.sort(ascSort);
+      return intersects2;
     }
     /**
      * Checks all intersection between the ray and the objects with or without
@@ -22626,27 +23655,27 @@
      * @param {Array<Raycaster~Intersection>} [intersects=[]] The target array that holds the result of the method.
      * @return {Array<Raycaster~Intersection>} An array holding the intersection points.
      */
-    intersectObjects(objects, recursive = true, intersects = []) {
+    intersectObjects(objects, recursive = true, intersects2 = []) {
       for (let i = 0, l = objects.length; i < l; i++) {
-        intersect(objects[i], this, intersects, recursive);
+        intersect(objects[i], this, intersects2, recursive);
       }
-      intersects.sort(ascSort);
-      return intersects;
+      intersects2.sort(ascSort);
+      return intersects2;
     }
   };
   function ascSort(a, b) {
     return a.distance - b.distance;
   }
-  function intersect(object, raycaster, intersects, recursive) {
+  function intersect(object, raycaster, intersects2, recursive) {
     let propagate = true;
     if (object.layers.test(raycaster.layers)) {
-      const result = object.raycast(raycaster, intersects);
+      const result = object.raycast(raycaster, intersects2);
       if (result === false) propagate = false;
     }
     if (propagate === true && recursive === true) {
       const children = object.children;
       for (let i = 0, l = children.length; i < l; i++) {
-        intersect(children[i], raycaster, intersects, true);
+        intersect(children[i], raycaster, intersects2, true);
       }
     }
   }
@@ -32998,6 +34027,14 @@ void main() {
     }
   };
 
+  // src/moments.ts
+  var MOMENT_POSE_IDS = ["cinderella", "twirl", "whisper", "offering", "vow", "hug", "pat"];
+  function momentPoseIndex(id, alternative = false) {
+    if (alternative) return 7;
+    const index = MOMENT_POSE_IDS.findIndex((pose) => pose === id);
+    return index < 0 ? 7 : index;
+  }
+
   // src/simulation.ts
   var import_matter_js = __toESM(require_matter());
   var { Engine, Bodies, Body, Composite: Composite2, Events } = import_matter_js.default;
@@ -33007,7 +34044,7 @@ void main() {
   var SLING = { x: 205, y: 390 };
   var SHOT_TICKS = 360;
   var MAX_SHOTS = 3;
-  var LEVELS = ["East Blue", "Baratie Bay", "Grand Line"];
+  var LEVELS = ["Kebun Embun", "Lembah Cahaya", "Taman Bintang"];
   var Battle = class {
     constructor(level2, hero2 = "luffy", crew = [hero2, hero2, hero2]) {
       this.level = level2;
@@ -33123,7 +34160,7 @@ void main() {
     collect(t) {
       t.locked = this.isLocked(t);
       if (t.locked) {
-        this.effect("blocked", t.body.position.x, t.body.position.y, 50, "Benang menjaga hadiah \u2014 lumpuhkan Doflamingo!", 15366055);
+        this.effect("blocked", t.body.position.x, t.body.position.y, 50, "Benang menjaga hadiah \u2014 lumpuhkan Penjaga Sulur!", 15366055);
         if (this.projectile) {
           Body.setPosition(this.projectile, { x: t.body.position.x - 52, y: this.projectile.position.y });
           Body.setVelocity(this.projectile, { x: -Math.abs(this.projectile.velocity.x) * 0.4, y: -3 });
@@ -33371,10 +34408,10 @@ void main() {
     c.height = 256;
     const ctx = c.getContext("2d");
     const g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#6fc3ec");
-    g.addColorStop(0.55, "#9fd9ef");
-    g.addColorStop(0.82, "#ffe9c4");
-    g.addColorStop(1, "#ffd9a0");
+    g.addColorStop(0, "#a6d8de");
+    g.addColorStop(0.55, "#fae7ed");
+    g.addColorStop(0.82, "#fff7e8");
+    g.addColorStop(1, "#f5d2cb");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 16, 256);
     const t = new CanvasTexture(c);
@@ -33395,42 +34432,32 @@ void main() {
     t.colorSpace = SRGBColorSpace;
     return t;
   }
-  function spritePlane(parent, src, w, h, x, y, z) {
-    const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, alphaTest: 0.12 });
-    const m = mesh(new PlaneGeometry(w, h), mat, parent, x, y, z);
-    textureLoader.load(src, (tex) => {
-      if (disposedMaterials.has(mat)) {
-        tex.dispose();
-        return;
-      }
-      tex.colorSpace = SRGBColorSpace;
-      mat.map = tex;
-      mat.opacity = 1;
-      mat.needsUpdate = true;
-    });
-    return m;
-  }
-  function crewBird(hero2, size) {
+  function atlasHead(index, size) {
     const g = new Group();
-    g.name = "Bipy head " + hero2;
-    const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, alphaTest: 0.08 });
+    g.name = "Original Bipy head " + index;
+    const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, alphaTest: 0.05 });
     const m = mesh(new PlaneGeometry(size, size), mat, g);
     m.castShadow = false;
     m.receiveShadow = false;
-    textureLoader.load("/assets/bipy/crew-orbs-v5.png", (tex) => {
+    textureLoader.load("/assets/original-bipy/bipy-heads-v8.png", (tex) => {
       if (disposedMaterials.has(mat)) {
         tex.dispose();
         return;
       }
-      const index = CREW_IDS.indexOf(hero2);
-      tex.repeat.set(1 / 5, 1 / 2);
-      tex.offset.set(index % 5 / 5, 1 - (Math.floor(index / 5) + 1) / 2);
+      tex.repeat.set(0.25, 0.25);
+      tex.offset.set(index % 4 / 4, 1 - (Math.floor(index / 4) + 1) / 4);
       tex.colorSpace = SRGBColorSpace;
+      tex.minFilter = LinearFilter;
+      tex.magFilter = LinearFilter;
+      tex.generateMipmaps = false;
       mat.map = tex;
       mat.opacity = 1;
       mat.needsUpdate = true;
     });
     return g;
+  }
+  function crewBird(hero2, size) {
+    return atlasHead(CREW_IDS.indexOf(hero2), size);
   }
   var ArenaRenderer = class {
     constructor(canvas, battle2, targets = []) {
@@ -33445,7 +34472,8 @@ void main() {
       this.renderer.toneMapping = ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.25;
       canvas.dataset.renderer = "three-webgl2";
-      canvas.dataset.projectiles = "bipy-orbs-v5";
+      canvas.dataset.projectiles = "bipy-original-v8";
+      canvas.dataset.environment = "bloom-garden-v8";
       canvas.dataset.impactBursts = "0";
       this.scene.background = skyTexture();
       this.scene.fog = new Fog(11197678, 1500, 2900);
@@ -33530,6 +34558,7 @@ void main() {
     clouds = [];
     waves = [];
     palms = [];
+    petals = [];
     seedModels = [];
     shownHero;
     auraModels = /* @__PURE__ */ new Map();
@@ -33575,7 +34604,7 @@ void main() {
       this.camera.updateProjectionMatrix();
     }
     environment() {
-      const src = "/assets/backgrounds/" + (this.battle.level === 1 ? "harbor" : "island") + ".jpg?v=play4";
+      const src = "/assets/original-bipy/bloom-garden.webp";
       const bg = mesh(new PlaneGeometry(1280, 700), new MeshBasicMaterial({ map: texture(src) }), this.scene, 600, 318, -420);
       bg.castShadow = false;
       bg.receiveShadow = false;
@@ -33597,8 +34626,19 @@ void main() {
         this.scene.add(cloud);
         this.clouds.push(cloud);
       }
+      const petalShape = new Shape();
+      petalShape.moveTo(0, -4);
+      petalShape.bezierCurveTo(-9, -1, -8, 8, 0, 12);
+      petalShape.bezierCurveTo(8, 8, 9, -1, 0, -4);
+      for (let i = 0; i < 34; i++) {
+        const petal = mesh(new ShapeGeometry(petalShape, 8), new MeshBasicMaterial({ color: i % 3 === 0 ? 16770220 : i % 2 ? 16230077 : 16775160, transparent: true, opacity: 0.36 + i % 4 * 0.1, side: DoubleSide, depthWrite: false }), this.scene, i * 137 % 1450 - 120, 110 + i * 53 % 510, -190 + i % 3 * 14);
+        petal.scale.setScalar(0.35 + i % 5 * 0.11);
+        petal.rotation.z = i * 0.7;
+        petal.userData.phase = i;
+        this.petals.push(petal);
+      }
       const floor = new Group();
-      floor.name = "Island play terrain";
+      floor.name = "Bloom garden terrain";
       this.scene.add(floor);
       mesh(new RoundedBoxGeometry(1450, 86, 70, 2, 8), material(10315072), floor, 600, 42, -22);
       mesh(new RoundedBoxGeometry(1450, 18, 76, 2, 6), material(13209936), floor, 600, 80, -15);
@@ -33622,7 +34662,9 @@ void main() {
         const shadow = mesh(new CircleGeometry(18, 28), new MeshBasicMaterial({ color: 5916208, transparent: true, opacity: 0.22, depthWrite: false }), g, 2, -28, 4);
         shadow.rotation.x = -Math.PI / 2;
         shadow.scale.set(1.15, 0.45, 1);
-        spritePlane(g, p.variant === "doflamingo" ? "/assets/bipy/doflamingo-head-v3.png" : "/assets/crew/" + (p.variant || "blackbeard") + ".png", 84, 84, 0, 0, 36);
+        const portrait = atlasHead(10 + Object.keys(ENEMIES).indexOf(p.variant || "blackbeard"), 90);
+        portrait.position.z = 36;
+        g.add(portrait);
         const aura = new Group();
         const color = ENEMIES[p.variant || "blackbeard"].color;
         const ring = mesh(new TorusGeometry(66, 1.2, 6, 60), new MeshBasicMaterial({ color, transparent: true, opacity: 0.28 }), aura, 0, 0, -4);
@@ -33728,8 +34770,14 @@ void main() {
           if (c.position.x > 1500) c.position.x = -300;
         });
         this.palms.forEach((p, i) => p.rotation.z = Math.sin(time * 0.8 + i) * 0.018);
-        this.ship.rotation.z = Math.sin(time) * 0.035;
-        this.ship.position.y = 62 + Math.sin(time * 1.3) * 3;
+        this.petals.forEach((p, i) => {
+          p.position.x += dt * (9 + i % 5 * 3);
+          p.position.y -= dt * (3 + i % 4);
+          p.rotation.z += dt * (0.12 + i % 3 * 0.08);
+          p.rotation.y = Math.sin(time * 0.6 + i) * 0.6;
+          if (p.position.x > 1450) p.position.x = -150;
+          if (p.position.y < 105) p.position.y = 610;
+        });
       }
       for (const [p, m] of this.models) {
         if (p.dead && m.visible) {
@@ -33800,11 +34848,11 @@ void main() {
         g.position.set(effect.x, HEIGHT - effect.y, 76);
         const ring = mesh(new TorusGeometry(effect.radius * 0.35, 3, 8, 50), new MeshBasicMaterial({ color: effect.color, transparent: true, opacity: 0.85 }), g);
         ring.castShadow = false;
-        if (effect.label === "Radical Beam") {
+        if (effect.label === "Sinar Prisma" || effect.label === "Radical Beam") {
           const laser = mesh(new CylinderGeometry(5, 5, 360, 12), new MeshBasicMaterial({ color: 10285055, transparent: true, opacity: 0.8 }), g, 180, 0, 0);
           laser.rotation.z = Math.PI / 2;
         }
-        if (effect.label === "Three Sword Slash") {
+        if (effect.label === "Tebasan Ranting" || effect.label === "Three Sword Slash") {
           for (let j = 0; j < 3; j++) {
             const slash = mesh(new TorusGeometry(62 + j * 13, 2, 6, 42, Math.PI * 0.8), new MeshBasicMaterial({ color: 10420155, transparent: true, opacity: 0.8 }), g, 0, 0, j * 2);
             slash.rotation.z = j * 0.5;
@@ -33813,7 +34861,7 @@ void main() {
         if (effect.label === "THUNDER") {
           tube(g, [new Vector3(0, 160, 0), new Vector3(-18, 90, 0), new Vector3(15, 93, 0), new Vector3(0, 0, 0)], 3, 16771448);
         }
-        if (effect.label === "Guard Point") {
+        if (effect.label === "Perisai Kelopak" || effect.label === "Guard Point") {
           sphere(g, 16758485, 0, 0, -8, 46);
           const bubble = g.children[g.children.length - 1];
           bubble.material.transparent = true;
@@ -33828,8 +34876,9 @@ void main() {
         ctx.lineWidth = 6;
         ctx.font = "bold 25px sans-serif";
         ctx.textAlign = "center";
-        ctx.strokeText(effect.label, 256, 48);
-        ctx.fillText(effect.label, 256, 48);
+        const effectText = effect.label === "THUNDER" ? "PETIR CAHAYA" : effect.label === "CLUTCH" ? "PELUKAN SULUR" : effect.label;
+        ctx.strokeText(effectText, 256, 48);
+        ctx.fillText(effectText, 256, 48);
         const map = new CanvasTexture(c);
         map.colorSpace = SRGBColorSpace;
         mesh(new PlaneGeometry(220, 34), new MeshBasicMaterial({ map, transparent: true, depthWrite: false }), g, 0, 42, 2);
@@ -33995,12 +35044,12 @@ void main() {
       const heading = document.createElement("div");
       heading.className = "moment-reel-heading";
       const eyebrow = document.createElement("span");
-      eyebrow.textContent = "GRAND LINE \xB7 MOMENT REEL";
+      eyebrow.textContent = "BLOOM FESTIVAL \xB7 MOMENT REEL";
       const title = document.createElement("strong");
       title.textContent = "Satu putaran. Satu momen.";
       this.currentLabel = document.createElement("span");
       this.currentLabel.className = "moment-reel-current";
-      this.currentLabel.textContent = "Kartu aktivitas bersama Zoro";
+      this.currentLabel.textContent = "Kartu aktivitas bersama Bipy Bloom";
       heading.append(eyebrow, title, this.currentLabel);
       const lights = document.createElement("div");
       lights.className = "moment-reel-lights";
@@ -34105,11 +35154,11 @@ void main() {
     setHost(host) {
       if (this.disposed) return;
       this.host = host === "sanji" ? "sanji" : "zoro";
-      const name = this.host === "sanji" ? "Sanji" : "Zoro";
+      const name = hostName(this.host);
       this.root.dataset.reelHost = this.host;
       this.currentLabel.textContent = this.mode === "settled" && this.container.dataset.selectedMoment ? `${this.cards.find((card) => card.moment.id === this.container.dataset.selectedMoment)?.moment.name || "Momenmu"} \xB7 ${name}` : `Kartu aktivitas bersama ${name}`;
       this.cards.forEach((card) => {
-        card.art.style.backgroundImage = `url('/assets/hosts/${this.host}-poses.png')`;
+        card.art.style.backgroundImage = `url('${momentImage(card.moment.id)}')`;
         card.art.setAttribute("aria-label", `Ilustrasi pose ${card.moment.name} bersama ${name}`);
         card.element.setAttribute("aria-label", `${card.moment.name} bersama ${name}`);
         const label = card.element.querySelector(".moment-reel-card-host");
@@ -34124,7 +35173,7 @@ void main() {
       delete this.container.dataset.selectedMoment;
       this.root.setAttribute("aria-busy", "true");
       this.status.textContent = "Kartu berputar\u2026 menunggu momenmu";
-      this.currentLabel.textContent = `Kejutan momen bersama ${this.host === "sanji" ? "Sanji" : "Zoro"}`;
+      this.currentLabel.textContent = `Kejutan momen bersama ${hostName(this.host)}`;
     }
     spin(index, count) {
       if (this.disposed) return;
@@ -34154,7 +35203,7 @@ void main() {
       this.root.setAttribute("aria-busy", "false");
       this.position = Math.round(this.position);
       this.status.textContent = this.cards.length ? "Siap untuk momen tak terduga?" : "Belum ada momen tersedia";
-      this.currentLabel.textContent = `Kartu aktivitas bersama ${this.host === "sanji" ? "Sanji" : "Zoro"}`;
+      this.currentLabel.textContent = `Kartu aktivitas bersama ${hostName(this.host)}`;
       this.paint(performance.now());
     }
     resize() {
@@ -34174,7 +35223,7 @@ void main() {
       if (selected) {
         this.container.dataset.selectedMoment = selected.moment.id;
         this.status.textContent = `Momenmu: ${selected.moment.name}`;
-        this.currentLabel.textContent = `${selected.moment.name} \xB7 ${this.host === "sanji" ? "Sanji" : "Zoro"}`;
+        this.currentLabel.textContent = `${selected.moment.name} \xB7 ${hostName(this.host)}`;
       }
       this.paint(performance.now());
     }
@@ -34293,22 +35342,14 @@ void main() {
   }
 
   // src/cosplay-gallery.ts
-  var COSPLAY_PHOTOS = [
-    { host: "zoro", src: "/assets/hosts/zoro-1.jpg", name: "Zoro", performer: "limcosfit", caption: "The swordsman, off duty." },
-    { host: "sanji", src: "/assets/hosts/sanji-1.webp", name: "Sanji", performer: "gelardino99", caption: "A little charm. A golden moment." },
-    { host: "zoro", src: "/assets/hosts/zoro-2.jpg", name: "Zoro", performer: "limcosfit", caption: "Tatapan yang punya cerita." },
-    { host: "sanji", src: "/assets/hosts/sanji-2.webp", name: "Sanji", performer: "gelardino99", caption: "Your gentleman of the Grand Line." },
-    { host: "zoro", src: "/assets/hosts/zoro-3.jpg", name: "Zoro", performer: "limcosfit", caption: "Tiga pedang, satu favorit." },
-    { host: "sanji", src: "/assets/hosts/sanji-3.webp", name: "Sanji", performer: "gelardino99", caption: "Satu frame, satu momen." }
-  ];
+  var COSPLAY_PHOTOS = bipyNames.map((name, index) => ({ host: index % 2 ? "sanji" : "zoro", src: bipyImage(index + 1), name: "Bipy " + name, performer: "Bpedia", caption: "Satu karakter, sejuta ekspresi." }));
   function cosplayGalleryMarkup() {
-    return `<section class="cosplay-gallery" aria-labelledby="galleryTitle"><div class="section-heading"><div><span class="eyebrow">CLOSER TO YOUR FAVORITES</span><h2 id="galleryTitle">Dua karakter. Banyak pesona.</h2><p>Potret cosplay @limcosfit dan @gelardino99. Ketuk foto untuk melihat lebih dekat.</p></div><span class="gallery-credit">Fotografi<br><b>@koga.imgn</b></span></div><div class="cosplay-photo-grid">${COSPLAY_PHOTOS.map((photo, index) => `<button type="button" class="cosplay-photo ${photo.host}" data-gallery-photo="${index}" aria-label="Perbesar foto ${photo.name} oleh ${photo.performer}"><img src="${photo.src}" alt="Foto asli cosplay ${photo.name} oleh @${photo.performer}" decoding="sync" loading="eager" width="1440" height="1800"><span class="cosplay-photo-shade"></span><span class="cosplay-photo-index">0${index + 1} / PORTRAIT SERIES</span><span class="cosplay-photo-copy"><small>@${photo.performer}</small><b>${photo.name}</b><span>${photo.caption}</span></span><span class="cosplay-zoom" aria-hidden="true">\u2197</span></button>`).join("")}</div></section>`;
+    return `<section class="cosplay-gallery festival-gallery" aria-labelledby="galleryTitle"><div class="section-heading"><div><span class="eyebrow">THE BIPY COLLECTION \xB7 35 KARAKTER</span><h2 id="galleryTitle">Temukan warna ceritamu.</h2><p>Dari si penyihir hingga penjelajah bintang. Ketuk Bipy untuk melihat lebih dekat.</p></div><span class="gallery-credit">Karakter asli<br><b>Bipy \xB7 Bpedia</b></span></div><div class="cosplay-photo-grid">${COSPLAY_PHOTOS.map((photo, index) => `<button type="button" class="cosplay-photo ${photo.host}" data-gallery-photo="${index}" aria-label="Perbesar ${photo.name}"><img src="${photo.src}" alt="${photo.name}, karakter Bipy asli" loading="lazy" width="600" height="600"><span class="cosplay-photo-shade"></span><span class="cosplay-photo-index">${String(index + 1).padStart(2, "0")} / BIPY COLLECTION</span><span class="cosplay-photo-copy"><small>MOOD & MAGIC</small><b>${photo.name}</b></span><span class="cosplay-zoom" aria-hidden="true">\u2197</span></button>`).join("")}</div></section>`;
   }
   function openPhoto(index) {
-    const photo = COSPLAY_PHOTOS[(index + COSPLAY_PHOTOS.length) % COSPLAY_PHOTOS.length];
-    showDialog(`<div class="cosplay-lightbox" data-host="${photo.host}"><div class="lightbox-photo"><img src="${photo.src}" alt="Foto asli cosplay ${photo.name} oleh @${photo.performer}"></div><div class="lightbox-caption"><div><span class="eyebrow">PORTRAIT SERIES</span><h2>${photo.name} <small>@${photo.performer}</small></h2><p>Foto referensi pengguna \xB7 Fotografi @koga.imgn</p></div><div><button type="button" class="subtle" id="galleryPrevious" aria-label="Foto sebelumnya">\u2190</button><button type="button" class="subtle" id="galleryNext" aria-label="Foto berikutnya">\u2192</button></div></div></div>`);
-    const dialog = el("#dialog");
-    dialog.dataset.hostTheme = photo.host;
+    const normalized = (index + COSPLAY_PHOTOS.length) % COSPLAY_PHOTOS.length, photo = COSPLAY_PHOTOS[normalized];
+    showDialog(`<div class="cosplay-lightbox" data-host="${photo.host}"><div class="lightbox-photo"><img src="${photo.src}" alt="${photo.name}, karakter asli Bipy"></div><div class="lightbox-caption"><div><span class="eyebrow">BIPY COLLECTION \xB7 ${normalized + 1} / 35</span><h2>${photo.name}</h2><p>Gambar karakter dari koleksi yang disediakan.</p></div><div><button type="button" class="subtle" id="galleryPrevious" aria-label="Bipy sebelumnya">\u2190</button><button type="button" class="subtle" id="galleryNext" aria-label="Bipy berikutnya">\u2192</button></div></div></div>`);
+    el("#dialog").dataset.hostTheme = photo.host;
     bind("#galleryPrevious", () => openPhoto(index - 1));
     bind("#galleryNext", () => openPhoto(index + 1));
   }
@@ -34448,32 +35489,29 @@ void main() {
 
   // src/fan-v5.ts
   function fanActivityStage(host, momentId = "offering", name = "Pilih ceritamu") {
-    const file = host === "sanji" ? "sanji" : "zoro";
-    const character = file === "sanji" ? "Sanji" : "Zoro";
-    const pose = momentPoseIndex(momentId);
-    return `<section class="fan-activity-stage" data-activity-host="${file}" aria-label="Pratinjau ilustrasi aktivitas bersama ${character}"><div class="fan-activity-glow" aria-hidden="true"></div><div class="fan-activity-petals" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fan-activity-art pose-art" role="img" aria-label="Ilustrasi ${escape(name)} bersama ${character}" style="background-image:url('/assets/hosts/${file}-poses.png');background-position:${pose % 4 * 100 / 3}% ${Math.floor(pose / 4) * 100}%"></div><div class="fan-activity-copy"><span class="eyebrow">MOMEN PILIHANMU</span><h2>${escape(name)}</h2><p>Bersama ${character}</p><small>Ilustrasi aktivitas \xB7 pilih sesuai kenyamananmu</small></div><span class="fan-activity-spark" aria-hidden="true">\u2726</span></section>`;
+    return `<section class="fan-activity-stage" data-activity-host="${host === "sanji" ? "sanji" : "zoro"}" aria-label="Kartu momen ${escape(name)}"><div class="fan-activity-glow" aria-hidden="true"></div><div class="fan-activity-petals" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fan-activity-art pose-art" role="img" aria-label="Karakter Bipy untuk ${escape(name)}" style="background-image:url('${momentImage(momentId)}')"></div><div class="fan-activity-copy"><span class="eyebrow">CERITA DARI TAMAN</span><h2>${escape(name)}</h2><p>Bersama ${hostName(host)}</p><small>Karakter Bipy \xB7 momen mengikuti deskripsi & kenyamananmu</small></div><span class="fan-activity-spark" aria-hidden="true">\u2726</span></section>`;
   }
 
   // src/home-view.ts
   var arrow = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function slingArt() {
-    return `<span class="gl-sling-art" aria-hidden="true"><i class="gl-flight-path"></i><i class="gl-orbit gl-orbit-one"></i><i class="gl-orbit gl-orbit-two"></i><img class="gl-sling-zoro" src="/assets/bipy/zoro.png" alt=""><img class="gl-sling-sanji" src="/assets/bipy/sanji.png" alt=""><img class="gl-sling-luffy" src="/assets/bipy/luffy.png" alt=""><span class="gl-impact">\u2726</span></span>`;
+    return `<span class="gl-sling-art" aria-hidden="true"><i class="gl-flight-path"></i><i class="gl-orbit gl-orbit-one"></i><i class="gl-orbit gl-orbit-two"></i><img class="gl-sling-zoro" src="${bipyImage(2)}" alt=""><img class="gl-sling-sanji" src="${bipyImage(14)}" alt=""><img class="gl-sling-luffy" src="${bipyImage(27)}" alt=""><span class="gl-impact">\u2726</span></span>`;
   }
   function rouletteArt() {
-    return `<span class="gl-roulette-art mini-portraits" aria-hidden="true"><span class="gl-wheel"><i></i><b>\u2726</b></span><span class="gl-photo gl-photo-zoro"><img data-host-photo="zoro" src="/assets/hosts/zoro-1.jpg" alt=""><small>@limcosfit</small></span><span class="gl-photo gl-photo-sanji"><img data-host-photo="sanji" src="/assets/hosts/sanji-1.webp" alt=""><small>@gelardino99</small></span><span class="gl-wheel-spark">\u2727</span></span>`;
+    return `<span class="gl-roulette-art mini-portraits" aria-hidden="true"><span class="gl-wheel"><i></i><b>\u2726</b></span><span class="gl-photo gl-photo-zoro"><img data-host-photo="zoro" src="${hostImage("zoro")}" alt=""><small>Festival taman</small></span><span class="gl-photo gl-photo-sanji"><img data-host-photo="sanji" src="${hostImage("sanji")}" alt=""><small>Festival warna</small></span><span class="gl-wheel-spark">\u2727</span></span>`;
   }
   function pickArt() {
-    return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">ZORO</span><span class="gl-pick-name gl-pick-name-sanji">SANJI</span><img class="gl-pick-zoro" src="/assets/hosts/zoro-fullbody.png" alt=""><img class="gl-pick-sanji" src="/assets/hosts/sanji-fullbody.png" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
+    return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">BLOOM</span><span class="gl-pick-name gl-pick-name-sanji">SPARK</span><img class="gl-pick-zoro" src="${hostImage("zoro")}" alt=""><img class="gl-pick-sanji" src="${hostImage("sanji")}" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
   }
   function homeHeroMarkup() {
     return `<section class="hero home-hero" data-theme="zoro" aria-labelledby="homeTitle">
-    <video class="hero-film gl-hero-film" autoplay muted loop playsinline poster="/assets/backgrounds/harbor.jpg" aria-hidden="true"><source src="/assets/backgrounds/hero-duel-loop-v5.mp4?v=5.0.1" type="video/mp4"></video>
+    <div class="festival-garden-backdrop" aria-hidden="true"></div>
     <div class="gl-hero-shade" aria-hidden="true"></div><div class="gl-hero-grain" aria-hidden="true"></div>
-    <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BPEDIA GRAND LINE</div><h1 id="homeTitle">Angkat layar.<br><em>Rebut momennya.</em></h1><p>Satu pelayaran, banyak cerita.<br>Petualangan serumu dimulai di sini.</p><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
-    <div class="gl-hero-stage" aria-label="Foto cosplay Zoro oleh limcosfit dan Sanji oleh gelardino99 bersama Bipy">
+    <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BIPY BLOOM FESTIVAL</div><h1 id="homeTitle">Mekar bersama.<br><em>Rayakan serunya.</em></h1><p>Satu taman, banyak kejutan.<br>Petualangan serumu dimulai di sini.</p><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
+    <div class="gl-hero-stage" aria-label="Karakter asli Bipy Bloom dan Bipy Spark dalam taman festival">
       <div class="gl-stage-halo" aria-hidden="true"></div><span class="gl-stage-star gl-star-one" aria-hidden="true">\u2727</span><span class="gl-stage-star gl-star-two" aria-hidden="true">\u2726</span>
-      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="/assets/hosts/zoro-cutout-v4.png" alt="Foto cosplay Zoro oleh limcosfit, latar dihapus"><img class="gl-hero-companion" src="/assets/bipy/zoro.png" alt="Bipy berkostum Zoro dengan wajah manusia dan tudung tulip pink"><span class="gl-host-caption"><small>THE SWORDSMAN</small><b>Zoro</b><span>@limcosfit <i>\xB7 Foto cosplay</i></span></span></div>
-      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="/assets/hosts/sanji-cutout-v4.png" alt="Foto cosplay Sanji oleh gelardino99, latar dihapus"><img class="gl-hero-companion" src="/assets/bipy/sanji.png" alt="Bipy berkostum Sanji dengan wajah manusia dan tudung tulip pink"><span class="gl-host-caption"><small>THE GENTLEMAN</small><b>Sanji</b><span>@gelardino99 <i>\xB7 Foto cosplay</i></span></span></div>
+      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="${hostImage("zoro")}" alt="Karakter Bipy Bloom bertudung tulip dengan mahkota"><img class="gl-hero-companion" src="${bipyImage(2)}" alt="Bipy Wizard bertopi bintang"><span class="gl-host-caption"><small>BLOOM YOUR WAY</small><b>Bipy Bloom</b><span>Festival taman <i>\xB7 Bipy original</i></span></span></div>
+      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="${hostImage("sanji")}" alt="Karakter Bipy Spark dengan tanduk pelangi"><img class="gl-hero-companion" src="${bipyImage(14)}" alt="Bipy Melody dengan headphone"><span class="gl-host-caption"><small>A LITTLE MAGIC</small><b>Bipy Spark</b><span>Festival warna <i>\xB7 Bipy original</i></span></span></div>
       <div class="gl-scene-markers" aria-hidden="true"><span class="is-active"></span><span></span></div>
     </div>
     <aside id="registrationGuide" class="registration-guide" aria-labelledby="registrationTitle"><span class="registration-kicker">KENALAN DULU, YUK</span><h2 id="registrationTitle">Mulai dari aplikasi Bpedia.</h2><div class="registration-body"><a id="appDownloadQR" class="registration-qr" href="https://beautypediaofc.onelink.me/hebt/9fer7r7y" target="_blank" rel="noopener" aria-label="Buka tautan unduh aplikasi Bpedia untuk Android atau iPhone"><span class="registration-qr-label">PINDAI UNTUK UNDUH</span><img src="/assets/brand/bpedia-app-qr.png" width="410" height="410" alt="Kode QR tautan resmi unduh aplikasi Bpedia"><span class="registration-qr-note">Android & iPhone <i>\u2197</i></span></a><ol><li><span>01</span><div><b>Unduh & buka aplikasinya</b><small>Tersedia di Android dan iPhone.</small></div></li><li><span>02</span><div><b>Mulai pendaftaran akun</b><small>Buka halaman akun di aplikasi.</small></div></li><li><span>03</span><div><b>Lengkapi pendaftaran</b><small>Ikuti petunjuk dan verifikasi di aplikasi.</small></div></li></ol></div><div class="registration-links"><a href="https://play.google.com/store/apps/details?id=com.wot.beautypedia" target="_blank" rel="noopener">Google Play \u2197</a><a href="https://apps.apple.com/id/app/bpedia/id6751265630" target="_blank" rel="noopener">App Store \u2197</a></div></aside>
@@ -34483,14 +35521,14 @@ void main() {
     return `<section class="modes home-modes" aria-labelledby="modesTitle"><div class="section-heading"><div><div class="eyebrow">PILIH PETUALANGANMU</div><h2 id="modesTitle">Tiga cara bikin harimu seru.</h2></div><span class="gl-section-aside">Pilih cara mainmu <span>\u2199</span></span></div><div class="gl-mode-grid">
     <button class="gl-mode-card gl-mode-sling" data-mode="play" aria-label="Main Bipy Sling, tantangan ketapel"><span class="gl-mode-kicker"><b>01</b> POINT CHALLENGE</span>${slingArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP50.000</span><h3>Bipy Sling!</h3><p>3 Bipy, satu kesempatan.<br>Hadiah fisik atau voucher.</p><span class="gl-mode-footer"><span>Mulai tantangan</span><i>${arrow}</i></span></span></button>
     <button class="gl-mode-card gl-mode-roulette" data-mode="roulette" aria-label="Main Roulette Fanservice, buka kartu keberuntungan"><span class="gl-mode-kicker"><b>02</b> LUCKY MOMENT</span>${rouletteArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP100.000</span><h3>Roulette Fanservice</h3><p>Gacha empat momen normal.<br>Satu putaran, satu kejutan.</p><span class="gl-mode-footer"><span>Buka ceritamu</span><i>${arrow}</i></span></span></button>
-    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Zoro atau Sanji"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP150.000</span><h3>Pilih Momenmu</h3><p>Pilih tepat satu momen.<br>Spesial atau normal, sesukamu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
+    <button class="gl-mode-card gl-mode-pick" data-mode="pick" aria-label="Pilih momen bersama Bipy Bloom atau Bipy Spark"><span class="gl-mode-kicker"><b>03</b> YOUR FAVORITE</span>${pickArt()}<span class="gl-mode-copy"><span class="gl-mode-tag">MIN. BELANJA RP150.000</span><h3>Pilih Momenmu</h3><p>Pilih tepat satu momen.<br>Spesial atau normal, sesukamu.</p><span class="gl-mode-footer"><span>Temukan favoritmu</span><i>${arrow}</i></span></span><span class="gl-illustration-label">Karakter asli Bipy</span></button>
   </div></section>`;
   }
   function adventureDialogMarkup() {
     return `<div class="adventure-dialog"><div class="gl-dialog-heading"><div class="eyebrow">YOUR NEXT CHAPTER</div><h2>Hari ini, kamu<br>mau jadi siapa?</h2><p>Pemburu hadiah, si paling beruntung,<br>atau sutradara ceritamu sendiri.</p></div><div class="gl-adventure-grid">
     <button class="gl-adventure-card gl-mode-sling" type="button" data-adventure="play"><span class="gl-dialog-number">01 <span>THE CHALLENGER</span></span>${slingArt()}<span class="gl-adventure-copy"><small>UJI KEBERANIANMU</small><b>Bipy Sling!</b><span>Kendalikan ketapel dan kekuatan kru. Tembus pertahanan untuk meraih harta karun.</span><i>Mainkan tantangan ${arrow}</i></span></button>
-    <button class="gl-adventure-card gl-mode-roulette" type="button" data-adventure="roulette"><span class="gl-dialog-number">02 <span>THE LUCKY ONE</span></span>${rouletteArt()}<span class="gl-adventure-copy"><small>KEJUTAN UNTUKMU</small><b>Roulette Fanservice</b><span>Biarkan kartu memilih kejutan. Siapkan dirimu untuk momen bersama Zoro atau Sanji.</span><i>Coba keberuntungan ${arrow}</i></span></button>
-    <button class="gl-adventure-card gl-mode-pick" type="button" data-adventure="pick"><span class="gl-dialog-number">03 <span>THE DIRECTOR</span></span>${pickArt()}<span class="gl-adventure-copy"><small>CERITAMU, PILIHANMU</small><b>Pilih Momenmu</b><span>Tentukan karakter favorit dan aktivitas pilihanmu. Buat momen yang terasa kamu banget.</span><i>Pilih momen favorit ${arrow}</i></span><span class="gl-illustration-label">Ilustrasi karakter</span></button>
+    <button class="gl-adventure-card gl-mode-roulette" type="button" data-adventure="roulette"><span class="gl-dialog-number">02 <span>THE LUCKY ONE</span></span>${rouletteArt()}<span class="gl-adventure-copy"><small>KEJUTAN UNTUKMU</small><b>Roulette Fanservice</b><span>Biarkan kartu memilih kejutan. Siapkan dirimu untuk momen bersama Bipy Bloom atau Bipy Spark.</span><i>Coba keberuntungan ${arrow}</i></span></button>
+    <button class="gl-adventure-card gl-mode-pick" type="button" data-adventure="pick"><span class="gl-dialog-number">03 <span>THE DIRECTOR</span></span>${pickArt()}<span class="gl-adventure-copy"><small>CERITAMU, PILIHANMU</small><b>Pilih Momenmu</b><span>Tentukan karakter favorit dan aktivitas pilihanmu. Buat momen yang terasa kamu banget.</span><i>Pilih momen favorit ${arrow}</i></span><span class="gl-illustration-label">Karakter asli Bipy</span></button>
   </div><p class="gl-dialog-footnote">Satu pilihan, satu cerita baru. Siap mulai?</p></div>`;
   }
   function startHomeVisuals(root) {
@@ -34518,7 +35556,7 @@ void main() {
       if (film) void film.play().catch(() => {
       });
       heroTimer = setInterval(() => {
-        if (!root.isConnected || scenes.length < 2) return;
+        if (!root.isConnected || scenes.length < 2 || document.documentElement.dataset.operatorMotionStopped === "true") return;
         heroIndex = (heroIndex + 1) % scenes.length;
         const hero2 = root.querySelector(".home-hero");
         if (hero2) hero2.dataset.theme = scenes[heroIndex].dataset.heroScene || "zoro";
@@ -34529,11 +35567,11 @@ void main() {
         markers.forEach((marker, index) => marker.classList.toggle("is-active", index === heroIndex));
       }, 7e3);
       photoTimer = setInterval(() => {
-        if (!root.isConnected) return;
+        if (!root.isConnected || document.documentElement.dataset.operatorMotionStopped === "true") return;
         photoIndex = (photoIndex + 1) % 3;
         document.querySelectorAll("[data-host-photo]").forEach((photo) => {
           const host = photo.dataset.hostPhoto;
-          if (host === "zoro" || host === "sanji") photo.src = `/assets/hosts/${host}-${photoIndex + 1}.${host === "zoro" ? "jpg" : "webp"}`;
+          if (host === "zoro" || host === "sanji") photo.src = bipyImage((host === "sanji" ? [13, 14, 27] : [3, 2, 22])[photoIndex]);
         });
       }, 4800);
     };
@@ -34662,6 +35700,7 @@ void main() {
     applyOperatorSettings();
     beep("win");
   }
+  var BRAND_HEAD = bipyImage(4);
   function beep(kind) {
     if (!sound || !operatorSound || operatorVolume === 0) return;
     audio ??= createAudioContext() || void 0;
@@ -34813,7 +35852,7 @@ void main() {
   async function play() {
     coverArena();
     stopBattle();
-    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke pelabuhan">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="arena-session-label">${demo ? "DEMO \xB7 TANPA KLAIM HADIAH" : "RESMI \xB7 1 STRUK / 1 HASIL"}</div><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><div class="portrait-masthead"><div><span>THE TREASURE CHALLENGE</span><h2>Bidik. Terbang.<br>Rebut hadiahnya.</h2><p>Tiga Bipy untuk menembus pertahanan.</p></div><img src="/assets/bipy/luffy.png" alt="Bipy Luffy"></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="portrait-console"><div class="portrait-console-title"><span>\u2726 MISI KRU</span><b>Hancurkan penjaga, sentuh petinya.</b></div><label>Sudut tembakan <input id="portraitAngle" type="range" min="0" max="359" value="30" aria-label="Sudut bidikan cepat"></label><label>Kekuatan <input id="portraitPower" type="range" min="20" max="100" value="80" aria-label="Kekuatan bidikan cepat"></label><div><button type="button" id="portraitAuto">\u2727 Bidik otomatis</button><button type="button" id="portraitLaunch">Lepaskan \u2197</button></div><p>Tarik Bipy di arena, atau gunakan penggeser.</p></div><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke pelabuhan dan keluar dari layar penuh">Kembali ke pelabuhan</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
+    app.innerHTML = `<section class="arena play-stage"><nav class="arena-toolbar" aria-label="Kontrol permainan"><button type="button" id="arenaBack" aria-label="Kembali ke taman">\u2190 Kembali</button><div><button type="button" id="arenaSound" aria-label="${sound ? "Matikan suara game" : "Aktifkan suara game"}" aria-pressed="${sound}">${sound ? "\u266B Suara aktif" : "\u266A Suara mati"}</button><button type="button" id="arenaRestart" aria-label="Ulangi permainan">\u21BB Ulangi</button></div></nav><div class="arena-session-label">${demo ? "DEMO \xB7 TANPA KLAIM HADIAH" : "RESMI \xB7 1 STRUK / 1 HASIL"}</div><div class="hud"><span id="islandName">${LEVELS[level]}</span><span>POIN <b id="score">0</b></span><span id="shots">3 Bipy tersisa</span></div><div class="portrait-masthead"><div><span>THE TREASURE CHALLENGE</span><h2>Bidik. Terbang.<br>Rebut hadiahnya.</h2><p>Tiga Bipy untuk menembus pertahanan.</p></div><img src="${bipyImage(27)}" alt="Bipy Party"></div><canvas id="game" width="1200" height="640" tabindex="0" aria-label="Arena Bipy layar penuh. Tarik ke segala arah (360\xB0) lalu lepaskan. Sudut, kekuatan, dan lepas ada di Pengaturan."></canvas><div class="portrait-console"><div class="portrait-console-title"><span>\u2726 MISI KRU</span><b>Hancurkan penjaga, sentuh petinya.</b></div><label>Sudut tembakan <input id="portraitAngle" type="range" min="0" max="359" value="30" aria-label="Sudut bidikan cepat"></label><label>Kekuatan <input id="portraitPower" type="range" min="20" max="100" value="80" aria-label="Kekuatan bidikan cepat"></label><div><button type="button" id="portraitAuto">\u2727 Bidik otomatis</button><button type="button" id="portraitLaunch">Lepaskan \u2197</button></div><p>Tarik Bipy di arena, atau gunakan penggeser.</p></div><div class="game-caption" id="gameStatus">Hancurkan pelindung lalu sentuh hadiah!</div><div class="power-hud" id="powerHud"></div><button type="button" class="play-settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="playSettings">Pengaturan</button><div class="play-settings" id="playSettings" hidden><div class="play-settings-head"><div><div class="eyebrow">POINT CHALLENGE</div><h2>Bipy Sling!</h2></div><button type="button" class="subtle" id="settingsClose">Tutup</button></div><button type="button" class="subtle harbor-back" id="home" aria-label="Kembali ke taman dan keluar dari layar penuh">Kembali ke taman</button><div class="arena-actions"><button type="button" class="subtle" id="autoPlay" aria-pressed="false">Main otomatis \u25B7</button><button type="button" class="subtle" id="motion" aria-pressed="true">Latar bergerak \u2161</button><button type="button" class="subtle" id="fullscreen">\u26F6 Layar penuh</button><button type="button" class="subtle" id="showPrizes">Hadiah \u2726</button></div><div class="game-options"><div id="ammoRoster" class="ammo-roster" aria-label="Tiga kru otomatis"></div><label class="level-select">Pulau <select id="level">${LEVELS.map((s, i) => `<option value="${i}" ${i === level ? "selected" : ""}>${i + 1}. ${s}</option>`).join("")}</select></label></div><details class="enemy-guide"><summary>Kekuatan penjaga hadiah</summary>${Object.values(ENEMIES).map((enemy) => `<p><b>${enemy.name} \xB7 ${enemy.power}</b><br>${enemy.description}</p>`).join("")}</details><div class="aim-controls tablet-aim"><div class="aim-dial" aria-hidden="true"><canvas id="aimDial" width="160" height="160"></canvas><span>360\xB0</span></div><div class="aim-sliders"><label>Sudut <output id="angleValue">30\xB0</output><input id="angle" aria-label="Sudut tembakan 0 sampai 359 derajat" type="range" min="0" max="359" value="30"></label><label>Kekuatan <output id="powerValue">80%</output><input id="power" aria-label="Kekuatan tembakan" type="range" min="20" max="100" value="80"></label></div><div class="aim-actions"><button type="button" id="launch" class="primary launch-big">Lepaskan Bipy \u2197</button><button type="button" id="restart" class="subtle">Ulangi</button></div></div><p class="game-tip">\u2726 3 kru otomatis \xB7 Kekuatan aktif saat terbang. Mengenai hadiah membuka Congrats; menghantam balok saja belum mendapatkan hadiah.</p></div></section>`;
     gameAudio = new GameAudio();
     gameAudio.setVolume(operatorVolume);
     gameAudio.setEnabled(sound && operatorSound);
@@ -34849,7 +35888,7 @@ void main() {
     hero = crew[0];
     battle = new Battle(level, hero, crew);
     const current = battle;
-    el("#ammoRoster").innerHTML = crew.map((id, i) => `<article><span class="head-avatar" style="background-position:${CREW_IDS.indexOf(id) % 5 * 25}% ${Math.floor(CREW_IDS.indexOf(id) / 5) * 100}%"></span><div><b>${i + 1}. Bipy ${CREW[id].name}</b><small>${CREW[id].power}</small><p>${CREW[id].description}</p></div></article>`).join("");
+    el("#ammoRoster").innerHTML = crew.map((id, i) => `<article><span class="head-avatar" style="background-position:${CREW_IDS.indexOf(id) % 4 * 100 / 3}% ${Math.floor(CREW_IDS.indexOf(id) / 4) * 100 / 3}%"></span><div><b>${i + 1}. ${CREW[id].name}</b><small>${CREW[id].power}</small><p>${CREW[id].description}</p></div></article>`).join("");
     try {
       arena3d = new ArenaRenderer(canvas, current, createdSession.rewardTargets);
       applyOperatorSettings();
@@ -35023,7 +36062,7 @@ void main() {
         aimWorker.postMessage({ level, crew: current.crew, previous: current.shots, id: current.shots.length });
       }
       const activeCrew = current.active ? current.hero : current.nextHero;
-      el("#powerHud").innerHTML = `<b>Bipy ${CREW[activeCrew].name}</b><span>${CREW[activeCrew].power}</span><small>${CREW[activeCrew].counter}</small>`;
+      el("#powerHud").innerHTML = `<b>${CREW[activeCrew].name}</b><span>${CREW[activeCrew].power}</span><small>${CREW[activeCrew].counter}</small>`;
       el("#score").textContent = current.finalScore.toLocaleString("id-ID");
       el("#shots").textContent = MAX_SHOTS - current.shots.length + " Bipy tersisa";
       if (current.score > lastScore) {
@@ -35068,7 +36107,7 @@ void main() {
   }
   function stockFailure(product, message) {
     const image = product ? prizeImage(product.id, product.image) : "";
-    showDialog(`<div class="ticket"><div class="eyebrow">HADIAH BELUM BISA DITERBITKAN</div>${image ? `<img src="${escape(image)}" data-fallback="${escape(config.products.find((p) => p.id === product?.id)?.image || image)}" alt="${escape(product?.name || "Hadiah")}">` : ""}<h2>${escape(product?.name || "Hadiah")}</h2><p class="notice">${escape(message)}</p><p>Nama dan gambar dimuat dari katalog. Tiket booth tidak dibuat, dan stok tidak berkurang.</p><button id="ticketHome" class="primary">Kembali ke pelabuhan</button></div>`);
+    showDialog(`<div class="ticket"><div class="eyebrow">HADIAH BELUM BISA DITERBITKAN</div>${image ? `<img src="${escape(image)}" data-fallback="${escape(config.products.find((p) => p.id === product?.id)?.image || image)}" alt="${escape(product?.name || "Hadiah")}">` : ""}<h2>${escape(product?.name || "Hadiah")}</h2><p class="notice">${escape(message)}</p><p>Nama dan gambar dimuat dari katalog. Tiket booth tidak dibuat, dan stok tidak berkurang.</p><button id="ticketHome" class="primary">Kembali ke taman</button></div>`);
     watchImages(el("#dialogContent"));
     bind("#ticketHome", async () => {
       el("#dialog").close();
@@ -35088,7 +36127,7 @@ void main() {
     if (ownRevision !== viewRevision) return;
     const won = result.collected.length > 0;
     beep("win");
-    showDialog(`<div class="treasure-congrats"><div class="eyebrow">${won ? "HADIAH BERHASIL DISENTUH" : "TIGA AMUNISI SELESAI"}</div><h1>${won ? "Congrats!" : "Coba celah lain."}</h1><div class="stars">${"\u2605".repeat(result.stars)}${"\u2606".repeat(3 - result.stars)}</div><h2>${result.score.toLocaleString("id-ID")} poin</h2><p>${won ? "Benteng berhasil ditembus. Inilah hadiah yang kamu sentuh." : "Hadiah belum tersentuh. Gunakan kekuatan kru untuk melewati penjaga."}</p>${finishedSession.demo ? '<div class="notice">Mode demo \u2014 latihan tanpa hadiah nyata.</div>' : ""}<div class="reward-grid">${result.products.map((p) => `<button class="reward-option" data-claim="${escape(p.id)}"><img src="${escape(p.image)}" alt="${escape(p.name)}"><h4>${escape(p.name)}</h4><span>${finishedSession.demo ? "Lihat hasil demo" : (p.available ?? 0) > 0 ? "Ambil hadiah" : "Stok booth habis"}</span></button>`).join("")}</div><button id="again" class="primary">Berlayar lagi</button><button id="resultHome" class="subtle">Kembali ke pelabuhan</button></div>`);
+    showDialog(`<div class="treasure-congrats"><div class="eyebrow">${won ? "HADIAH BERHASIL DISENTUH" : "TIGA AMUNISI SELESAI"}</div><h1>${won ? "Congrats!" : "Coba celah lain."}</h1><div class="stars">${"\u2605".repeat(result.stars)}${"\u2606".repeat(3 - result.stars)}</div><h2>${result.score.toLocaleString("id-ID")} poin</h2><p>${won ? "Benteng berhasil ditembus. Inilah hadiah yang kamu sentuh." : "Hadiah belum tersentuh. Gunakan kekuatan kru untuk melewati penjaga."}</p>${finishedSession.demo ? '<div class="notice">Mode demo \u2014 latihan tanpa hadiah nyata.</div>' : ""}<div class="reward-grid">${result.products.map((p) => `<button class="reward-option" data-claim="${escape(p.id)}"><img src="${escape(p.image)}" alt="${escape(p.name)}"><h4>${escape(p.name)}</h4><span>${finishedSession.demo ? "Lihat hasil demo" : (p.available ?? 0) > 0 ? "Ambil hadiah" : "Stok booth habis"}</span></button>`).join("")}</div><button id="again" class="primary">Main lagi</button><button id="resultHome" class="subtle">Kembali ke taman</button></div>`);
     bind("[data-claim]", async (event) => {
       const btn = event.currentTarget;
       btn.disabled = true;
@@ -35117,7 +36156,7 @@ void main() {
         bgm.volume = 0.15 * operatorVolume;
       };
     }
-    showDialog(`<div class="ticket"${t.hostName ? ` data-host="${t.hostId === "sanji" ? "sanji" : "zoro"}"` : ""}><div class="result-spark" aria-hidden="true">\u2726</div><div class="eyebrow">${t.demo ? "TIKET DEMO" : "BIPY TREASURE PASS"}</div>${t.hostName ? `<div class="ticket-fullbody"><img src="/assets/hosts/${t.hostId === "sanji" ? "sanji" : "zoro"}-fullbody.png" alt="Ilustrasi seluruh tubuh ${escape(t.hostName)}"><div class="ticket-pose">${poseArt(t.hostId || "zoro", t.itemId, t.alternative)}</div></div>` : t.demo && /voucher/i.test(t.itemName) ? `<div class="demo-voucher-face" role="img" aria-label="Ilustrasi voucher demo ${escape(t.itemName)}, tanpa kode"><span>BPEDIA \xB7 LATIHAN</span><b>${escape(t.itemName)}</b><img src="/assets/brand/bipy-wajah-senyum.png" alt=""><strong>DEMO</strong><small>Ilustrasi latihan \xB7 tidak dapat ditukar</small></div>` : `<img src="${escape(prizeImage(t.itemId, t.image))}" data-fallback="${escape(config.products.find((p) => p.id === t.itemId)?.image || "")}" alt="${escape(t.itemName)}">`}<h2>${escape(t.itemName)}</h2>${t.hostName ? `<p>Bersama <b>${escape(t.hostName)}</b> ${t.alternative ? "\xB7 versi tanpa kontak" : ""}</p><div class="ticket-description">${escape(t.description || (t.alternative ? config.fans.find((f) => f.id === t.itemId)?.alternative : config.fans.find((f) => f.id === t.itemId)?.description) || t.itemName)}</div>` : `<div class="ticket-code">${escape(t.demo ? "DEMO \xB7 TANPA KODE PENUKARAN" : t.voucherCode || t.code)}</div>${t.voucherCode && !t.demo ? `<p>Kode tiket unik untuk petugas</p><div class="ticket-verification-code">${escape(t.code)}</div>` : ""}${t.voucherCode ? `<p class="voucher-terms">Kode voucher aplikasi${t.minimumPurchase ? ` \xB7 minimum belanja Rp${t.minimumPurchase.toLocaleString("id-ID")}` : ""}</p>` : ""}`}<p>${t.demo ? "Ini tiket latihan. Tidak dapat ditukar di booth." : t.hostName ? "Tunjukkan momen ini kepada petugas untuk dicatat dan dilayani." : "Tunjukkan kode ini kepada petugas. Tiket hanya dapat digunakan sekali."}</p><button id="ticketHome" class="primary">Kembali ke pelabuhan</button></div>`);
+    showDialog(`<div class="ticket"${t.hostName ? ` data-host="${t.hostId === "sanji" ? "sanji" : "zoro"}"` : ""}><div class="result-spark" aria-hidden="true">\u2726</div><div class="eyebrow">${t.demo ? "TIKET DEMO" : "BIPY TREASURE PASS"}</div>${t.hostName ? `<div class="ticket-fullbody"><img src="${hostImage(t.hostId || "zoro")}" alt="Karakter ${hostName(t.hostId || "zoro")}"><div class="ticket-pose">${poseArt(t.hostId || "zoro", t.itemId, t.alternative)}</div></div>` : t.demo && /voucher/i.test(t.itemName) ? `<div class="demo-voucher-face" role="img" aria-label="Ilustrasi voucher demo ${escape(t.itemName)}, tanpa kode"><span>BPEDIA \xB7 LATIHAN</span><b>${escape(t.itemName)}</b><img src="${bipyImage(4)}" alt=""><strong>DEMO</strong><small>Ilustrasi latihan \xB7 tidak dapat ditukar</small></div>` : `<img src="${escape(prizeImage(t.itemId, t.image))}" data-fallback="${escape(config.products.find((p) => p.id === t.itemId)?.image || "")}" alt="${escape(t.itemName)}">`}<h2>${escape(t.itemName)}</h2>${t.hostName ? `<p>Bersama <b>${hostName(t.hostId || "zoro")}</b> ${t.alternative ? "\xB7 versi tanpa kontak" : ""}</p><div class="ticket-description">${escape(t.description || (t.alternative ? config.fans.find((f) => f.id === t.itemId)?.alternative : config.fans.find((f) => f.id === t.itemId)?.description) || t.itemName)}</div>` : `<div class="ticket-code">${escape(t.demo ? "DEMO \xB7 TANPA KODE PENUKARAN" : t.voucherCode || t.code)}</div>${t.voucherCode && !t.demo ? `<p>Kode tiket unik untuk petugas</p><div class="ticket-verification-code">${escape(t.code)}</div>` : ""}${t.voucherCode ? `<p class="voucher-terms">Kode voucher aplikasi${t.minimumPurchase ? ` \xB7 minimum belanja Rp${t.minimumPurchase.toLocaleString("id-ID")}` : ""}</p>` : ""}`}<p>${t.demo ? "Ini tiket latihan. Tidak dapat ditukar di booth." : t.hostName ? "Tunjukkan momen ini kepada petugas untuk dicatat dan dilayani." : "Tunjukkan kode ini kepada petugas. Tiket hanya dapat digunakan sekali."}</p><button id="ticketHome" class="primary">Kembali ke taman</button></div>`);
     if (t.hostName) el("#dialog").dataset.hostTheme = t.hostId === "sanji" ? "sanji" : "zoro";
     else delete el("#dialog").dataset.hostTheme;
     watchImages(el("#dialogContent"));
@@ -35131,11 +36170,8 @@ void main() {
       home();
     });
   }
-  function hostFile(id) {
-    return id === "sanji" ? "sanji" : "zoro";
-  }
   function hostCards(list, selected, attr) {
-    return list.map((h) => `<button ${attr}="${escape(h.id)}" class="host-card ${h.id === selected ? "selected" : ""}"><img src="/assets/hosts/${hostFile(h.id)}-fullbody.png" alt="Ilustrasi seluruh tubuh ${escape(h.name)} oleh ${escape(h.performer)}"><div><h3>${escape(h.name)}</h3><span>@${escape(h.performer)}</span></div></button>`).join("");
+    return list.map((h) => `<button ${attr}="${escape(h.id)}" class="host-card ${h.id === selected ? "selected" : ""}"><img src="${hostImage(h.id)}" alt="Karakter asli ${hostName(h.id)}"><div><h3>${hostName(h.id)}</h3><span>${h.id === "sanji" ? "Warna, imajinasi & kejutan" : "Mekar dengan caramu"}</span></div></button>`).join("");
   }
   function fanservice(kind) {
     stopBattle();
@@ -35146,7 +36182,7 @@ void main() {
     let hostId = hosts[0]?.id || "", fanId = "", requestId = crypto.randomUUID(), busy = false;
     const quotaOpen = demo || offered.length > 0 && hosts.some((h) => (h.available ?? 0) > 0);
     const quotaNote = !quotaOpen ? '<p class="notice" id="quotaNote">Kuota saat ini habis. Petugas dapat menambah kuota melalui admin.</p>' : "";
-    app.innerHTML = `<nav class="fan-nav" aria-label="Navigasi momen"><button class="subtle" id="home">\u2190 Pelabuhan</button><div><span class="eyebrow">${kind === "roulette" ? "LUCKY MOMENT" : "YOUR FAVORITE"}</span><strong>${kind === "roulette" ? "The Moment Deck" : "Pilih Momenmu"}</strong></div><button class="subtle" id="fanFullscreen">\u26F6 Layar penuh</button></nav><section class="fan-layout ${kind === "roulette" ? "roulette-booth" : "pick-booth"}"><aside class="fan-copy"><div class="fan-intro"><span class="eyebrow">BERSAMA KRU FAVORITMU</span><h1>${kind === "roulette" ? "Biarkan kartu<br><em>memilih ceritamu.</em>" : "Momen pilihanmu.<br><em>Kru favoritmu.</em>"}</h1><p>${kind === "roulette" ? "Pilih kru, putar kartu, temukan kejutan." : "Pilih kru dan momen yang kamu suka."}</p></div><div class="host-picker">${hostCards(hosts, hostId, "data-host")}</div><div class="fan-comfort"><label class="consent"><input type="checkbox" id="alternative"> Versi tanpa kontak fisik</label><p class="small">Setiap momen mengikuti kenyamanan bersama.</p></div></aside><div class="fan-stage">${kind === "roulette" ? `<div id="momentReel" aria-label="Kartu momen fanservice bergerak"></div><div class="moment-preview" id="momentPreview">${poseArt(hostId, "offering")}<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div></div><button type="button" id="spin" class="primary wide" ${moments.length && hostId && quotaOpen ? "" : "disabled"}>Putar kartu momen <span>\u2726</span></button><p class="small reel-footnote">Momen mengikuti bobot dan kuota booth.</p>${quotaNote}` : `${fanActivityStage(hostId, "offering", "Momen pilihanmu")}<div class="fan-menu-heading"><span class="eyebrow">PILIH FANSERVICE</span><h2>Cerita mana yang kamu pilih?</h2></div><div class="fan-menu">${offered.map((f, i) => `<button type="button" aria-pressed="false" data-fan="${escape(f.id)}">${poseArt(hostId, f.id)}<span class="menu-index">${String(i + 1).padStart(2, "0")}</span><div class="fan-card-copy"><small class="fan-tier">${["cinderella", "twirl", "whisper"].includes(f.id) ? "MOMEN SPESIAL" : "MOMEN NORMAL"}</small><b>${escape(f.name)}</b><p>${escape(f.description)}</p><small>Tanpa kontak: ${escape(f.alternative)}</small></div><span class="fan-heart" aria-hidden="true">\u2661</span></button>`).join("")}</div><div class="fan-confirm"><p id="pickSummary">Pilih satu kartu untuk melanjutkan.</p><button id="pick" class="primary wide" disabled>Konfirmasi momen <span>\u2197</span></button></div>${quotaNote}`}</div></section>`;
+    app.innerHTML = `<nav class="fan-nav" aria-label="Navigasi momen"><button class="subtle" id="home">\u2190 Taman</button><div><span class="eyebrow">${kind === "roulette" ? "LUCKY MOMENT" : "YOUR FAVORITE"}</span><strong>${kind === "roulette" ? "The Moment Deck" : "Pilih Momenmu"}</strong></div><button class="subtle" id="fanFullscreen">\u26F6 Layar penuh</button></nav><section class="fan-layout ${kind === "roulette" ? "roulette-booth" : "pick-booth"}"><aside class="fan-copy"><div class="fan-intro"><span class="eyebrow">BERSAMA KRU FAVORITMU</span><h1>${kind === "roulette" ? "Biarkan kartu<br><em>memilih ceritamu.</em>" : "Momen pilihanmu.<br><em>Kru favoritmu.</em>"}</h1><p>${kind === "roulette" ? "Pilih kru, putar kartu, temukan kejutan." : "Pilih kru dan momen yang kamu suka."}</p></div><div class="host-picker">${hostCards(hosts, hostId, "data-host")}</div><div class="fan-comfort"><label class="consent"><input type="checkbox" id="alternative"> Versi tanpa kontak fisik</label><p class="small">Setiap momen mengikuti kenyamanan bersama.</p></div></aside><div class="fan-stage">${kind === "roulette" ? `<div id="momentReel" aria-label="Kartu momen fanservice bergerak"></div><div class="moment-preview" id="momentPreview">${poseArt(hostId, "offering")}<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostName(hostId)}. Kartu mana yang akan berhenti?</p></div></div><button type="button" id="spin" class="primary wide" ${moments.length && hostId && quotaOpen ? "" : "disabled"}>Putar kartu momen <span>\u2726</span></button><p class="small reel-footnote">Momen mengikuti bobot dan kuota booth.</p>${quotaNote}` : `${fanActivityStage(hostId, "offering", "Momen pilihanmu")}<div class="fan-menu-heading"><span class="eyebrow">PILIH FANSERVICE</span><h2>Cerita mana yang kamu pilih?</h2></div><div class="fan-menu">${offered.map((f, i) => `<button type="button" aria-pressed="false" data-fan="${escape(f.id)}">${poseArt(hostId, f.id)}<span class="menu-index">${String(i + 1).padStart(2, "0")}</span><div class="fan-card-copy"><small class="fan-tier">${["cinderella", "twirl", "whisper"].includes(f.id) ? "MOMEN SPESIAL" : "MOMEN NORMAL"}</small><b>${escape(f.name)}</b><p>${escape(f.description)}</p><small>Tanpa kontak: ${escape(f.alternative)}</small></div><span class="fan-heart" aria-hidden="true">\u2661</span></button>`).join("")}</div><div class="fan-confirm"><p id="pickSummary">Pilih satu kartu untuk melanjutkan.</p><button id="pick" class="primary wide" disabled>Konfirmasi momen <span>\u2197</span></button></div>${quotaNote}`}</div></section>`;
     const paintHost = () => {
       app.dataset.hostTheme = hostId === "sanji" ? "sanji" : "zoro";
       const stage = app.querySelector(".fan-activity-stage");
@@ -35156,11 +36192,6 @@ void main() {
         b.setAttribute("aria-pressed", String(b.dataset.host === hostId));
       });
       wheel3d?.setHost(hostId);
-      document.querySelectorAll(".pose-art").forEach((p) => {
-        p.style.backgroundImage = `url(/assets/hosts/${hostFile(hostId)}-poses.png)`;
-        const name = p.getAttribute("aria-label") || "";
-        p.setAttribute("aria-label", name.replace(/Sanji|Zoro/g, hostId === "sanji" ? "Sanji" : "Zoro"));
-      });
     };
     if (kind === "roulette") {
       wheel3d = new MomentReel(el("#momentReel"), moments.map((f) => ({ id: f.id, name: f.name })));
@@ -35177,7 +36208,7 @@ void main() {
       if (busy) return;
       hostId = ev.currentTarget.dataset.host || hostId;
       paintHost();
-      if (kind === "roulette") el("#momentPreview").innerHTML = poseArt(hostId, "offering") + `<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostId === "sanji" ? "Sanji" : "Zoro"}. Kartu mana yang akan berhenti?</p></div>`;
+      if (kind === "roulette") el("#momentPreview").innerHTML = poseArt(hostId, "offering") + `<div><span class="eyebrow">MOMENMU MENANTI</span><h3>Satu kartu, satu cerita.</h3><p>Empat momen normal bersama ${hostName(hostId)}. Kartu mana yang akan berhenti?</p></div>`;
     });
     bind("[data-fan]", (ev) => {
       if (busy) return;
@@ -35200,7 +36231,7 @@ void main() {
       }
       if (busy) return;
       if (!hostId) {
-        toast("Pilih Sanji atau Zoro dulu.");
+        toast("Pilih Bipy Bloom atau Bipy Spark dulu.");
         return;
       }
       busy = true;
@@ -35279,8 +36310,7 @@ void main() {
     void enterFullscreen(app).then(() => wheel3d?.resize());
   }
   function poseArt(host, id, alternative = false) {
-    const i = momentPoseIndex(id, alternative);
-    return `<div class="pose-art" role="img" aria-label="Ilustrasi pose ${escape(config.fans.find((f) => f.id === id)?.name || id)} ${host === "sanji" ? "Sanji" : "Zoro"}" style="background-image:url('/assets/hosts/${host === "sanji" ? "sanji" : "zoro"}-poses.png');background-position:${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100}%"></div>`;
+    return `<div class="pose-art" role="img" aria-label="Karakter ${hostName(host)} untuk ${escape(config.fans.find((f) => f.id === id)?.name || id)}" style="background-image:url('${momentImage(id, alternative)}')"></div>`;
   }
   function syncFullscreenControls() {
     const active = Boolean(document.fullscreenElement || fallbackFullscreen);
@@ -35328,7 +36358,7 @@ void main() {
   bind("#modeDemo", () => setSessionDemo(true));
   bind("#modeBooth", () => setSessionDemo(false));
   bind("#sound", toggleSound);
-  bind("#credits", () => showDialog(`<h2>Kru di balik petualangan</h2><p>Bipy dan produk: aset Bpedia dari koleksi game sebelumnya.</p><p>Zoro: <a href="https://www.instagram.com/limcosfit/" target="_blank" rel="noopener">@limcosfit</a><br>Sanji: <a href="https://www.instagram.com/gelardino99/" target="_blank" rel="noopener">@gelardino99</a><br>Fotografi pada referensi: @koga.imgn.</p><p>Foto cosplay: referensi pengguna dari @limcosfit dan @gelardino99, kredit fotografi @koga.imgn. Potret transparan diproses dengan AI untuk menghapus latar, bukan foto baru. Ilustrasi seluruh tubuh dan pose: AI berdasarkan referensi. Latar pulau: Grok Imagine. Arena: Three.js 0.180.0. Kartu momen: animasi perspektif 3D pada antarmuka. Fisika: Matter.js 0.20.0.</p><p>Fan game Bipy bertema One Piece. Angry Birds digunakan sebagai referensi mekanik. Tidak berafiliasi dengan Rovio atau pemegang merek One Piece.</p>`));
+  bind("#credits", () => showDialog(`<h2>Di balik Bipy Bloom Festival</h2><p>Karakter Bipy: 35 gambar asli dari koleksi yang disediakan pemilik Bpedia. Desain ditampilkan sebagai ilustrasi karakter, bukan foto atau rekaman manusia.</p><p>Taman festival dan animasi kepala: aset kreatif Bipy. Produk dan karya voucher: aset Bpedia yang disediakan.</p><p>Arena interaktif: Three.js 0.180.0. Fisika: Matter.js 0.20.0. Musik dan efek menggunakan aset/prosedural audio proyek.</p>`));
   api("/api/catalog").then((data) => {
     config = data.config;
     booth = data.booth;
@@ -35346,7 +36376,7 @@ void main() {
     }
     home();
   }).catch((err) => {
-    app.innerHTML = `<section class="empty"><h1>Kapal belum tersambung.</h1><p>${escape(err.message)}</p><button id="retry" class="primary">Coba lagi</button></section>`;
+    app.innerHTML = `<section class="empty"><h1>Taman belum tersambung.</h1><p>${escape(err.message)}</p><button id="retry" class="primary">Coba lagi</button></section>`;
     bind("#retry", () => location.reload());
   });
 })();

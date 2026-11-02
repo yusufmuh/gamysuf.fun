@@ -9,6 +9,7 @@ async function main(){
   const zip=fs.readFileSync(zipPath),entries=unzipSync(zip);
   for(const [file,bytes] of Object.entries(entries)){
    const target=path.resolve(appDir,file);assert.ok(target.startsWith(path.resolve(appDir)+path.sep),'ZIP entry must stay inside extracted application');
+   if(file.endsWith('/')){fs.mkdirSync(target,{recursive:true});continue;}
    fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);
   }
   assert.equal(JSON.parse(fs.readFileSync(path.join(appDir,'package.json'),'utf8')).version,version);
@@ -21,9 +22,9 @@ async function main(){
   for(const route of ['/','/market-in','/g/spin/','/g/nyapit/','/g/drop/','/g/gacha/','/g/heart/','/g/domain/','/g/sling/'])assert.match(await (await get(route)).text(),/<html/i);
   checks.push('hub, event page and all seven mounted games boot from the packaged application');
   const sling=await (await get('/g/sling/api/catalog')).json();assert.equal(sling.publicDemo,true);assert.equal(sling.booth,false);
-  for(const file of ['style.css','home-v5.css','fan-v5.css','js/client.js','js/aim-worker.js','assets/brand/bpedia-app-qr.png','assets/backgrounds/hero-duel-loop-v5.mp4'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
+  for(const file of ['style.css','home-v5.css','fan-v5.css','js/client.js','js/aim-worker.js','assets/brand/bpedia-app-qr.png','assets/original-bipy/bloom-garden.webp','assets/original-bipy/bipy-heads-v8.png'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
   assert.equal((await fetch(hub.origin+'/g/sling/api/admin/state')).status,403);
-  checks.push('Sling QR, rewritten styles, worker, short background film and demo-only APIs survive packaging');
+  checks.push('Sling QR, rewritten styles, worker, original garden and Bipy atlas and demo-only APIs survive packaging');
   const domain=await (await get('/g/domain/api/state')).json();assert.equal(domain.hosts.length,2);assert.equal(domain.rewards.length,27);assert.equal(domain.settings.mode,'demo');
   for(const id of ['gojo','geto','yuji','megumi','nobara','sukuna','yuta','maki','toge','panda','nanami','toji','kenjaku']){const response=await get('/g/domain/assets/models/'+id+'.glb');assert.match(response.headers.get('content-type'),/model\/gltf-binary/);const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.readUInt32LE(0),0x46546c67);}
   for(const file of ['bpedia-owner-bgm.mp3','bpedia-owner-jingle.mp3','bpedia-owner-intro.mp3']){const response=await get('/g/domain/assets/audio/'+file,{Range:'bytes=0-255'});assert.equal(response.status,206);assert.equal((await response.arrayBuffer()).byteLength,256);}

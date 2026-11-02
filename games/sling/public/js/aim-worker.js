@@ -4909,24 +4909,24 @@
 
   // src/crew.ts
   var CREW = {
-    luffy: { name: "Luffy", power: "Gum-Gum Meteor", description: "Tubuh membesar, menghantam batu dan mendorong benteng.", color: 15754341, counter: "Batu & gravitasi" },
-    zoro: { name: "Zoro", power: "Three Sword Slash", description: "Tiga tebasan menembus kayu dan memutus benang pelindung.", color: 5356678, counter: "Kayu & benang" },
-    nami: { name: "Nami", power: "Thunder Tempo", description: "Petir melumpuhkan penjaga terdekat dan memadamkan medan mereka.", color: 16758869, counter: "Medan penjaga" },
-    usopp: { name: "Usopp", power: "Pop Green", description: "Tiga benih menyebar, melilit penjaga dan menghantam celah sempit.", color: 10667603, counter: "Celah & penjaga" },
-    sanji: { name: "Sanji", power: "Diable Jambe", description: "Tendangan api mempercepat terbang dan membakar lapis kayu.", color: 16746569, counter: "Kayu & magma" },
-    chopper: { name: "Chopper", power: "Guard Point", description: "Perisai menolak debuff; Monster Point menghantam pelindung dekat.", color: 16029105, counter: "Semua debuff" },
-    robin: { name: "Robin", power: "Clutch Bloom", description: "Tangan bunga mencengkeram penyangga bawah dan melemahkan perisai.", color: 13078248, counter: "Penyangga & perisai" },
-    franky: { name: "Franky", power: "Radical Beam", description: "Sinar lurus melubangi logam, batu dan lapisan kaca.", color: 7524326, counter: "Batu & baja" },
-    brook: { name: "Brook", power: "Soul Freeze", description: "Membekukan semua penjaga, mematikan medan dan merapuhkan kaca.", color: 12185081, counter: "Kaca & medan" },
-    jinbe: { name: "Jinbe", power: "Ocean Current", description: "Gelombang air menyapu rintangan dan menetralkan magma.", color: 5422527, counter: "Magma & benteng" }
+    luffy: { name: "Bipy Kelopak", power: "Meteor Mekar", description: "Tubuh membesar, menghantam batu dan mendorong benteng.", color: 15754341, counter: "Batu & gravitasi" },
+    zoro: { name: "Bipy Ranting", power: "Tebasan Ranting", description: "Tiga tebasan menembus kayu dan memutus benang pelindung.", color: 5356678, counter: "Kayu & benang" },
+    nami: { name: "Bipy Kilau", power: "Petir Cahaya", description: "Petir melumpuhkan penjaga terdekat dan memadamkan medan mereka.", color: 16758869, counter: "Medan penjaga" },
+    usopp: { name: "Bipy Benih", power: "Sebar Benih", description: "Tiga benih menyebar, melilit penjaga dan menghantam celah sempit.", color: 10667603, counter: "Celah & penjaga" },
+    sanji: { name: "Bipy Bara", power: "Tendangan Bara", description: "Tendangan api mempercepat terbang dan membakar lapis kayu.", color: 16746569, counter: "Kayu & magma" },
+    chopper: { name: "Bipy Pelindung", power: "Perisai Kelopak", description: "Perisai menolak debuff; Wujud Mekar menghantam pelindung dekat.", color: 16029105, counter: "Semua debuff" },
+    robin: { name: "Bipy Sulur", power: "Pelukan Sulur", description: "Tangan bunga mencengkeram penyangga bawah dan melemahkan perisai.", color: 13078248, counter: "Penyangga & perisai" },
+    franky: { name: "Bipy Prisma", power: "Sinar Prisma", description: "Sinar lurus melubangi logam, batu dan lapisan kaca.", color: 7524326, counter: "Batu & baja" },
+    brook: { name: "Bipy Embun", power: "Embun Beku", description: "Membekukan semua penjaga, mematikan medan dan merapuhkan kaca.", color: 12185081, counter: "Kaca & medan" },
+    jinbe: { name: "Bipy Arus", power: "Arus Segar", description: "Gelombang air menyapu rintangan dan menetralkan magma.", color: 5422527, counter: "Magma & benteng" }
   };
   var ENEMIES = {
-    blackbeard: { name: "Blackbeard", power: "Dark Gravity", description: "Menarik Bipy ke bawah dan mengurangi kecepatannya.", color: 7952311 },
-    akainu: { name: "Akainu", power: "Magma Wall", description: "Panas magma memperlambat Bipy. Jinbe dan Sanji kebal.", color: 15755842 },
-    doflamingo: { name: "Doflamingo", power: "String Cage", description: "Benang menahan hadiah. Zoro memutusnya; kalahkan penjaga untuk membuka.", color: 15562669 },
-    law: { name: "Law", power: "ROOM", description: "Medan ROOM menggeser lintasan ke atas.", color: 6936529 },
-    ace: { name: "Ace", power: "Flame Ring", description: "Cincin api mendorong Bipy menjauh dari hadiah.", color: 16757067 },
-    shanks: { name: "Shanks", power: "Haki Guard", description: "Perisai membuat penjaga lebih tahan terhadap benturan.", color: 14054784 }
+    blackbeard: { name: "Penjaga Kabut", power: "Tarikan Kabut", description: "Menarik Bipy ke bawah dan mengurangi kecepatannya.", color: 7952311 },
+    akainu: { name: "Penjaga Bara", power: "Dinding Bara", description: "Panas magma memperlambat Bipy. Bipy Arus dan Bipy Bara kebal.", color: 15755842 },
+    doflamingo: { name: "Penjaga Sulur", power: "Jaring Sulur", description: "Benang menahan hadiah. Bipy Ranting memutusnya; kalahkan penjaga untuk membuka.", color: 15562669 },
+    law: { name: "Penjaga Angin", power: "Pusaran Angin", description: "Medan Pusaran Angin menggeser lintasan ke atas.", color: 6936529 },
+    ace: { name: "Penjaga Pijar", power: "Cincin Pijar", description: "Cincin api mendorong Bipy menjauh dari hadiah.", color: 16757067 },
+    shanks: { name: "Penjaga Perisai", power: "Perisai Taman", description: "Perisai membuat penjaga lebih tahan terhadap benturan.", color: 14054784 }
   };
 
   // src/simulation.ts
@@ -5050,7 +5050,7 @@
     collect(t) {
       t.locked = this.isLocked(t);
       if (t.locked) {
-        this.effect("blocked", t.body.position.x, t.body.position.y, 50, "Benang menjaga hadiah \u2014 lumpuhkan Doflamingo!", 15366055);
+        this.effect("blocked", t.body.position.x, t.body.position.y, 50, "Benang menjaga hadiah \u2014 lumpuhkan Penjaga Sulur!", 15366055);
         if (this.projectile) {
           Body.setPosition(this.projectile, { x: t.body.position.x - 52, y: this.projectile.position.y });
           Body.setVelocity(this.projectile, { x: -Math.abs(this.projectile.velocity.x) * 0.4, y: -3 });

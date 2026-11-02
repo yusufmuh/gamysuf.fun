@@ -9,7 +9,7 @@
  const RESULT=/\/api\/(?:play|spin|bonus|fanservice|game\/claim)$/;
  const nativeFetch=window.fetch.bind(window);
  const avatarFiles={wave:'wave',peek:'explorer',wink:'star',bag:'collector',stand:'stand',heart:'champion'};
- const names={spin:'Spin Wheels',nyapit:'Nyapit Bareng Bpedia',drop:'Bipy Beauty Drop',gacha:'Bipy Gacha Pop',heart:'Bipy Grand Line Desire',domain:'Bipy Domain Clash',sling:'Bipy Grand Line'};
+ const names={spin:'Spin Wheels',nyapit:'Nyapit Bareng Bpedia',drop:'Bipy Beauty Drop',gacha:'Bipy Gacha Pop',heart:'Bipy Grand Line Desire',domain:'Bipy Domain Clash',sling:'Bipy Bloom Festival'};
  const icons={back:'<path d="m14 6-6 6 6 6"/>',forward:'<path d="m10 6 6 6-6 6"/>',camera:'<path d="M8 5h8l2 3h3v12H3V8h3Z"/><circle cx="12" cy="13" r="4"/>',menu:'<path d="M5 6h14M5 12h14M5 18h14"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',screen:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',sound:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
  const svg=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||icons.menu}</svg>`;
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
