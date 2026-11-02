@@ -6,7 +6,7 @@
 ## 1. Ringkasan
 | Item | Isi |
 |---|---|
-| Produk | Gamysuf Arcade 1.19.0: dashboard 7 game booth Bpedia + slot game tambahan |
+| Produk | Gamysuf Arcade 1.20.0: dashboard 7 game booth Bpedia + slot game tambahan |
 | Domain | **gamysuf.fun** (Hostinger, akun pemilik) |
 | Folder | `C:\Users\Yusuf\coding\00 game\00 gamysuf-arcade` |
 | Repo | GitHub `yusufmuh/gamysuf.fun` — lihat §10 |
@@ -116,6 +116,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**2 November 2026,16.30WIB · LIVE1.20/Game8.3.** Completed16:23:39WIB build`01a19b91-3a68-7277-8680-5bbb0edc9f88`, runtimecommit06e758d. Tujuhkomentarheroselesai:6videoDrive, pinktransparan, kiri, logoBpedia×JKTGO,6pose/2Bipybaru,7headline. Sumber39/hub89tes,4viewport,353publik+18Slinglulus. Sheetsready,stok484/484/0selisih. BrowserWorknonaktif: UIproduksitidakdiulang, fixturefinaldankode/mediapublikterverifikasi. RincianpadaRELEASE-1.20.0. Entriberikutriwayat.
+
 **2 November 2026, 14.38 WIB · LIVE 1.19.0 / Game 8.2.0.** Build `01a19b2a-6d6a-7387-94b3-9cf49da9b3aa` completed 14:31:32 WIB. Dashboard seluruh stok, rumus Sheet diperbaiki, ilustrasi tubuh utuh, video event asli, slogan/QR/CTA dan fullscreen hero sesuai sembilan komentar. Sumber 39 tes, hub 89 tes, empat viewport, 352 pemeriksaan publik dan 17 Sling lulus. Stok aktual 484 alokasi / 482 tersedia / 2 ditahan / 0 selisih; sesi pengguna tidak dihapus. Excel tujuh worksheet memuat semua stok. Lokal masih runtime 8.1 karena restart ditolak pemeriksaan otomatis. Lihat [RELEASE-1.19.0.md](RELEASE-1.19.0.md). Entri berikut adalah riwayat.
 
 **2 November 2026, 13.37 WIB · LIVE 1.18.0, Game 8.1.0.** Hostinger completed 13:19:37 WIB, build `01a19ae9-55d4-7105-aa05-1e6732e66df8`; 350 pemeriksaan publik dan 15 khusus Sling lulus. Sepuluh komentar pengguna diterapkan: Zoro/Sanji dipulihkan pada fanservice, tujuh preview bergerak, arena Bipy orisinal, Main default tanpa kode kasir, Admin teks dan percobaan autoplay dengan fallback gestur. Credential privat telah dipasang dengan izin eksplisit, permission 0600; Sheets produksi siap, stok 294. Main langsung dicatat privat pada Bipy Plays dan Excel tujuh sheet. Sumber 36 dan hub 89 tes lulus. Lokal 8.1 aktif pada port 3088. Sumber utama status/paket/hash/bukti/koreksi audit ada pada [RELEASE-1.18.0.md](RELEASE-1.18.0.md). Semua entri berikut adalah riwayat; ketentuan kode kasir wajib serta credential hosting belum terpasang sudah digantikan.
@@ -163,6 +165,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+- **2026-11-02,1.20/Game8.3live:** runtime06e758d,353endpointdan18Sling;6Drivevideos/6generasigambar/provenancePDFdanlogo dicatat diMEDIA-V8.3. BrowserWorknonaktifpadaUIcheckakhir;fixture4viewportlulus. Main/Demo/stock/credentialtetap. Lihat RELEASE-1.20.0.
 
 - **2026-11-02, produksi 1.19.0 / Game 8.2:** runtime commit3137da5, build selesai, proyeksi stok dan semua aset publik diverifikasi. Rincian sumber, media, paket, bukti dan batas restart lokal pada RELEASE-1.19.0 serta STATUS-V8.2. Tidak ada push GitHub atau perubahan credential.
 
