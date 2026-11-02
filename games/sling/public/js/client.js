@@ -35515,17 +35515,18 @@ void main() {
     return `<span class="gl-pick-art" aria-hidden="true"><i class="gl-pick-orbit"></i><span class="gl-pick-name gl-pick-name-zoro">ZORO</span><span class="gl-pick-name gl-pick-name-sanji">SANJI</span><img class="gl-pick-zoro" src="${hostImage("zoro")}" alt=""><img class="gl-pick-sanji" src="${hostImage("sanji")}" alt=""><span class="gl-pick-heart">\u2661</span></span>`;
   }
   function homeHeroMarkup() {
-    return `<section class="hero home-hero" data-theme="zoro" aria-labelledby="homeTitle">
-    <div class="festival-garden-backdrop" aria-hidden="true"></div>
+    return `<section class="hero home-hero hero-v82" data-theme="zoro" aria-labelledby="homeTitle">
+    <video class="hero-film gl-hero-film hero-event-film" autoplay muted loop playsinline preload="metadata" poster="/assets/event/poster.webp" aria-hidden="true"><source src="/assets/event/bpedia-event-v82.mp4" type="video/mp4"></video>
     <div class="gl-hero-shade" aria-hidden="true"></div><div class="gl-hero-grain" aria-hidden="true"></div>
-    <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BIPY BLOOM FESTIVAL</div><h1 id="homeTitle">Mekar bersama.<br><em>Rayakan serunya.</em></h1><p>Satu taman, banyak kejutan.<br>Petualangan serumu dimulai di sini.</p><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
-    <div class="gl-hero-stage" aria-label="Foto cosplay Zoro dan Sanji bersama maskot Bipy">
+    <div class="gl-hero-copy"><div class="gl-hero-kicker"><span></span> BIPY BLOOM FESTIVAL</div><h1 id="homeTitle"><span>Hanya di Bpedia,</span><em>Belanja Bikin<br>Bahagia</em></h1><button class="primary gl-start" id="quickPlay">Mulai petualangan <span>${arrow}</span></button></div>
+    <div class="gl-hero-stage" aria-label="Ilustrasi seluruh tubuh Zoro dan Sanji bersama maskot Bipy">
       <div class="gl-stage-halo" aria-hidden="true"></div><span class="gl-stage-star gl-star-one" aria-hidden="true">\u2727</span><span class="gl-stage-star gl-star-two" aria-hidden="true">\u2726</span>
-      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="/assets/hosts/zoro-cutout-v4.png" alt="Foto cosplay Zoro oleh limcosfit, latar dihapus"><img class="gl-hero-companion" src="/assets/hosts/bipy-zoro.png" alt="Bipy bertema Zoro"><span class="gl-host-caption"><small>THE SWORDSMAN</small><b>Zoro</b><span>@limcosfit <i>\xB7 Foto cosplay</i></span></span></div>
-      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="/assets/hosts/sanji-cutout-v4.png" alt="Foto cosplay Sanji oleh gelardino99, latar dihapus"><img class="gl-hero-companion" src="/assets/hosts/bipy-sanji.png" alt="Bipy bertema Sanji"><span class="gl-host-caption"><small>THE GENTLEMAN</small><b>Sanji</b><span>@gelardino99 <i>\xB7 Foto cosplay</i></span></span></div>
+      <div class="gl-hero-scene is-active" data-hero-scene="zoro" aria-hidden="false"><img class="gl-hero-host" src="/assets/hosts/zoro-fullbody-v82.png" alt="Ilustrasi seluruh tubuh Zoro berdasarkan referensi pengguna"><img class="gl-hero-companion" src="/assets/hosts/bipy-zoro.png" alt="Bipy bertema Zoro"><span class="gl-host-caption"><small>THE SWORDSMAN</small><b>Zoro</b><span>@limcosfit <i>\xB7 Ilustrasi karakter</i></span></span></div>
+      <div class="gl-hero-scene" data-hero-scene="sanji" aria-hidden="true"><img class="gl-hero-host" src="/assets/hosts/sanji-fullbody-v82.png" alt="Ilustrasi seluruh tubuh Sanji berdasarkan referensi pengguna"><img class="gl-hero-companion" src="/assets/hosts/bipy-sanji.png" alt="Bipy bertema Sanji"><span class="gl-host-caption"><small>THE GENTLEMAN</small><b>Sanji</b><span>@gelardino99 <i>\xB7 Ilustrasi karakter</i></span></span></div>
       <div class="gl-scene-markers" aria-hidden="true"><span class="is-active"></span><span></span></div>
     </div>
-    <aside id="registrationGuide" class="registration-guide" aria-labelledby="registrationTitle"><span class="registration-kicker">KENALAN DULU, YUK</span><h2 id="registrationTitle">Mulai dari aplikasi Bpedia.</h2><div class="registration-body"><a id="appDownloadQR" class="registration-qr" href="https://beautypediaofc.onelink.me/hebt/9fer7r7y" target="_blank" rel="noopener" aria-label="Buka tautan unduh aplikasi Bpedia untuk Android atau iPhone"><span class="registration-qr-label">PINDAI UNTUK UNDUH</span><img src="/assets/brand/bpedia-app-qr.png" width="410" height="410" alt="Kode QR tautan resmi unduh aplikasi Bpedia"><span class="registration-qr-note">Android & iPhone <i>\u2197</i></span></a><ol><li><span>01</span><div><b>Unduh & buka aplikasinya</b><small>Tersedia di Android dan iPhone.</small></div></li><li><span>02</span><div><b>Mulai pendaftaran akun</b><small>Buka halaman akun di aplikasi.</small></div></li><li><span>03</span><div><b>Lengkapi pendaftaran</b><small>Ikuti petunjuk dan verifikasi di aplikasi.</small></div></li></ol></div><div class="registration-links"><a href="https://play.google.com/store/apps/details?id=com.wot.beautypedia" target="_blank" rel="noopener">Google Play \u2197</a><a href="https://apps.apple.com/id/app/bpedia/id6751265630" target="_blank" rel="noopener">App Store \u2197</a></div></aside>
+    <aside id="registrationGuide" class="registration-guide" aria-labelledby="registrationTitle"><span class="registration-kicker">KENALAN DULU, YUK</span><h2 id="registrationTitle">Mulai dari aplikasi Bpedia.</h2><div class="registration-body"><a id="appDownloadQR" class="registration-qr" href="https://beautypediaofc.onelink.me/hebt/9fer7r7y" target="_blank" rel="noopener" aria-label="Buka tautan unduh aplikasi Bpedia untuk Android atau iPhone"><span class="registration-qr-label">PINDAI UNTUK UNDUH</span><img src="/assets/brand/bpedia-app-qr.png" width="410" height="410" alt="Kode QR tautan resmi unduh aplikasi Bpedia"><span class="registration-qr-note">Android & iPhone <i>\u2197</i></span></a><ol><li><span>01</span><div><b>Unduh & buka aplikasinya</b><small>Tersedia di Android dan iPhone.</small></div></li><li><span>02</span><div><b>Daftarkan akunmu</b><small>Buka halaman akun.</small></div></li><li><span>03</span><div><b>Lengkapi & verifikasi</b><small>Ikuti petunjuk aplikasi.</small></div></li></ol></div><div class="registration-links"><a href="https://play.google.com/store/apps/details?id=com.wot.beautypedia" target="_blank" rel="noopener">Google Play \u2197</a><a href="https://apps.apple.com/id/app/bpedia/id6751265630" target="_blank" rel="noopener">App Store \u2197</a></div></aside>
+    <button type="button" id="heroExpand" class="hero-expand" aria-label="Perbesar tampilan hero" aria-expanded="false"><span aria-hidden="true">\u26F6</span><span class="hero-expand-label">Perbesar tampilan</span></button>
   </section>`;
   }
   function homeModesMarkup() {
@@ -35547,6 +35548,62 @@ void main() {
     const scenes = [...root.querySelectorAll("[data-hero-scene]")];
     const markers = [...root.querySelectorAll(".gl-scene-markers span")];
     const film = root.querySelector(".gl-hero-film");
+    const hero2 = root.querySelector(".hero-v82");
+    const expand = root.querySelector("#heroExpand");
+    const cta = root.querySelector("#quickPlay");
+    let immersive = false, replayCta = false, disposedFullscreen = false;
+    const updateImmersive = (active) => {
+      immersive = active;
+      document.body.classList.toggle("hero-immersive", active);
+      hero2?.classList.toggle("hero-is-immersive", active);
+      expand?.setAttribute("aria-expanded", String(active));
+      expand?.setAttribute("aria-label", active ? "Keluar dari tampilan hero penuh" : "Perbesar tampilan hero");
+      const label = expand?.querySelector(".hero-expand-label");
+      if (label) label.textContent = active ? "Keluar tampilan penuh" : "Perbesar tampilan";
+    };
+    const leaveImmersive = async () => {
+      if (document.fullscreenElement === hero2) await document.exitFullscreen().catch(() => {
+      });
+      updateImmersive(false);
+    };
+    const toggleImmersive = async () => {
+      if (immersive) {
+        await leaveImmersive();
+        expand?.focus();
+        return;
+      }
+      if (!hero2) return;
+      hero2.dataset.nativeFullscreen = "false";
+      updateImmersive(true);
+      try {
+        await hero2.requestFullscreen();
+      } catch {
+      }
+    };
+    const onFullscreen = () => {
+      if (immersive && !document.fullscreenElement && hero2?.dataset.nativeFullscreen === "true") updateImmersive(false);
+      if (hero2 && document.fullscreenElement === hero2) hero2.dataset.nativeFullscreen = "true";
+    };
+    const onEscape = (event) => {
+      if (event.key === "Escape" && immersive) void leaveImmersive();
+    };
+    const onCta = (event) => {
+      if (!immersive || replayCta) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void leaveImmersive().then(() => {
+        if (disposedFullscreen) return;
+        replayCta = true;
+        cta?.click();
+        replayCta = false;
+      });
+    };
+    expand?.addEventListener("click", () => {
+      void toggleImmersive();
+    });
+    cta?.addEventListener("click", onCta, true);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    document.addEventListener("keydown", onEscape);
     let heroIndex = 0;
     let photoIndex = 0;
     let heroTimer;
@@ -35560,7 +35617,7 @@ void main() {
     };
     const syncMotion = () => {
       stopTimers();
-      if (disposed || motion.matches || document.hidden) {
+      if (disposed || motion.matches || document.hidden || document.documentElement.dataset.operatorMotionStopped === "true") {
         film?.pause();
         return;
       }
@@ -35569,8 +35626,8 @@ void main() {
       heroTimer = setInterval(() => {
         if (!root.isConnected || scenes.length < 2 || document.documentElement.dataset.operatorMotionStopped === "true") return;
         heroIndex = (heroIndex + 1) % scenes.length;
-        const hero2 = root.querySelector(".home-hero");
-        if (hero2) hero2.dataset.theme = scenes[heroIndex].dataset.heroScene || "zoro";
+        const hero3 = root.querySelector(".home-hero");
+        if (hero3) hero3.dataset.theme = scenes[heroIndex].dataset.heroScene || "zoro";
         scenes.forEach((scene, index) => {
           scene.classList.toggle("is-active", index === heroIndex);
           scene.setAttribute("aria-hidden", String(index !== heroIndex));
@@ -35586,10 +35643,25 @@ void main() {
         });
       }, 4800);
     };
+    let lastOperatorMotion = document.documentElement.dataset.operatorMotionStopped;
+    const operatorObserver = new MutationObserver(() => {
+      const next = document.documentElement.dataset.operatorMotionStopped;
+      if (next !== lastOperatorMotion) {
+        lastOperatorMotion = next;
+        syncMotion();
+      }
+    });
+    operatorObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-operator-motion-stopped"] });
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncMotion);
     syncMotion();
     return () => {
+      operatorObserver.disconnect();
+      disposedFullscreen = true;
+      cta?.removeEventListener("click", onCta, true);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      document.removeEventListener("keydown", onEscape);
+      void leaveImmersive();
       disposed = true;
       stopTimers();
       film?.pause();

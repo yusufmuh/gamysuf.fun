@@ -5,7 +5,7 @@
    JSON diberi awalan saat keluar, lalu awalan itu dilepas lagi dari body
    JSON yang masuk. Keduanya simetris sehingga nilai seperti path foto hadiah
    tetap konsisten di sisi game maupun browser. */
-const ROOTS='api|assets|css|js|uploads|admin\\.html|index\\.html|maskot\\.png|logo\\.png|rancangan maskot\\.png|style\\.css|v2\\.css|home-v[45]\\.css|fan-v[45]\\.css|arena-v5\\.css|player-v6\\.css|festival-v8\\.css|admin-v6\\.css|moment-reel\\.css';
+const ROOTS='api|assets|css|js|uploads|admin\\.html|index\\.html|maskot\\.png|logo\\.png|rancangan maskot\\.png|style\\.css|v2\\.css|home-v[45]\\.css|home-v82\\.css|admin-dashboard-v82\\.css|fan-v[45]\\.css|arena-v5\\.css|player-v6\\.css|festival-v8\\.css|admin-v6\\.css|moment-reel\\.css';
 const OUTGOING=new RegExp(`(["'\`(=,\\s])\\/(${ROOTS})(?=[\\/"'\`?#)\\s,;]|$)`,'g');
 const ROOT_LINK=/(href=|location\.href=|location\.assign\(|location\.replace\()(["'])\/\2/g;
 

@@ -75770,6 +75770,27 @@ __export(server_exports, {
 });
 module.exports = __toCommonJS(server_exports);
 
+// src/inventory.ts
+var NORMAL_IDS = ["offering", "vow", "hug", "pat"];
+function inventorySummary(config, state, now = Date.now()) {
+  const live = state.tickets.filter((t) => !t.demo);
+  const make = (id, name, kind, allocated, available, ids) => {
+    const tickets = live.filter((t) => ids.includes(t.itemId));
+    const redeemed = tickets.filter((t) => t.status === "redeemed").length, cancelled = tickets.filter((t) => t.status === "cancelled").length;
+    const pending = tickets.filter((t) => t.status === "reserved").length;
+    const sessions = kind === "product" ? state.sessions.filter((s) => !s.demo && (s.purchaseId || s.walkupSessionId) && !s.ticketId && now - s.created < 2 * 36e5 && (s.score === void 0 || Boolean(s.collected?.length)) && s.rewardTargets?.some((target) => ids.includes(target.productId))).length : 0;
+    const reserved = pending + sessions, remaining = available ?? Math.max(0, allocated - reserved - redeemed), adjustment = Math.max(0, allocated - remaining - reserved - redeemed);
+    return { id, name, kind, allocated, available: remaining, reserved, redeemed, adjustment, cancelled };
+  };
+  const rows = config.products.map((p) => make(p.id, p.name, "product", p.total, p.available, [p.id]));
+  const normal = config.fans.filter((f) => NORMAL_IDS.includes(f.id));
+  const normalUsed = live.filter((t) => t.status !== "cancelled" && NORMAL_IDS.includes(t.itemId)).length, normalTotal = config.settings?.normalPoolTotal ?? 0;
+  rows.push(make("normal-fanservice", "Momen normal \xB7 kuota gabungan", "fan-pool", normalTotal, Math.max(0, normalTotal - normalUsed), NORMAL_IDS));
+  for (const fan of config.fans.filter((f) => !NORMAL_IDS.includes(f.id))) rows.push(make(fan.id, fan.name, "fan-special", fan.total, fan.available, [fan.id]));
+  const totals = rows.reduce((sum, row) => ({ allocated: sum.allocated + row.allocated, available: sum.available + row.available, reserved: sum.reserved + row.reserved, redeemed: sum.redeemed + row.redeemed, adjustment: sum.adjustment + row.adjustment, cancelled: sum.cancelled + row.cancelled }), { allocated: 0, available: 0, reserved: 0, redeemed: 0, adjustment: 0, cancelled: 0 });
+  return { rows, totals };
+}
+
 // src/walkup-log.ts
 function walkupRows(state) {
   const rows = [["play_id", "created", "mode", "session_id", "ticket_id", "status", "score", "source"]];
@@ -75809,6 +75830,25 @@ function isHero(value) {
 }
 function crewDeck(offset) {
   return Array.from({ length: 3 }, (_2, i) => CREW_IDS[(Math.max(0, Math.floor(offset)) + i) % CREW_IDS.length]);
+}
+
+// src/sheet-dashboard.ts
+function dashboardFormulaRequests(sheetId) {
+  const ids = ["voucher-500k", "voucher-100k", "voucher-50", "voucher-25", "saput-mickey", "kuas-hello-kitty", "kuas-doraemon", "animate-lip-serum", "normal-fanservice", "cinderella", "twirl", "whisper"];
+  const lookup = (id, column) => `VLOOKUP("${id}";'Bipy Inventory'!$B$2:$H$500;${column};FALSE)`;
+  const rows = ids.map((id, index) => {
+    const row = index + 9;
+    return { values: [
+      { userEnteredValue: { formulaValue: "=" + lookup(id, 3) } },
+      { userEnteredValue: { formulaValue: "=" + lookup(id, 4) } },
+      { userEnteredValue: { formulaValue: "=" + lookup(id, 5) } },
+      { userEnteredValue: { formulaValue: `=IF(NOT(${lookup(id, 7)});"NONAKTIF";IF(J${row}=0;"HABIS";IF(J${row}<=5;"MENIPIS";"TERSEDIA")))` } }
+    ] };
+  });
+  return [
+    { updateCells: { start: { sheetId, rowIndex: 8, columnIndex: 7 }, rows, fields: "userEnteredValue" } },
+    { updateCells: { start: { sheetId, rowIndex: 0, columnIndex: 1 }, rows: [{ values: [{ userEnteredValue: { stringValue: "Main langsung dicatat otomatis. Ubah alokasi dan bobot di Bipy Settings; tiket dan sesi tersimpan di admin privat." } }] }], fields: "userEnteredValue" } }
+  ];
 }
 
 // src/sheets-sync.ts
@@ -75973,11 +76013,14 @@ function inventoryRows(config, snapshot) {
 }
 async function projectPublic(options, inventory, config) {
   const key = fingerprint(inventory) + (config ? fingerprint(settingsRows(config)) : "");
-  if (!config && projectionCache.get(options.spreadsheetId) === key) return;
+  const cached = projectionCache.get(options.spreadsheetId);
+  if (!config && cached?.hash === key && cached.until > Date.now()) return;
   const metadata = await api(options, "?fields=sheets.properties"), requests = [update(metadata.sheets.find((t) => t.properties.title === names[4]).properties.sheetId, inventory)];
   if (config) requests.push(update(metadata.sheets.find((t) => t.properties.title === names[0]).properties.sheetId, settingsRows(config)));
+  const dashboard = metadata.sheets.find((t) => t.properties.title === "Stok & Klaim Hadiah");
+  if (dashboard) requests.push(...dashboardFormulaRequests(dashboard.properties.sheetId));
   await api(options, ":batchUpdate", { requests });
-  projectionCache.set(options.spreadsheetId, fingerprint(inventory));
+  projectionCache.set(options.spreadsheetId, { hash: fingerprint(inventory), until: Date.now() + 6e4 });
 }
 async function readAll(options, publicOptions = options) {
   const ranges = ["'Bipy Settings'!A1:H500", "'Bipy Claims'!A1:N10000", "'Bipy Purchases'!A1:G10000", "'Bipy Sync'!A1:F10000", "'Bipy Inventory'!A1:H500", "'Bipy State'!A1:F1000", "'Bipy Plays'!A1:H10000"];
@@ -76850,7 +76893,7 @@ async function createApp(options = {}) {
       }
       if (req.method !== "GET") fail("Metode tidak didukung", 405);
       if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO, publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
-      if (route === "/api/health") return send(res, { ok: true, version: "8.1.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/health") return send(res, { ok: true, version: "8.2.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
       if (route === "/api/admin/sync") {
         admin(req);
         return send(res, { sync: syncStatus });
@@ -76861,7 +76904,7 @@ async function createApp(options = {}) {
       }
       if (route === "/api/admin/state") {
         admin(req);
-        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], walkups: state.walkups || [], plays: walkupRows(state), sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
+        return send(res, { config: catalog2(), tickets: state.tickets.slice(-2e3).reverse(), purchases: state.purchases || [], walkups: state.walkups || [], inventory: inventorySummary(catalog2(), state), plays: walkupRows(state), sync: syncStatus, configFingerprint: fingerprint3(), revision: state.revision, booth: has(req, "bipy_booth", booths) });
       }
       if (route === "/api/admin/history.xlsx") {
         admin(req);
@@ -76893,6 +76936,14 @@ async function createApp(options = {}) {
         const plays = book.addWorksheet("Permainan");
         plays.addRows(walkupRows(state));
         const widths = { Permainan: [24, 25, 15, 24, 24, 20, 12, 15], Persediaan: [20, 27, 10, 10, 10, 13, 18, 18], Fanservice: [20, 38, 12, 14, 12, 12], Host: [18, 20, 25, 14, 12, 12], Pengaturan: [30, 68], Tiket: [20, 20, 17, 13, 28, 14, 14, 9, 25], Transaksi: [24, 22, 18, 15, 24, 25] };
+        const tracking = inventorySummary(c, state);
+        ["Ditahan", "Ditukar", "Selisih", "Dibatalkan"].forEach((label, index) => inventory.getRow(1).getCell(index + 9).value = label);
+        for (const item of tracking.rows) {
+          const index = c.products.findIndex((p) => p.id === item.id);
+          const row = index >= 0 ? inventory.getRow(index + 2) : inventory.addRow([item.id, item.name, item.allocated, item.available, "", "", "", ""]);
+          [item.reserved, item.redeemed, item.adjustment, item.cancelled].forEach((value, column) => row.getCell(column + 9).value = value);
+        }
+        widths.Persediaan.push(12, 12, 12, 14);
         for (const sheet of book.worksheets) {
           const sizes = widths[sheet.name];
           sheet.columns.forEach((column, index) => {

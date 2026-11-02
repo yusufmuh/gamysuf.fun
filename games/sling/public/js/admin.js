@@ -60,9 +60,22 @@
     });
   }
 
+  // src/inventory-dashboard.ts
+  function filterInventory(rows, filter) {
+    const query = filter.search.trim().toLocaleLowerCase("id-ID");
+    return rows.filter((row) => (filter.kind === "all" || row.kind === filter.kind) && (!filter.lowOnly || row.available <= Math.max(5, Math.ceil(row.allocated * 0.2))) && (!query || (row.id + " " + row.name).toLocaleLowerCase("id-ID").includes(query)));
+  }
+  var n = (value) => value.toLocaleString("id-ID");
+  function dashboardMarkup(inventory, sync, filter = { search: "", kind: "all", lowOnly: false }) {
+    if (!inventory) return '<section class="inventory-dashboard"><h2>Pelacakan persediaan</h2><p role="status">Ringkasan persediaan belum tersedia. Muat ulang setelah server tersambung.</p><button id="inventoryRefresh" class="subtle">Muat ulang</button></section>';
+    const { totals } = inventory, rows = filterInventory(inventory.rows, filter);
+    const metrics = [["Total alokasi", totals.allocated, "Produk + kuota momen unik"], ["Sisa tersedia", totals.available, "Dapat diberikan sekarang"], ["Ditahan", totals.reserved, "Tiket menunggu + sesi aktif"], ["Sudah ditukar", totals.redeemed, "Hadiah yang sudah diberikan"], ["Selisih", totals.adjustment, "Sisa yang belum terpetakan"]];
+    return `<section class="inventory-dashboard" aria-label="Dashboard persediaan"><div class="inventory-heading"><div><p class="eyebrow">STOK & BARANG</p><h2>Satu persediaan, satu catatan</h2><p>Delapan produk, satu kuota normal gabungan, dan tiga momen spesial. Batas host tidak dijumlahkan.</p></div><div><a class="subtle" href="/api/admin/history.xlsx">Unduh Excel</a> <button id="inventoryRefresh" class="subtle">Muat ulang dari Sheet</button></div></div><div class="inventory-sync ${sync?.ready ? "ready" : "offline"}" role="status"><b>${sync?.mode === "local" ? "Data lokal" : sync?.ready ? "Tersambung Google Sheets" : "Sinkronisasi belum siap"}</b><span>${sync?.lastSync ? "Diperiksa " + escape(new Date(sync.lastSync).toLocaleString("id-ID")) : "Belum ada pemeriksaan"}</span>${sync?.error ? `<span>${escape(sync.error)}</span>` : ""}</div><div class="inventory-metrics">${metrics.map(([label, value, detail]) => `<article><span>${label}</span><b>${n(value)}</b><small>${detail}</small></article>`).join("")}</div><div class="inventory-filters"><label>Cari barang / kuota<input id="inventorySearch" type="search" value="${escape(filter.search)}" placeholder="Nama atau ID"></label><label>Kategori<select id="inventoryKind">${[["all", "Semua persediaan"], ["product", "Produk & voucher"], ["fan-pool", "Momen normal gabungan"], ["fan-special", "Momen spesial"]].map(([id, label]) => `<option value="${id}" ${filter.kind === id ? "selected" : ""}>${label}</option>`).join("")}</select></label><label class="inventory-low"><input id="inventoryLow" type="checkbox" ${filter.lowOnly ? "checked" : ""}> Stok menipis / habis</label></div><div class="table-wrap inventory-table"><table><thead><tr><th>Barang / kuota</th><th>Alokasi</th><th>Sisa</th><th>Ditahan</th><th>Ditukar</th><th>Selisih</th><th>Dibatalkan</th></tr></thead><tbody>${rows.length ? rows.map((row) => `<tr><td><b>${escape(row.name)}</b><small>${escape(row.id)} \xB7 ${row.kind === "product" ? "Produk" : row.kind === "fan-pool" ? "Kuota gabungan" : "Spesial"}</small></td><td>${n(row.allocated)}</td><td><span class="inventory-balance ${row.available === 0 ? "empty" : row.available <= Math.max(5, Math.ceil(row.allocated * 0.2)) ? "low" : ""}">${n(row.available)}</span></td><td>${n(row.reserved)}</td><td>${n(row.redeemed)}</td><td>${n(row.adjustment)}</td><td>${n(row.cancelled)}</td></tr>`).join("") : '<tr><td colspan="7">Tidak ada persediaan sesuai filter.</td></tr>'}</tbody></table></div><p class="inventory-footnote">Pembatalan mengembalikan kuota dan tetap tercatat untuk audit. Demo tidak dihitung. Selisih menunjukkan sisa yang belum terpetakan pada tiket atau sesi. Ubah alokasi melalui tab Bipy Settings.</p></section>`;
+  }
+
   // src/admin.ts
   var state;
-  var tab = "products";
+  var tab = "dashboard";
   var dirty = false;
   var root = el("#admin");
   async function load() {
@@ -82,7 +95,7 @@
   }
   function render() {
     const live = state.tickets.filter((t) => !t.demo), reserved = live.filter((t) => t.status === "reserved").length, redeemed = live.filter((t) => t.status === "redeemed").length;
-    root.innerHTML = `<div class="admin-top"><div><div class="eyebrow">BIPY BLOOM FESTIVAL</div><h1 style="font-size:36px">Ruang Festival</h1></div><div class="admin-actions"><button id="booth" class="${state.booth ? "primary" : "subtle"}">${state.booth ? "Booth aktif \xB7 matikan" : "Aktifkan booth di browser ini"}</button><a class="subtle" href="/">Buka game</a></div></div><p class="notice">${state.sync?.mode === "local" ? "Stok lokal \xB7 Google Sheets belum dihubungkan" : state.sync?.ready ? "Google Sheets / stok: siap" : "Operasi resmi terkunci \xB7 " + escape(state.sync?.error || "Koneksi belum siap")} ${escape(state.sync?.lastSync || "")} ${state.sync?.ready ? escape(state.sync?.error || "") : ""}</p><button id="syncSheets" class="subtle">Periksa / sinkronkan Google Sheets</button><div class="admin-summary"><div><b>${reserved}</b><span>Tiket menunggu</span></div><div><b>${redeemed}</b><span>Tiket ditukar</span></div><div><b>${state.config.products.reduce((n, p) => n + (p.available || 0), 0)}</b><span>Sisa hadiah produk</span></div></div><nav class="admin-tabs">${[["products", "Hadiah & stok"], ["fans", "Fanservice"], ["hosts", "Karakter"], ["history", "Tiket & laporan"], ["settings", "Game, suara & visual"], ["purchase", "Sahkan transaksi"]].map(([id, name]) => `<button data-tab="${id}" class="${tab === id ? "selected" : ""}">${name}</button>`).join("")}</nav><section id="panel"></section>`;
+    root.innerHTML = `<div class="admin-top"><div><div class="eyebrow">BIPY BLOOM FESTIVAL</div><h1 style="font-size:36px">Ruang Festival</h1></div><div class="admin-actions"><button id="booth" class="${state.booth ? "primary" : "subtle"}">${state.booth ? "Booth aktif \xB7 matikan" : "Aktifkan booth di browser ini"}</button><a class="subtle" href="/">Buka game</a></div></div><p class="notice">${state.sync?.mode === "local" ? "Stok lokal \xB7 Google Sheets belum dihubungkan" : state.sync?.ready ? "Google Sheets / stok: siap" : "Operasi resmi terkunci \xB7 " + escape(state.sync?.error || "Koneksi belum siap")} ${escape(state.sync?.lastSync || "")} ${state.sync?.ready ? escape(state.sync?.error || "") : ""}</p><button id="syncSheets" class="subtle">Periksa / sinkronkan Google Sheets</button><nav class="admin-tabs">${[["dashboard", "Dashboard stok"], ["products", "Hadiah & stok"], ["fans", "Fanservice"], ["hosts", "Karakter"], ["history", "Tiket & laporan"], ["settings", "Game, suara & visual"], ["purchase", "Sahkan transaksi"]].map(([id, name]) => `<button data-tab="${id}" class="${tab === id ? "selected" : ""}">${name}</button>`).join("")}</nav><section id="panel"></section>`;
     bind("#syncSheets", async () => {
       if (dirty) {
         toast("Simpan perubahan sebelum sinkronisasi.");
@@ -110,16 +123,43 @@
       await load();
       toast(state.booth ? "Browser ini siap untuk hadiah booth. Buka game lalu beralih ke booth." : "Browser kembali ke mode demo.");
     });
-    if (tab === "history") history();
+    if (tab === "dashboard") dashboard();
+    else if (tab === "history") history();
     else if (tab === "settings") settings();
     else if (tab === "purchase") authorize();
     else editor();
+  }
+  var inventoryFilter = { search: "", kind: "all", lowOnly: false };
+  function dashboard() {
+    el("#panel").innerHTML = dashboardMarkup(state.inventory, state.sync, inventoryFilter);
+    el("#inventoryRefresh")?.addEventListener("click", async () => {
+      if (dirty) return;
+      try {
+        await load();
+        toast("Persediaan diperbarui dari catatan server.");
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+    const update = () => {
+      inventoryFilter = { search: el("#inventorySearch").value, kind: el("#inventoryKind").value, lowOnly: el("#inventoryLow").checked };
+      const focused = document.activeElement?.id, position = el("#inventorySearch").selectionStart;
+      dashboard();
+      if (focused === "inventorySearch") {
+        const input = el("#inventorySearch");
+        input.focus();
+        input.setSelectionRange(position, position);
+      }
+    };
+    document.querySelector("#inventorySearch")?.addEventListener("input", update);
+    document.querySelector("#inventoryKind")?.addEventListener("change", update);
+    document.querySelector("#inventoryLow")?.addEventListener("change", update);
   }
   function field(label, key, value, type = "text") {
     return `<label>${label}<input data-key="${key}" type="${type}" value="${escape(value)}" ${key === "voucherCode" ? "" : "required"} ${type === "number" ? `min="0" max="${key === "minimumPurchase" ? 1e8 : 1e5}" step="1"` : ""}></label>`;
   }
   function editor() {
-    const active = state.config.products.filter((p) => p.enabled && (p.available || 0) > 0), sum = active.reduce((n, p) => n + (state.config.settings?.weightMode === "stock" ? p.available || 0 : p.weight ?? 1), 0);
+    const active = state.config.products.filter((p) => p.enabled && (p.available || 0) > 0), sum = active.reduce((n2, p) => n2 + (state.config.settings?.weightMode === "stock" ? p.available || 0 : p.weight ?? 1), 0);
     const chance = (p) => sum && active.includes(p) ? 100 * (state.config.settings?.weightMode === "stock" ? p.available || 0 : p.weight ?? 1) / sum : 0;
     const list = state.config[tab];
     el("#panel").innerHTML = `<p class="notice">Total adalah persediaan awal + tambahan. Sisa otomatis berkurang oleh tiket yang dipesan dan ditukar. Tiket dibatalkan mengembalikan kuota. Demo tidak memakai stok.</p><form id="configForm"><div class="editor-grid" style="margin-top:20px">${list.map((p) => `<article class="editor-card" data-id="${escape(p.id)}">${"image" in p ? `<img src="${escape(p.image)}" alt="${escape(p.name)}">` : ""}<small>ID: ${escape(p.id)} \xB7 Sisa: ${p.available ?? 0}</small>${field("Nama", "name", p.name)}${"image" in p ? `<label class="upload-label">Ganti gambar (maks. 4 MB)<input data-upload="${escape(p.id)}" type="file" accept="image/png,image/jpeg,image/webp"></label>` : ""}${field("Jumlah total", "total", p.total, "number")}${tab === "products" ? `<p>Peluang aktif: <b>${chance(p).toFixed(2)}%</b></p>` + field("Bobot undian", "weight", p.weight ?? 1, "number") + field("Kode voucher", "voucherCode", p.voucherCode || "") + field("Minimum belanja voucher", "minimumPurchase", p.minimumPurchase || 0, "number") : ""}${"description" in p ? `<label>Aktivitas<textarea data-key="description" maxlength="500" required>${escape(p.description)}</textarea></label><label>Alternatif tanpa kontak<textarea data-key="alternative" maxlength="500" required>${escape(p.alternative)}</textarea></label>${field("Bobot roulette (0 = tidak diundi)", "weight", p.weight, "number")}` : ""}${"performer" in p ? field("Akun performer", "performer", p.performer) : ""}<label><input data-key="enabled" type="checkbox" ${p.enabled ? "checked" : ""}> Aktif</label></article>`).join("")}</div><div class="save-bar"><span id="dirtyLabel">Semua perubahan tersimpan</span><button type="button" class="subtle" id="add">Tambah ${tab === "products" ? "hadiah" : tab === "fans" ? "fanservice" : "karakter"}</button><button class="primary" type="submit">Simpan perubahan</button></div></form>`;
@@ -288,6 +328,6 @@
     }
   });
   load().catch(login);
-  setInterval(poll, 15e3);
+  setInterval(poll, 5e3);
 })();
 //# sourceMappingURL=admin.js.map
