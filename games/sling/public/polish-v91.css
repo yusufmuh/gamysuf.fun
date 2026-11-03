@@ -1,0 +1,25 @@
+/* Shared finishing layer: small controls, real alpha, clear margins. */
+body .home-hero.hero-v82.hero-v83 .hero-utility-dock{max-width:calc(100% - 48px);gap:7px;flex-wrap:nowrap}
+body .home-hero.hero-v82.hero-v83 .hero-utility-dock .utility-icon{position:static!important;display:grid;place-items:center;inset:auto!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:10px!important;border-radius:12px!important;border:1px solid #a9194f40!important;background:#fff7f8!important;color:#a9194f!important;margin:0!important;box-sizing:border-box;text-decoration:none}
+.utility-icon svg,.fan-nav button svg{width:24px;height:24px;display:block;flex:none}
+body .home-hero.hero-v82.hero-v83 .hero-utility-dock .mode-utility[aria-pressed=true]{background:#a9194f!important;color:white!important;border-color:#a9194f!important}
+.hero-utility-dock :is(a,button):focus-visible,.fan-nav button:focus-visible{outline:3px solid #a9194f!important;outline-offset:3px}
+main.fan-experience .fan-nav button:is(#home,#fanFullscreen){width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;display:grid!important;place-items:center!important;padding:12px!important;border-radius:16px!important;background:#a9194f!important;color:#fff7f8!important;border:1px solid #a9194f!important;box-shadow:0 4px 0 #6e1236!important;font-size:0!important}
+body .bipy-loading.loading-v91:is(#arenaLoading,#entryLoading){gap:12px;padding:24px;background:#fff7f8;color:#4b1c2e;overflow:hidden}
+body .bipy-loading.loading-v91 .loading-garden{width:clamp(190px,28vh,320px);height:clamp(190px,28vh,320px);margin:0 auto 8px;transform:none}
+body .bipy-loading.loading-v91 .loading-garden:before,body .bipy-loading.loading-v91 .loading-garden:after{display:none}
+body .bipy-loading.loading-v91 .loading-garden img:first-child{position:static;width:100%;height:100%;object-fit:contain;mask-image:none;border-radius:0;background:transparent;filter:none;animation:loading-bipy 3s ease-in-out infinite}
+.loading-v91 .loading-kicker{font-size:11px;font-weight:800;letter-spacing:.24em;color:#a9194f}
+body .bipy-loading.loading-v91 h2{max-width:90vw;font-size:clamp(25px,3vw,44px);line-height:1.12;margin:0}
+body .bipy-loading.loading-v91 p{font-size:clamp(13px,1.3vw,20px);line-height:1.5;max-width:570px;margin:0}
+body .bipy-loading.loading-v91>small{font-size:12px;line-height:1.5;color:#785d64}
+body .bipy-loading.loading-v91 .loading-track{width:clamp(180px,22vw,320px);height:6px;margin:6px 0}
+@media(orientation:landscape) and (max-height:600px){body .bipy-loading.loading-v91{gap:6px!important;padding:16px!important}body .bipy-loading.loading-v91 .loading-garden{width:155px;height:155px;margin:0 auto!important}body .bipy-loading.loading-v91 h2{font-size:25px}body .bipy-loading.loading-v91 .loading-kicker{font-size:10px}body .bipy-loading.loading-v91>small{font-size:10px}}
+@media(max-width:560px){body .home-hero.hero-v82.hero-v83 .hero-utility-dock{left:16px!important;max-width:calc(100% - 32px);gap:6px}body .home-hero.hero-v82.hero-v83 .hero-utility-dock :is(button,.utility-icon){width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}.utility-icon svg{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){body .bipy-loading.loading-v91 .loading-garden img{animation:none}}
+
+/* Generated transparent art replaces individual cutouts with dark matte. */
+body .gl-sling-art.gl-sling-art-v91{display:block;overflow:visible;position:relative}
+body .gl-sling-art.gl-sling-art-v91 .bipy-team-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;filter:none!important;mask-image:none!important;max-width:none!important;border-radius:0!important;animation:bipy-team-float 5s ease-in-out infinite}
+@keyframes bipy-team-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){body .gl-sling-art.gl-sling-art-v91 .bipy-team-art{animation:none}}
