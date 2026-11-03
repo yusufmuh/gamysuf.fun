@@ -4917,6 +4917,7 @@ __export(simulation_exports, {
   HEIGHT: () => HEIGHT,
   LEVELS: () => LEVELS,
   MAX_SHOTS: () => MAX_SHOTS,
+  RULES_VERSION: () => RULES_VERSION,
   SHOT_TICKS: () => SHOT_TICKS,
   SLING: () => SLING,
   WIDTH: () => WIDTH,
@@ -4955,6 +4956,7 @@ function isHero(value) {
 
 // src/simulation.ts
 var { Engine, Bodies, Body, Composite, Events } = import_matter_js.default;
+var RULES_VERSION = 4;
 var WIDTH = 1200;
 var HEIGHT = 640;
 var GROUND = 550;
@@ -4974,6 +4976,9 @@ var Battle = class {
       this.add(x - 53, y - 45, 18, 90, material);
       this.add(x + 53, y - 45, 18, 90, material);
       this.add(x, y - 96, 134, 15, material);
+      this.add(x - 79, y - 84, 14, 168, level === 2 ? "stone" : "wood");
+      this.add(x + 79, y - 84, 14, 168, level === 0 ? "glass" : "wood");
+      this.add(x, y - 176, 176, 14, level === 1 ? "wood" : "glass");
       if (level > 0) {
         this.add(x - 33, y - 38, 12, 76, level === 2 ? "stone" : "wood");
         this.add(x, y - 80, 82, 12, "glass");
@@ -4996,6 +5001,8 @@ var Battle = class {
       this.add(595, GROUND - 92, 112, 18, "wood");
       this.add(825, GROUND - 90, 24, 120, "glass");
     }
+    this.add(490, GROUND - 28, 24, 56, "wood");
+    this.add(525, GROUND - 68, 94, 13, "glass");
     if (level === 2) {
       this.add(1050, GROUND - 190, 15, 90, "glass");
       this.add(930, GROUND - 210, 165, 15, "wood");
@@ -5059,11 +5066,24 @@ var Battle = class {
   get remaining() {
     return this.pieces.filter((p) => p.kind === "enemy" && !p.dead).length;
   }
+  get structuralPieces() {
+    return this.pieces.filter((p) => p.kind !== "tnt");
+  }
+  get destroyedCount() {
+    return this.structuralPieces.filter((p) => p.dead).length;
+  }
+  get structuralTotal() {
+    return this.structuralPieces.length;
+  }
+  get destructionRatio() {
+    const pieces = this.structuralPieces, total = pieces.reduce((n, p) => n + p.maxHp, 0);
+    return total ? Math.max(0, Math.min(1, pieces.reduce((n, p) => n + (p.dead ? p.maxHp : Math.max(0, Math.min(p.maxHp, p.maxHp - p.hp))), 0) / total)) : 0;
+  }
   get finished() {
-    return this.collected.length > 0 || !this.active && this.shots.length >= MAX_SHOTS;
+    return !this.active && (this.shots.length >= MAX_SHOTS || this.structuralPieces.every((p) => p.dead));
   }
   get finalScore() {
-    return this.score + (this.collected.length ? (MAX_SHOTS - this.shots.length) * 500 : 0);
+    return this.score + Math.round(this.destructionRatio * 2500) + (this.destroyedCount === this.structuralTotal ? (MAX_SHOTS - this.shots.length) * 500 : 0);
   }
   get nextHero() {
     return this.crew[Math.min(this.shots.length, MAX_SHOTS - 1)];
@@ -5087,9 +5107,8 @@ var Battle = class {
     }
     t.collected = true;
     this.collected.push(t.id);
-    this.score += 2500;
-    this.active = false;
-    this.status = "HADIAH DITEMUKAN";
+    this.score += 250;
+    this.status = "PETI TERSENTUH \uFFFD LANJUT HANCURKAN BENTENG";
     this.effect("treasure", t.body.position.x, t.body.position.y, 140, "CONGRATS!", 16042860);
   }
   launch(shot) {
@@ -5278,8 +5297,8 @@ function replay(level, hero, shots, crew = [hero, hero, hero]) {
       g.launch(shot);
       while (g.active) g.step();
     }
-    if (!g.finished) throw Error("Selesaikan tiga tembakan atau sentuh hadiah");
-    return { score: g.finalScore, remaining: g.remaining, stars: g.collected.length ? 3 : g.score >= 2e3 ? 2 : g.score > 0 ? 1 : 0, collected: g.collected };
+    if (!g.finished) throw Error("Selesaikan tiga tembakan atau hancurkan seluruh bangunan");
+    return { score: g.finalScore, remaining: g.remaining, stars: g.destructionRatio >= 0.85 ? 3 : g.destructionRatio >= 0.45 ? 2 : g.destructionRatio > 0 ? 1 : 0, collected: g.collected, destructionRatio: g.destructionRatio, destructionPercent: Math.round(g.destructionRatio * 100), destroyedCount: g.destroyedCount, structuralTotal: g.structuralTotal };
   } finally {
     g.dispose();
   }
@@ -5292,6 +5311,7 @@ function replay(level, hero, shots, crew = [hero, hero, hero]) {
   HEIGHT,
   LEVELS,
   MAX_SHOTS,
+  RULES_VERSION,
   SHOT_TICKS,
   SLING,
   WIDTH,

@@ -5,6 +5,7 @@
  if(window.__gamysufInjected)return;
  window.__gamysufInjected=true;
  const game=document.currentScript?.dataset.game||'';
+ if(game==='sling'&&new URLSearchParams(location.search).get('android')==='1')return;
  const builtin=['spin','nyapit','drop','gacha','heart','domain','sling'].includes(game);
  const RESULT=/\/api\/(?:play|spin|bonus|fanservice|game\/claim)$/;
  const nativeFetch=window.fetch.bind(window);

@@ -22,7 +22,7 @@ async function main() {
   const queries = new Map([...['index.html','admin.html'].map(source).join('\n').matchAll(/(?:src|href)="\/([^"?#]+)\?([^"]+)"/g)].map(m=>[m[1],m[2]]));
   const base = 'https://gamysuf.fun';
   const checks = [];
-  for (const name of ['index.html','admin.html',...queries.keys(),'js/aim-worker.js']) {
+  for (const name of ['index.html','admin.html',...queries.keys(),'js/aim-worker.js',...Object.keys(files).filter(name=>/\/js\/chunks\/[^/]+\.js$/.test(name)).map(name=>name.slice(prefix.length))]) {
     const q = queries.get(name) || queries.get('js/client.js');
     const route = '/g/sling/' + (name === 'index.html'?'':name) + '?' + q;
     const res = await fetch(base+route, {headers:{'Cache-Control':'no-cache'}, signal:AbortSignal.timeout(30000)});

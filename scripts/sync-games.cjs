@@ -58,7 +58,7 @@ for(const [slug,folder] of Object.entries(SOURCES)){
   for(const name of ['server','simulation','auto','crew','moments'])copy(path.join(source,`dist/${name}.cjs`),path.join(target,`dist/${name}.cjs`),`dist/${name}.cjs`,stats);
   copy(path.join(source,'dist/arcade-engine.cjs'),path.join(target,'core/engine.cjs'),'core/engine.cjs',stats);
   copy(path.join(source,'defaults.json'),path.join(target,'defaults.json'),'defaults.json',stats);
-  const runtimeOnly=(src,dest,relative)=>{if(/\.map$/.test(relative)||['export-models.html','film.html','export-models.js','film.js','hero-duel.mp4'].includes(path.basename(relative)))return;const item=fs.statSync(src);if(item.isDirectory()){fs.mkdirSync(dest,{recursive:true});for(const name of fs.readdirSync(src))runtimeOnly(path.join(src,name),path.join(dest,name),relative+'/'+name);}else{fs.copyFileSync(src,dest);stats.files++;stats.bytes+=item.size;}};
+  const runtimeOnly=(src,dest,relative)=>{if(['public/assets/event/bpedia-event-v82.mp4','public/assets/event/bpedia-event-v83.mp4'].includes(relative)||/\.map$/.test(relative)||['export-models.html','film.html','export-models.js','film.js','hero-duel.mp4'].includes(path.basename(relative)))return;const item=fs.statSync(src);if(item.isDirectory()){fs.mkdirSync(dest,{recursive:true});for(const name of fs.readdirSync(src))runtimeOnly(path.join(src,name),path.join(dest,name),relative+'/'+name);}else{fs.copyFileSync(src,dest);stats.files++;stats.bytes+=item.size;}};
   runtimeOnly(path.join(source,'public'),path.join(target,'public'),'public');
   fs.writeFileSync(path.join(target,'server.cjs'),"'use strict';\nmodule.exports=require('./dist/server.cjs');\n");
  }else{

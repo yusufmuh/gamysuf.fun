@@ -23,6 +23,10 @@ async function main(){
   checks.push('hub, event page and all seven mounted games boot from the packaged application');
   const sling=await (await get('/g/sling/api/catalog')).json();assert.equal(sling.publicDemo,true);assert.equal(sling.booth,false);
   for(const file of ['style.css','home-v5.css','fan-v5.css','js/client.js','js/aim-worker.js','assets/brand/bpedia-app-qr.png','assets/original-bipy/bloom-garden.webp','assets/original-bipy/bipy-heads-v8.png'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
+  const slingClient=(await (await get('/g/sling/js/client.js')).text());for(const match of slingClient.matchAll(/['"]\.\/(chunks\/[^'"]+\.js)['"]/g))assert.ok((await (await get('/g/sling/js/'+match[1])).text()).length>0);
+  for(const file of ['device-v9.css','assets/brand/bpedia-wordmark-pink.png','assets/original-bipy/bipy-heads-v9.webp','assets/event/bpedia-market-in-v9.mp4'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
+  const apkPath='downloads/Bipy-Sling-9.0.0-Android.apk',apk=await get('/g/sling/'+apkPath);assert.equal(apk.headers.get('content-type'),'application/vnd.android.package-archive');const apkBytes=Buffer.from(await apk.arrayBuffer());assert.equal(crypto.createHash('sha256').update(apkBytes).digest('hex'),crypto.createHash('sha256').update(entries['games/sling/public/'+apkPath]).digest('hex'));const apkEntries=unzipSync(apkBytes);assert.ok(apkEntries['AndroidManifest.xml']&&apkEntries['classes.dex']);
+  checks.push('Sling Android APK, lazy modules, pink master, optimized atlas and official event montage survive packaging');
   assert.equal((await fetch(hub.origin+'/g/sling/api/admin/state')).status,403);
   checks.push('Sling QR, rewritten styles, worker, original garden and Bipy atlas and demo-only APIs survive packaging');
   const domain=await (await get('/g/domain/api/state')).json();assert.equal(domain.hosts.length,2);assert.equal(domain.rewards.length,27);assert.equal(domain.settings.mode,'demo');

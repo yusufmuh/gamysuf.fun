@@ -4957,6 +4957,9 @@ var Battle = class {
       this.add(x - 53, y - 45, 18, 90, material);
       this.add(x + 53, y - 45, 18, 90, material);
       this.add(x, y - 96, 134, 15, material);
+      this.add(x - 79, y - 84, 14, 168, level === 2 ? "stone" : "wood");
+      this.add(x + 79, y - 84, 14, 168, level === 0 ? "glass" : "wood");
+      this.add(x, y - 176, 176, 14, level === 1 ? "wood" : "glass");
       if (level > 0) {
         this.add(x - 33, y - 38, 12, 76, level === 2 ? "stone" : "wood");
         this.add(x, y - 80, 82, 12, "glass");
@@ -4979,6 +4982,8 @@ var Battle = class {
       this.add(595, GROUND - 92, 112, 18, "wood");
       this.add(825, GROUND - 90, 24, 120, "glass");
     }
+    this.add(490, GROUND - 28, 24, 56, "wood");
+    this.add(525, GROUND - 68, 94, 13, "glass");
     if (level === 2) {
       this.add(1050, GROUND - 190, 15, 90, "glass");
       this.add(930, GROUND - 210, 165, 15, "wood");
@@ -5042,11 +5047,24 @@ var Battle = class {
   get remaining() {
     return this.pieces.filter((p) => p.kind === "enemy" && !p.dead).length;
   }
+  get structuralPieces() {
+    return this.pieces.filter((p) => p.kind !== "tnt");
+  }
+  get destroyedCount() {
+    return this.structuralPieces.filter((p) => p.dead).length;
+  }
+  get structuralTotal() {
+    return this.structuralPieces.length;
+  }
+  get destructionRatio() {
+    const pieces = this.structuralPieces, total = pieces.reduce((n, p) => n + p.maxHp, 0);
+    return total ? Math.max(0, Math.min(1, pieces.reduce((n, p) => n + (p.dead ? p.maxHp : Math.max(0, Math.min(p.maxHp, p.maxHp - p.hp))), 0) / total)) : 0;
+  }
   get finished() {
-    return this.collected.length > 0 || !this.active && this.shots.length >= MAX_SHOTS;
+    return !this.active && (this.shots.length >= MAX_SHOTS || this.structuralPieces.every((p) => p.dead));
   }
   get finalScore() {
-    return this.score + (this.collected.length ? (MAX_SHOTS - this.shots.length) * 500 : 0);
+    return this.score + Math.round(this.destructionRatio * 2500) + (this.destroyedCount === this.structuralTotal ? (MAX_SHOTS - this.shots.length) * 500 : 0);
   }
   get nextHero() {
     return this.crew[Math.min(this.shots.length, MAX_SHOTS - 1)];
@@ -5070,9 +5088,8 @@ var Battle = class {
     }
     t.collected = true;
     this.collected.push(t.id);
-    this.score += 2500;
-    this.active = false;
-    this.status = "HADIAH DITEMUKAN";
+    this.score += 250;
+    this.status = "PETI TERSENTUH \uFFFD LANJUT HANCURKAN BENTENG";
     this.effect("treasure", t.body.position.x, t.body.position.y, 140, "CONGRATS!", 16042860);
   }
   launch(shot) {
@@ -5257,7 +5274,10 @@ function validShot(v) {
 // src/auto.ts
 function findAutoShot(level, crew, previous) {
   let best = { angle: 20, power: 75 }, bestValue = -Infinity;
-  for (let angle = 5; angle <= 65; angle += 5) for (let power = 35; power <= 100; power += 5) {
+  const candidates = [];
+  for (let angle = 5; angle <= 65; angle += 10) for (const power of [40, 60, 80, 100]) candidates.push({ angle, power });
+  for (let index = 0; index < candidates.length; index++) {
+    const { angle, power } = candidates[index];
     const game = new Battle(level, crew[0], crew);
     try {
       for (const shot of previous) {
@@ -5268,14 +5288,21 @@ function findAutoShot(level, crew, previous) {
       game.launch({ angle, power });
       while (game.active) game.step();
       const damage = game.pieces.reduce((sum, p) => sum + Math.max(0, p.maxHp - p.hp), 0);
-      const value = game.collected.length * 1e5 + game.finalScore + damage * 2;
+      const value = game.destructionRatio * 1e5 + game.finalScore + damage;
       if (value > bestValue) {
         bestValue = value;
         best = { angle, power };
       }
-      if (game.collected.length) return best;
+      if (game.destructionRatio === 1) return best;
     } finally {
       game.dispose();
+    }
+    if (index === 27) {
+      const center = best;
+      for (const da of [-5, 0, 5]) for (const dp of [-10, 0, 10]) {
+        const candidate = { angle: Math.max(0, Math.min(75, center.angle + da)), power: Math.max(20, Math.min(100, center.power + dp)) };
+        if (!candidates.some((s) => s.angle === candidate.angle && s.power === candidate.power)) candidates.push(candidate);
+      }
     }
   }
   return best;
