@@ -82436,14 +82436,14 @@ async function createApp(options = {}) {
           const start = match?.[1] ? Number(match[1]) : match?.[2] ? Math.max(0, size - Number(match[2])) : NaN;
           const end = match?.[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
           if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
-            res.statusCode = 416;
             res.setHeader("Content-Range", `bytes */${size}`);
+            res.writeHead(416);
             res.end();
             return;
           }
-          res.statusCode = 206;
           res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
           res.setHeader("Content-Length", end - start + 1);
+          res.writeHead(206);
           if (req.method === "HEAD") res.end();
           else import_node_fs2.default.createReadStream(file, { start, end }).pipe(res);
           return;
