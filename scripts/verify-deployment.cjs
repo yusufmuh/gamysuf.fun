@@ -9,6 +9,7 @@ const {unzipSync}=require('fflate');
 const {rewriteOutgoing}=require('../hub/rewrite.cjs');
 const {GAMES,HEART_HOST_IDS,HEART_SERVICE_IDS}=require('../hub/registry.cjs');
 const {verifyDomainRelease}=require('./domain-release.cjs');
+const {readPublicBinary,fullRepresentationFetcher}=require('./read-public-binary.cjs');
 const root=path.join(__dirname,'..');
 const pkg=require('../package.json');
 function parseVerificationArgs(args,env=process.env){const options={base:'https://gamysuf.fun',archive:env.GAMYSUF_DEPLOY_ARCHIVE,sha256:env.GAMYSUF_DEPLOY_SHA256};let positional=false;for(let i=0;i<args.length;i++){const key=args[i];if(key==='--archive'||key==='--sha256'){const value=args[++i];if(!value||value.startsWith('--'))throw new Error('Missing value for '+key);options[key==='--archive'?'archive':'sha256']=value;}else if(key.startsWith('--')||positional)throw new Error('Unexpected argument: '+key);else{options.base=key;positional=true;}}if(options.archive&&!/^[a-f0-9]{64}$/i.test(options.sha256||''))throw new Error('Archive verification requires explicit --sha256 (64 hex digits) or GAMYSUF_DEPLOY_SHA256');if(options.sha256&&!options.archive)throw new Error('--sha256 requires --archive');if(options.sha256)options.sha256=options.sha256.toLowerCase();return options;}
@@ -102,9 +103,15 @@ async function main(){
  if(archivePath)loadDeployArchive(archivePath);
  const checks=runChecks;
  async function read(route){
-  const response=await fetch(new URL(route,base),{signal:AbortSignal.timeout(25000),headers:{'Cache-Control':'no-cache'}});
-  const bytes=Buffer.from(await response.arrayBuffer());
-  checks.push({route,status:response.status,bytes:bytes.length,ok:response.ok});
+  let response,bytes,transport;
+  const ranged=await readPublicBinary(new URL(route,base));
+  if(ranged){({response,bytes,transport}=ranged);}else{
+  for(let attempt=1;attempt<=3;attempt++){
+   try{response=await fetch(new URL(route,base),{signal:AbortSignal.timeout(75000),headers:{'Cache-Control':'no-cache'}});bytes=Buffer.from(await response.arrayBuffer());break;}
+   catch(error){console.error(`Transport attempt ${attempt}: ${route} (${error.cause?.code||error.name})`);if(attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,500*attempt));}
+  }
+  }
+  checks.push({route,status:response.status,bytes:bytes.length,ok:response.ok,...(transport?{transport}:{})});
   if(!response.ok)throw new Error(`${route}: HTTP ${response.status}`);
   return bytes;
  }
@@ -171,7 +178,9 @@ async function main(){
  }
  if(GAMES.some(game=>game.slug==='domain')){
   const files=execFileSync('git',['ls-tree','-r','--name-only','HEAD','games/domain'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);
-  await verifyDomainRelease({base,files,checks,version:pkg.version,readCommitted:file=>referenceBytes(`games/domain/${file}`)});
+  const domainTransport=new Map(),domainFetcher=fullRepresentationFetcher({onTransport:evidence=>domainTransport.set(new URL(evidence.route,base).pathname,evidence)});
+  await verifyDomainRelease({base,files,checks,version:pkg.version,fetcher:domainFetcher,readCommitted:file=>referenceBytes(`games/domain/${file}`)});
+  for(const check of checks){if(!check.kind&&domainTransport.has(check.route))check.transport=domainTransport.get(check.route);}
  }
  if(GAMES.some(game=>game.slug==='sling')){
   const slingPages=['index.html','admin.html'].map(file=>referenceBytes(`games/sling/public/${file}`).toString('utf8')).join('\n');
