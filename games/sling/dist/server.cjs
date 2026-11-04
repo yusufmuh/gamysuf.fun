@@ -82315,9 +82315,9 @@ async function createApp(options = {}) {
         }
         fail("Endpoint tidak ditemukan", 404);
       }
-      if (req.method !== "GET") fail("Metode tidak didukung", 405);
+      if (req.method !== "GET" && (req.method !== "HEAD" || route.startsWith("/api/"))) fail("Metode tidak didukung", 405);
       if (route === "/api/catalog") return send(res, { config: catalog2(), booth: !PUBLIC_DEMO, publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
-      if (route === "/api/health") return send(res, { ok: true, version: "9.2.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
+      if (route === "/api/health") return send(res, { ok: true, version: "9.3.0", publicDemo: PUBLIC_DEMO, hostedBooth: Boolean(options.hostedBooth), sync: syncStatus });
       if (route === "/api/admin/sync") {
         admin(req);
         return send(res, { sync: syncStatus });
@@ -82427,6 +82427,33 @@ async function createApp(options = {}) {
       const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".json": "application/json", ".apk": "application/vnd.android.package-archive" };
       res.setHeader("Content-Type", mime[import_node_path.default.extname(file)] || "application/octet-stream");
       res.setHeader("Cache-Control", [".html", ".js", ".css"].includes(import_node_path.default.extname(file)) ? "no-cache" : "public, max-age=3600");
+      if ([".mp3", ".mp4", ".webm"].includes(import_node_path.default.extname(file))) {
+        const size = import_node_fs2.default.statSync(file).size;
+        res.setHeader("Accept-Ranges", "bytes");
+        const range = req.headers.range;
+        if (range) {
+          const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+          const start = match?.[1] ? Number(match[1]) : match?.[2] ? Math.max(0, size - Number(match[2])) : NaN;
+          const end = match?.[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
+            res.statusCode = 416;
+            res.setHeader("Content-Range", `bytes */${size}`);
+            res.end();
+            return;
+          }
+          res.statusCode = 206;
+          res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+          res.setHeader("Content-Length", end - start + 1);
+          if (req.method === "HEAD") res.end();
+          else import_node_fs2.default.createReadStream(file, { start, end }).pipe(res);
+          return;
+        }
+        res.setHeader("Content-Length", size);
+        if (req.method === "HEAD") {
+          res.end();
+          return;
+        }
+      }
       import_node_fs2.default.createReadStream(file).pipe(res);
     } catch (error) {
       const e = error;

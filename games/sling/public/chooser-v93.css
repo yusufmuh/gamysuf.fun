@@ -1,0 +1,24 @@
+/* Fullscreen is a backdrop; the three choices retain a comfortable card size. */
+body.device-fullscreen #dialog:has(.adventure-dialog){padding:32px 24px!important;background:radial-gradient(ellipse at top,#fde7e8 0%,#fff7f8 65%)!important}
+body.device-fullscreen #dialog:has(.adventure-dialog) #dialogContent{width:100%;max-width:1080px;margin:auto}
+body.device-fullscreen #dialog:has(.adventure-dialog) .gl-dialog-heading h2{font-size:clamp(28px,3vw,42px)!important}
+body.device-fullscreen .adventure-dialog .gl-adventure-grid{width:100%;max-width:1040px;margin:auto;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.device-fullscreen #dialog .adventure-dialog .gl-adventure-card{height:420px!important;min-height:0!important;max-height:420px;align-self:start}
+@media(min-width:1600px){body.device-fullscreen #dialog:has(.adventure-dialog){padding-top:max(40px,calc((100dvh - 670px)/2))!important}}
+@media(max-width:720px){
+ body.device-fullscreen #dialog:has(.adventure-dialog){padding:56px 20px 24px!important}
+ body.device-fullscreen .adventure-dialog .gl-adventure-grid{grid-template-columns:1fr;max-width:440px;gap:16px}
+ body.device-fullscreen #dialog .adventure-dialog .gl-adventure-card{height:265px!important;max-height:265px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body.device-fullscreen #dialog:has(.adventure-dialog){padding:18px 44px 24px!important}
+ body.device-fullscreen #dialog:has(.adventure-dialog) .gl-dialog-heading{margin-bottom:16px}
+ body.device-fullscreen #dialog:has(.adventure-dialog) .gl-dialog-heading h2{font-size:25px!important}
+ body.device-fullscreen #dialog:has(.adventure-dialog) .gl-dialog-heading p{display:none}
+ body.device-fullscreen .adventure-dialog .gl-adventure-grid{max-width:840px}
+ body.device-fullscreen #dialog .adventure-dialog .gl-adventure-card{height:330px!important;max-height:330px;padding:17px}
+ body .adventure-dialog .gl-adventure-card .gl-sling-art,body .adventure-dialog .gl-adventure-card .gl-roulette-art,body .adventure-dialog .gl-adventure-card .gl-pick-art{height:140px;top:35px}
+ body .adventure-dialog .gl-adventure-copy>b{font-size:20px}
+ body .adventure-dialog .gl-adventure-copy>span{font-size:9px;line-height:1.5;min-height:40px}
+ body .adventure-dialog .gl-adventure-copy>i{margin-top:9px;padding-top:9px}
+}
