@@ -1,3 +1,5 @@
+> **Web Sling 9.4 / portal1.26:** status, perubahan dan bukti rilis di [RELEASE-1.26.0](docs/RELEASE-1.26.0.md). Kebutuhan APK dibatalkan pengguna.
+
 # Gamysuf Arcade 1.14.0
 
 Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line dengan ketapel, roulette, dan pilihan momen, berjalan di cloud (Hostinger Node.js):

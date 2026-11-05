@@ -1,3 +1,5 @@
+> **Rilis terbaru yang dikerjakan:** Portal1.26.0 / Game9.4.0, khusus web. Baca docs/RELEASE-1.26.0.md untuk status publik dan bukti; jangan memakai status historis di bawah sebagai versi aktif.
+
 # Petunjuk untuk AI yang melanjutkan Gamysuf Arcade
 
 1. Baca `docs/PRD-Gamysuf-Arcade.md` sampai habis; lanjutkan dari §10 Status.
