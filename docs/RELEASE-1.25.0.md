@@ -27,3 +27,9 @@ Snapshot terbaru 4 November pukul 21.35 WIB: 484 alokasi, 482 tersedia, 2 ditaha
 Bukti lengkap `artifacts/deployment-1.25.0.json`: 238 pemeriksaan checkpoint yang identitas arsip/base/versinya divalidasi, 96 pemeriksaan Domain ulang, 30 pemeriksaan Sling. Checkpoint 242 menyimpan empat pemeriksaan Domain yang diganti dengan hasil ulang; dua halaman HTML Domain tetap dipertahankan. Penggabungan sempat membuang dua halaman tersebut lalu dikoreksi dengan entry asli yang terverifikasi, tanpa mengendurkan assertion. Seluruh hash/HTTP/MIME/13 GLB/QR/range/admin401 lulus.
 
 Unduhan media besar memakai 206 terikat Content-Range/Content-Length dan hash lengkap. Helper `scripts/read-public-binary.cjs` juga dipakai verifier utama untuk pemeriksaan berikutnya. Aset tetap dibandingkan terhadap canonical SHA di atas; percobaan GET penuh dan pengambilan ulang transport tidak mengubah kode game.
+
+## Konfirmasi 5 November 2026
+
+Rilis tetap aktif; Hostinger completed pada build yang sama dan API menunjukkan Game 9.3.0 serta Sheets ready. Pemeriksaan pukul 10.06 WIB: 31 berkas Sling cocok dengan paket, lima prefix streaming 206 cocok dengan byte rilis, APK memiliki HTTP 200/MIME/SHA yang sesuai, dan admin anonim ditolak dengan 401.
+
+Snapshot pukul 09.58 WIB: 484 alokasi, 481 tersedia, 3 ditahan, 0 ditukar, 0 selisih; 6 tiket dan 27 walkup. Data operasional dipertahankan tanpa draw atau reset. Bukti: `artifacts/release-confirm-2026-11-05/report.json`. Pemeriksaan penuh 364 tetap merupakan bukti historis 4 November. Jalur Node/curl timeout; Windows HTTP berhasil tanpa perubahan DNS, proxy, atau sertifikat. Deployment kedua tidak diperlukan.
