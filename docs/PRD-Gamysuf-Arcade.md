@@ -120,7 +120,7 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
-**5 November 2026 · Kandidat portal1.26.0 / Game9.4.0.** Web dirapikan sesuai delapan komentar: liquid glass, CTA dan QR terpisah, video playback/retry, foto referensi asli dan badge warna host, dock berlabel, panah bidik pink, auto tengah bawah, tiga latar berganti. Pengguna membatalkan kebutuhan APK. Sumber50/hub89 tes, enam viewport hero dan tiga arena, dua skenario pemulihan video serta QA mount12 pemeriksaan lulus. Status publik dan paket: [RELEASE-1.26.0.md](RELEASE-1.26.0.md).
+**5 November 2026, 11.07.27 WIB · LIVE portal1.26.0 / Game9.4.0.** Web dirapikan sesuai delapan komentar: liquid glass, CTA dan QR terpisah, video playback/retry, foto referensi asli dan badge warna host, dock berlabel, panah bidik pink, auto tengah bawah, tiga latar berganti. Pengguna membatalkan kebutuhan APK. Sumber50/hub89 tes, enam viewport hero dan tiga arena, dua skenario pemulihan video serta QA mount12 pemeriksaan lulus. Hostinger completed;366 pemeriksaan publik lulus,33 berkas publik dan16 media lulus, playback tiga FHD nyata pada browser publik gerak normal/reduced motion. Status publik dan paket: [RELEASE-1.26.0.md](RELEASE-1.26.0.md).
 
 **2 November 2026, 16.30 WIB · LIVE 1.20 / Game 8.3.** Completed 16:23:39 WIB, build `01a19b91-3a68-7277-8680-5bbb0edc9f88`, runtime commit `06e758d`. Tujuh komentar hero selesai: enam video Drive, pink transparan, tata letak kiri, logo Bpedia × JKTGO, enam pose/dua Bipy baru, tujuh headline. Sumber39/hub89 tes, empat viewport, 353 pemeriksaan publik dan18Sling lulus. Sheets siap, stok484alokasi/484tersedia/0selisih. Browser Work nonaktif: UI produksi belum diulang; fixture final serta kode/media publik terverifikasi. Rincian pada [RELEASE-1.20.0.md](RELEASE-1.20.0.md). Entri berikut adalah riwayat.
 
@@ -172,7 +172,7 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 
 ## 11. Log serah-terima
 
-- 5 November 2026: kandidat web9.4/portal1.26; sumber pada08 bipy-angrybird, runtime melalui sync, data booth tidak direset. RELEASE-1.26.0.md berisi bukti akhir dan cara melanjutkan.
+- 5 November 2026: LIVE web9.4/portal1.26, build01a1a9e3-5d9d-705e-88dd-0d5870f21cf2; sumber pada08 bipy-angrybird, runtime melalui sync, data booth tidak direset. RELEASE-1.26.0.md berisi bukti akhir dan cara melanjutkan.
 
 - **2026-11-02, produksi1.20 / Game8.3:** runtime `06e758d`,353endpoint dan18Sling lulus. Enam video Drive, enam generasi gambar serta provenance PDF/logo dicatat di MEDIA-V8.3. Browser Work nonaktif pada UI check akhir; fixture empat viewport lulus. Main/Demo, stok dan credential tetap. Lihat RELEASE-1.20.0.
 
