@@ -120,6 +120,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**6 November 2026 · 1.26.1 LIVE:** Game 9.4.1 membuat tiket saat hasil resmi selesai dan tidak menahan stok selama bermain. Retry mengembalikan tiket yang sama. Satu hasil lama Yusuf (8.608 poin, Kuas Doraemon) dipulihkan sebagai BP-2C6646D6B3, Sheet asli dan admin cocok: 484 alokasi / 483 sisa / 1 tercatat / 0 hold. Build final 01a1af0b-9e1c-7355-ac92-8412344268ba completed 11.09.36 WIB. Validasi 54 tes sumber, 89 tes portal dan UI fixture/produksi lulus. Lihat RELEASE-1.26.1.md.
+
 **5 November 2026, 11.07.27 WIB · LIVE portal1.26.0 / Game9.4.0.** Web dirapikan sesuai delapan komentar: liquid glass, CTA dan QR terpisah, video playback/retry, foto referensi asli dan badge warna host, dock berlabel, panah bidik pink, auto tengah bawah, tiga latar berganti. Pengguna membatalkan kebutuhan APK. Sumber50/hub89 tes, enam viewport hero dan tiga arena, dua skenario pemulihan video serta QA mount12 pemeriksaan lulus. Hostinger completed;366 pemeriksaan publik lulus,33 berkas publik dan16 media lulus, playback tiga FHD nyata pada browser publik gerak normal/reduced motion. Status publik dan paket: [RELEASE-1.26.0.md](RELEASE-1.26.0.md).
 
 **2 November 2026, 16.30 WIB · LIVE 1.20 / Game 8.3.** Completed 16:23:39 WIB, build `01a19b91-3a68-7277-8680-5bbb0edc9f88`, runtime commit `06e758d`. Tujuh komentar hero selesai: enam video Drive, pink transparan, tata letak kiri, logo Bpedia × JKTGO, enam pose/dua Bipy baru, tujuh headline. Sumber39/hub89 tes, empat viewport, 353 pemeriksaan publik dan18Sling lulus. Sheets siap, stok484alokasi/484tersedia/0selisih. Browser Work nonaktif: UI produksi belum diulang; fixture final serta kode/media publik terverifikasi. Rincian pada [RELEASE-1.20.0.md](RELEASE-1.20.0.md). Entri berikut adalah riwayat.
@@ -171,6 +173,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+**6 November 2026 · 1.26.1 LIVE:** Game 9.4.1 membuat tiket saat hasil resmi selesai dan tidak menahan stok selama bermain. Retry mengembalikan tiket yang sama. Satu hasil lama Yusuf (8.608 poin, Kuas Doraemon) dipulihkan sebagai BP-2C6646D6B3, Sheet asli dan admin cocok: 484 alokasi / 483 sisa / 1 tercatat / 0 hold. Build final 01a1af0b-9e1c-7355-ac92-8412344268ba completed 11.09.36 WIB. Validasi 54 tes sumber, 89 tes portal dan UI fixture/produksi lulus. Lihat RELEASE-1.26.1.md.
 
 - 5 November 2026: LIVE web9.4/portal1.26, build01a1a9e3-5d9d-705e-88dd-0d5870f21cf2; sumber pada08 bipy-angrybird, runtime melalui sync, data booth tidak direset. RELEASE-1.26.0.md berisi bukti akhir dan cara melanjutkan.
 

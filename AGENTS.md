@@ -1,3 +1,5 @@
+> **Rilis LIVE terbaru Portal 1.26.1 / Game 9.4.1, 6 November 2026 pukul 11.09 WIB:** baca docs/RELEASE-1.26.1.md. Pencatatan hadiah langsung tanpa hold sesi dan pemulihan hasil lama idempoten.
+
 > **Rilis LIVE terbaru:** Portal1.26.0 / Game9.4.0, 5 November2026pukul11.07WIB, khusus web. Baca docs/RELEASE-1.26.0.md untuk status publik dan bukti; jangan memakai status historis di bawah sebagai versi aktif.
 
 # Petunjuk untuk AI yang melanjutkan Gamysuf Arcade
