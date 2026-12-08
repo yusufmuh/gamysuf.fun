@@ -27,3 +27,13 @@ Status pada commit kandidat: siap dipublikasikan. Selesainya deployment harus di
 Data hub produksi tetap di `~/gamysuf-data` atau `GAMYSUF_DATA_DIR` yang sudah diatur di hosting. Tidak ada migrasi atau reset data. Rilis memakai repository yang sudah tersambung ke Hostinger. Node.js 20/22; entry `hub/server.cjs`. Variabel autentikasi hosting yang sudah ada dipertahankan.
 
 Rollback: deploy ulang commit produksi sebelumnya `abb9cae1fa3dc4f6c2e885931b168fd0ab9de2f6` melalui Hostinger bila halaman utama/game gagal. Jangan menghapus direktori data persisten atau mengganti PIN.
+
+## Publikasi terverifikasi — 20 Oktober 2026
+
+**Sudah live:** https://gamysuf.fun/g/sling/ dan entri Bipy Grand Line di https://gamysuf.fun/. Commit main `6388bfda180f397ca199cd210e62d57473b936a3`. Build Hostinger `01a15725-47c2-70f7-95a6-beb47d1271c4` completed pada 09:35:10 WIB. Percobaan awal timeout saat perpindahan clone ke build; retry commit yang sama berhasil. Tidak ada perubahan konfigurasi PIN atau direktori data.
+
+`node scripts/verify-deployment.cjs` lulus **347 endpoint/berkas**, termasuk hash kode yang tersimpan di Git, piksel/payload QR, MIME/model/audio dan penutupan admin Game 8. Katalog produksi melaporkan v1.14.0, tujuh game, 159 kartu; jumlah profil awal 404 tetap tersedia setelah deploy.
+
+Browser desktop publik berhasil membuka game dari tile portal, memilih kedua fanservice, mencatat album, serta menyelesaikan arena otomatis dengan replay/klaim server. Browser pengguna di dalam aplikasi juga menampilkan halaman game normal dengan QR dan tema karakter; bukti `artifacts/sling-live/public-in-app-browser.png`. Pemeriksaan ponsel headless dibatasi halaman browser-check Hostinger (403/validasi405), sehingga tidak diklaim sebagai clean mobile live pass. Pengujian responsif lokal tiga browser tetap lulus. Tidak menonaktifkan proteksi CDN.
+
+Bukti: `artifacts/hostinger-1.14.0-completed.json`, `artifacts/deployment-1.14.0.json`, `artifacts/sling-live/initial-cdn-challenge-report.json`, `artifacts/sling-live/report.json`, dan screenshot publik. Perbaikan maxBuffer pada skrip QA serta catatan pascapublikasi disimpan lokal; runtime produksi identik dengan commit rilis di atas.
