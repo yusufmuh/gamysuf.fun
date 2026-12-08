@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BIPY FLASH GOAL! 3.0 · Bpedia × BSI FLASH 2027</title>
+<title>BIPY FLASH GOAL! 3.1 · Bpedia × BSI FLASH 2027</title>
 <meta name="description" content="Adu penalti futsal 3D ala PES/FIFA bersama Bipy di booth Bpedia × BSI FLASH 2027. Tiga nyawa, pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama!">
 <meta name="theme-color" content="#0a1440">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
 <link rel="preload" href="/assets/fonts/Anton-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/game.css?v=3.0.0">
-<script type="module" src="/js/main.js?v=3.0.0"></script>
+<link rel="stylesheet" href="/css/game.css?v=3.1.0">
+<script type="module" src="/js/main.js?v=3.1.0"></script>
 </head>
 <body>
 <div class="app" id="app" data-state="loading">
@@ -41,7 +41,10 @@
    <div class="points"><span class="score-label">POIN</span><b id="scorePoints">0</b></div>
   </div>
   <div class="hud-side">
-   <span class="mode-badge" id="modeBadge">DEMO</span>
+   <div class="hud-pills">
+    <span class="mode-badge live" id="modeBadge">RESMI</span>
+    <a class="hud-admin" href="/admin.html">Admin</a>
+   </div>
    <span class="chance-chip" id="chanceChip" title="Peluang Hadiah Utama dari poin saat ini">Peluang Utama <b id="chanceUtama">3%</b></span>
   </div>
  </header>
@@ -60,6 +63,13 @@
  <section class="panel intro" id="intro" aria-labelledby="introTitle" hidden>
   <div class="intro-art"><img src="/assets/bipy/bipy-champion.webp" alt="Bipy berjaket juara siap menendang bola" width="449" height="720"></div>
   <div class="intro-body">
+   <div class="intro-top">
+    <div class="session-switch" id="sessionModeSwitch" role="group" aria-label="Pilih mode pencatatan">
+     <button type="button" class="seg-btn is-on" id="modeOfficialBtn" data-session-mode="official" aria-pressed="true"><span class="seg-dot" aria-hidden="true"></span><span><b>Game Resmi</b><small>Tercatat di Sheet</small></span></button>
+     <button type="button" class="seg-btn" id="modeDemoBtn" data-session-mode="demo" aria-pressed="false"><span><b>Demo</b><small>Latihan</small></span></button>
+    </div>
+    <a class="btn btn-admin" id="adminBtn" href="/admin.html">Admin</a>
+   </div>
    <p class="eyebrow">Bpedia × BSI FLASH 2027 · Booth Bpedia BSD</p>
    <h1 id="introTitle" class="title">BIPY <span>FLASH</span> GOAL!</h1>
    <p class="lead"><b>3 nyawa = 3 tendangan.</b> Semua pemain <b>100% pasti dapat hadiah</b>. Makin tinggi poinmu, makin besar peluang <b>Hadiah Utama</b>!</p>
@@ -74,21 +84,35 @@
     <label class="mode-card"><input type="radio" name="mode" value="auto" checked><span><b>Tap otomatis (Gacha)</b><small>Sekali tap, Bipy langsung berlari dan menendang sendiri!</small></span></label>
     <label class="mode-card"><input type="radio" name="mode" value="manual"><span><b>Manual (Arahkan)</b><small>Bidik sendiri ke gawang. Incar zona petir FLASH = pasti gol!</small></span></label>
    </fieldset>
-   <div class="actions">
-    <button type="button" class="btn btn-primary" id="playDemo">Main sekarang</button>
-    <button type="button" class="btn btn-ghost" id="showPrizes" aria-expanded="false" aria-controls="prizeBox">Lihat hadiah</button>
-   </div>
-   <p class="note" id="introNote">Main online selalu demo. Hadiah asli hanya di booth Bpedia setelah belanja minimal Rp50.000 di aplikasi Bpedia dengan pembayaran non-COD.</p>
 
-   <form class="official" id="officialForm" hidden novalidate>
-    <h2>Main resmi di booth</h2>
-    <p>Verifikasi pesanan di aplikasi Bpedia pemain (wajib non-COD) sebelum mulai.</p>
-    <label>Nomor pesanan<input id="orderNumber" name="order" autocomplete="off" inputmode="text" maxlength="40" required placeholder="Contoh: BP-2612-0001"></label>
-    <label>Total belanja (Rp)<input id="orderAmount" name="amount" inputmode="numeric" pattern="[0-9.]*" maxlength="12" required placeholder="50.000"></label>
+   <form class="official" id="officialForm" novalidate>
+    <div class="official-head">
+     <h2>Game Resmi · Google Sheet</h2>
+     <span class="sheet-pill" id="sheetPill">Menyiapkan Sheet…</span>
+    </div>
+    <div class="booth-unlock" id="boothUnlock">
+     <input id="quickPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" aria-label="PIN petugas booth" placeholder="PIN petugas untuk buka mode resmi…">
+     <button type="button" class="btn btn-gold" id="quickUnlockBtn">Buka Booth</button>
+    </div>
+    <div class="booth-ready" id="boothUnlockedBar" hidden>
+     <span>Perangkat booth aktif · hasil &amp; stok tercatat otomatis ke Google Sheet</span>
+     <button type="button" class="link-btn" id="quickLockBtn">Kunci</button>
+    </div>
+    <div class="official-grid">
+     <label>Nomor pesanan<input id="orderNumber" name="order" autocomplete="off" inputmode="text" maxlength="40" required placeholder="BP-2612-0001"></label>
+     <label>Total belanja (Rp)<input id="orderAmount" name="amount" inputmode="numeric" pattern="[0-9.]*" maxlength="12" required placeholder="50.000"></label>
+    </div>
     <label class="check"><input type="checkbox" id="orderNonCod" required><span>Pembayaran <b>non-COD</b> (QRIS, e-wallet, transfer/VA). Pesanan COD tidak berhak main.</span></label>
     <p class="form-error" id="officialError" role="alert"></p>
-    <div class="actions"><button type="submit" class="btn btn-primary">Mulai main resmi</button><a class="btn btn-ghost" href="/admin.html">Panel petugas</a></div>
    </form>
+
+   <div class="actions intro-actions">
+    <button type="submit" form="officialForm" class="btn btn-primary" id="playOfficialBtn">Mulai Game Resmi</button>
+    <button type="button" class="btn btn-primary" id="playDemo" hidden>Main Demo Sekarang</button>
+    <button type="button" class="btn btn-ghost" id="switchModeHint">Switch ke Demo</button>
+    <button type="button" class="btn btn-ghost" id="showPrizes" aria-expanded="false" aria-controls="prizeBox">Lihat hadiah</button>
+   </div>
+   <p class="note" id="introNote">Mode resmi mencatat pesanan &amp; hadiah langsung ke Google Sheet Game BSI × Bpedia setelah belanja min. Rp50.000 non-COD.</p>
   </div>
 
   <aside class="prize-box" id="prizeBox" hidden aria-label="Hadiah booth">

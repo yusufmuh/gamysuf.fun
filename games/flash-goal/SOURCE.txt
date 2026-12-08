@@ -2,14 +2,12 @@ BIPY FLASH GOAL! (slug flash-goal) dibuat langsung di repo ini, bukan disalin ol
 Sampai ada folder saudara "09 bipy-flash-goal" di PC pemilik, folder ini adalah sumber kebenaran kodenya.
 Bila nanti dipindah: salin folder ini ke "09 bipy-flash-goal", lalu tambahkan flash-goal ke SOURCES di scripts/sync-games.cjs.
 
-public/js/vendor/three.min.js = three.js r187 (lisensi MIT, THREE-LICENSE.txt) + GLTFLoader, hanya kelas yang di-import berkas public/js/*.js:
-  npm i three@0.187.0 esbuild
-  echo "export {<nama kelas dari import ./vendor/three.min.js>} from 'three';" > entry.mjs
-  echo "export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';" >> entry.mjs
-  npx esbuild entry.mjs --bundle --format=esm --minify --legal-comments=none --outfile=three.min.js
+public/js/vendor/three.min.js = three.js r180 (lisensi MIT, THREE-LICENSE.txt) + GLTFLoader, SkeletonUtils, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, RoomEnvironment.
 Font: Anton dan Poppins (SIL OFL, lihat assets/fonts/*-LICENSE.txt).
 Aset Bpedia yang sudah ada di repo ini:
-  assets/models/bipy.glb      = games/domain/assets/models/toge.glb (diwarnai ulang saat runtime, kerah disembunyikan)
+  assets/models/bipy-striker.glb = Rig 3D Blender karakter Bipy Striker Bpedia + animasi Idle/Run/Kick/Celebrate/Sad
+  assets/models/bipy-keeper.glb  = Rig 3D Blender karakter Bipy Kiper BSI + animasi Idle/DiveLeft/DiveRight/Catch
+  assets/models/crowd-fans.glb   = 4 varian penonton stadion 3D artikulatif + vertex color
   assets/products/*           = games/sling/public/assets/products (20 hadiah Bipy Grand Line)
   assets/voice/*.mp3          = games/drop/assets/audio/*.wav (rekaman Gadis id-ID, teks di voice-script.json), ffmpeg mono 32 kHz 56 kbps
   assets/audio/bpedia-festival-bgm.mp3 = games/domain/assets/audio

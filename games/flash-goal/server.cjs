@@ -22,7 +22,7 @@ const TYPES={
  '.mp3':'audio/mpeg','.ogg':'audio/ogg','.mp4':'video/mp4','.webm':'video/webm',
  '.glb':'model/gltf-binary','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'
 };
-const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
+const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 const STATIC=/^\/(?:css|js|assets)\/[A-Za-z0-9_./-]+$/;
 const PAGES={'/':'index.html','/index.html':'index.html','/admin.html':'admin.html'};
 const COOKIE='fg_session';
@@ -107,7 +107,7 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     const secure=String(req.headers['x-forwarded-proto']||'').startsWith('https')||String(req.headers.origin||'').startsWith('https://');
     if(req.method==='GET'||req.method==='HEAD'){
      if(route==='/api/health')return send(200,{ok:true,game:'flash-goal',version:VERSION});
-     if(route==='/api/state'){const isStaff=staff(req);return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff});}
+     if(route==='/api/state'){const isStaff=staff(req);const st=sheet.status();return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff,sheet:{connected:st.connected,mode:st.mode,lastOkAt:st.lastOkAt,...(isStaff?{link:st.link}:{})}});}
      if(route==='/api/admin/state'){requireStaff(req);return send(200,{...engine.adminView(),sheet:sheet.status()});}
      if(route==='/api/admin/sheet/script'){requireStaff(req);return send(200,sheet.script(),{'Content-Type':'text/plain; charset=utf-8'});}
      if(route==='/api/admin/export.csv'){
@@ -197,10 +197,12 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
   }
  });
 
+ const bootSync=sheet.isReady()?setTimeout(()=>{sheet.push().catch(()=>{});},2000):null;
+ bootSync?.unref?.();
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,resolve);});
  const address=server.address();
  const origin=typeof address==='object'&&address?`http://127.0.0.1:${address.port}`:undefined;
- return {server,engine,sheet,origin,async close(){sheet.close();await new Promise(resolve=>server.close(resolve));}};
+ return {server,engine,sheet,origin,async close(){clearTimeout(bootSync);sheet.close();await new Promise(resolve=>server.close(resolve));}};
 }
 
 module.exports={createApp,FileStore};

@@ -90,8 +90,10 @@ test('mode Manual membatasi klaim waktu zona FLASH sesuai waktu nyata server',()
  assert.equal(hit.shot.points,2000);
 });
 
-test('main resmi wajib mode live, min Rp50.000, non-COD, nomor pesanan unik, dan memotong stok + pindah kelas bila habis',()=>{
+test('main resmi menjadi default (live), wajib min Rp50.000, non-COD, nomor pesanan unik, dan memotong stok + pindah kelas bila habis',()=>{
  const engine=new Engine(new MemoryStore(),{rng:()=>0.01});
+ assert.equal(engine.state.settings.mode,'live');
+ engine.updateSettings({mode:'demo'});
  assert.throws(()=>engine.start('req-live-err1',{official:true,order:{number:'BP-001',amount:50000,nonCod:true}}),/Mode resmi belum aktif/);
  engine.updateSettings({mode:'live'});
  assert.throws(()=>engine.start('req-live-err2',{official:true,order:{number:'BP-001',amount:49999,nonCod:true}}),/minimal/);

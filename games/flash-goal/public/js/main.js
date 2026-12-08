@@ -1,7 +1,7 @@
-/* Alur layar BIPY FLASH GOAL! 3.0:
-   pembuka video + 3D sweep → menu → tendang (3 nyawa: Tap Otomatis / Manual) → undian hadiah gacha.
-   Seluruh hasil tendangan, poin, peluang & hadiah ditentukan server (/api/start, /api/play). */
-import {Arena} from './arena.js?v=3.0.0';
+/* Alur layar BIPY FLASH GOAL! 3.1:
+   pembuka video + 3D sweep → menu (Default: Game Resmi tercacat di Sheet, switch 1-klik ke Demo)
+   → tendang (3 nyawa: Tap Otomatis / Manual) → undian hadiah gacha. */
+import {Arena} from './arena.js?v=3.1.0';
 import {Sound} from './audio.js?v=3.0.0';
 
 const $=id=>document.getElementById(id);
@@ -21,7 +21,7 @@ const rupiah=value=>`Rp${Number(value).toLocaleString('id-ID')}`;
 const number=value=>Number(value||0).toLocaleString('id-ID');
 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
 
-let arena=null,state=null,game=null,phase='loading',charge=null,aim=null,flashStart=0,lastLit=-2,pointerId=null,keyAim={x:0,y:0.5};
+let arena=null,state=null,game=null,phase='loading',sessionPlayMode='official',charge=null,aim=null,flashStart=0,lastLit=-2,pointerId=null,keyAim={x:0,y:0.5};
 let bannerTimer=0,toastTimer=0,cinemaTimer=0,countTimer=0,revealTimer=0,shownPoints=0;
 
 function requestId(){
@@ -100,16 +100,44 @@ function renderPrizes(){
  if(!state.prizes.length){const empty=document.createElement('p');empty.textContent='Daftar hadiah sedang disiapkan petugas.';box.append(empty);}
 }
 
+function setSessionPlayMode(next){
+ sessionPlayMode=next==='demo'?'demo':'official';
+ renderIntro();
+}
+
 function renderIntro(){
- const live=state.settings.mode==='live';
- show('officialForm',Boolean(state.staff));
- $('playDemo').textContent=state.staff?'Main demo (latihan)':'Main sekarang';
+ const live=state.settings?.mode==='live';
+ const isOfficialTab=sessionPlayMode==='official';
+ const offBtn=$('modeOfficialBtn'),demoBtn=$('modeDemoBtn');
+ if(offBtn&&demoBtn){
+  offBtn.classList.toggle('is-on',isOfficialTab);
+  offBtn.setAttribute('aria-pressed',String(isOfficialTab));
+  demoBtn.classList.toggle('is-on',!isOfficialTab);
+  demoBtn.setAttribute('aria-pressed',String(!isOfficialTab));
+ }
+ show('officialForm',isOfficialTab);
+ show('playOfficialBtn',isOfficialTab);
+ show('playDemo',!isOfficialTab);
+ $('playDemo').textContent='Main Demo Sekarang';
+ if($('switchModeHint'))$('switchModeHint').textContent=isOfficialTab?'Switch ke Demo':'Kembali ke Game Resmi';
+
+ if($('boothUnlock'))show('boothUnlock',!state.staff);
+ if($('boothUnlockedBar'))show('boothUnlockedBar',Boolean(state.staff));
+ const pill=$('sheetPill');
+ if(pill){
+  const ok=Boolean(state.sheet?.connected);
+  pill.textContent=ok?'Sheet siap · Game BSI × Bpedia':'Atur Sheet di Admin';
+  pill.classList.toggle('warn',!ok);
+ }
+
  const spend=rupiah(state.settings.minSpend);
  const lives=state.settings.shots||3;
  document.querySelector('.lead b').textContent=`${lives} nyawa = ${lives} tendangan.`;
- $('introNote').textContent=state.staff
-  ?(live?`Perangkat booth · mode resmi aktif. Syarat: belanja minimal ${spend}, non-COD, satu nomor pesanan satu kali main.`:'Perangkat booth · mode resmi belum aktif. Aktifkan di Panel petugas sebelum main resmi.')
-  :`Main online selalu demo. Hadiah asli hanya di booth Bpedia setelah belanja minimal ${spend} di aplikasi Bpedia dengan pembayaran non-COD.`;
+ $('introNote').textContent=isOfficialTab
+  ?(state.staff
+   ?(live?`Perangkat booth aktif · hasil & stok tercatat otomatis ke Google Sheet (min. ${spend} non-COD).`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
+   :`Mode default: Game Resmi tercatat di Google Sheet Game BSI × Bpedia. Masukkan PIN petugas untuk buka booth, atau klik Demo untuk latihan bebas.`)
+  :'Mode Demo (latihan bebas): stok hadiah & Google Sheet tidak berubah.';
  renderPrizes();
 }
 
@@ -414,6 +442,33 @@ function bindInput(canvas){
 
 /* ── Formulir main resmi (perangkat petugas) ─────────── */
 function bindForms(){
+ $('modeOfficialBtn')?.addEventListener('click',()=>setSessionPlayMode('official'));
+ $('modeDemoBtn')?.addEventListener('click',()=>setSessionPlayMode('demo'));
+ $('switchModeHint')?.addEventListener('click',()=>setSessionPlayMode(sessionPlayMode==='official'?'demo':'official'));
+
+ async function unlockBooth(){
+  const err=$('officialError'),pinInput=$('quickPin');
+  if(err)err.textContent='';
+  const pin=String(pinInput?.value||'').trim();
+  if(!pin){if(err)err.textContent='Isi PIN petugas terlebih dahulu.';pinInput?.focus();return;}
+  try{
+   await api('/api/login',{pin});
+   if(pinInput)pinInput.value='';
+   state=await api('/api/state');
+   renderIntro();
+   $('orderNumber')?.focus();
+   toast('Booth aktif! Game Resmi langsung tercatat ke Google Sheet.');
+  }catch(failure){
+   if(err)err.textContent=failure.message;
+  }
+ }
+ $('quickUnlockBtn')?.addEventListener('click',unlockBooth);
+ $('quickPin')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();unlockBooth();}});
+ $('quickLockBtn')?.addEventListener('click',async()=>{
+  try{await api('/api/logout',{});state=await api('/api/state');renderIntro();toast('Sesi booth dikunci.');}
+  catch(failure){toast(failure.message);}
+ });
+
  $('playDemo').addEventListener('click',()=>startGame(false).catch(error=>toast(error.message)));
  $('playAgain').addEventListener('click',openIntro);
  $('showPrizes').addEventListener('click',()=>{
@@ -428,6 +483,11 @@ function bindForms(){
  $('officialForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const error=$('officialError');error.textContent='';
+  if(!state.staff){
+   error.textContent='Masukkan PIN petugas di kolom atas dan klik Buka Booth, atau klik Demo untuk latihan.';
+   $('quickPin')?.focus();
+   return;
+  }
   const orderNo=$('orderNumber').value.trim();
   const amount=Number($('orderAmount').value.replace(/\D/g,''));
   if(orderNo.length<3){error.textContent='Isi nomor pesanan dari aplikasi Bpedia.';$('orderNumber').focus();return;}
@@ -443,7 +503,7 @@ function bindForms(){
 function loop(){
  let last=performance.now();
  arena.renderer.setAnimationLoop(now=>{
-  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const dt=Math.min(0.08,(now-last)/1000);last=now;
   if(phase==='aim'&&game){
    const lit=currentLit();
    if(lit!==lastLit){if(lit!==null)sound.tick();lastLit=lit;}

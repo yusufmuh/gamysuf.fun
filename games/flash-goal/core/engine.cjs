@@ -11,7 +11,7 @@
 const crypto=require('node:crypto');
 const {zipSync}=require('fflate');
 
-const VERSION='3.0.0';
+const VERSION='3.1.0';
 const DEFAULT_SHEET_LINK='https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing';
 const DEFAULT_SHEET_ID='1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -61,28 +61,30 @@ function defaultPrizes(){
 const DEFAULT_ODDS=Object.freeze({utamaMin:3,utamaMax:35,spesialMin:18,spesialMax:42});
 
 function defaultSettings(){
- return {mode:'demo',shots:3,keeper:'sedang',minSpend:50000,odds:{...DEFAULT_ODDS}};
+ return {mode:'live',shots:3,keeper:'sedang',minSpend:50000,odds:{...DEFAULT_ODDS}};
 }
 
 function defaultState(){
  return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],audit:[],pending:null};
 }
 
-/* Migrasi otomatis dari v1.x / v2.x ke v3.0.0: menyelaraskan katalog Game 8
-   tanpa menghilangkan riwayat & audit. */
+/* Migrasi otomatis ke v3.1.0: aktifkan mode resmi sebagai default tanpa menghapus
+   stok, riwayat & audit dari v3.0.0. */
 function migrateState(state){
  if(state.version===VERSION)return state;
  const prevSettings=state.settings||{};
  const nextSettings={
-  mode:'demo',
+  mode:'live',
   shots:[3,5].includes(Number(prevSettings.shots))?Number(prevSettings.shots):3,
   keeper:Object.hasOwn(KEEPER,prevSettings.keeper)?prevSettings.keeper:'sedang',
   minSpend:Number.isFinite(Number(prevSettings.minSpend))?Math.max(0,Math.round(Number(prevSettings.minSpend))):50000,
   odds:prevSettings.odds&&Number.isFinite(Number(prevSettings.odds.utamaMin))?{...DEFAULT_ODDS,...prevSettings.odds}:{...DEFAULT_ODDS}
  };
+ const keepPrizes=String(state.version||'').startsWith('3.')&&Array.isArray(state.prizes)&&state.prizes.length;
  return {
   ...defaultState(),
   settings:nextSettings,
+  prizes:keepPrizes?state.prizes:defaultPrizes(),
   revision:(state.revision||0)+1,
   history:Array.isArray(state.history)?state.history:[],
   audit:Array.isArray(state.audit)?state.audit:[]

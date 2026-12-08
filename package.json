@@ -1,7 +1,7 @@
 {
   "name": "gamysuf-arcade",
-  "version": "1.27.0",
-  "description": "Gamysuf Arcade: delapan game Bpedia, termasuk BIPY FLASH GOAL! 3.0 (Bpedia × BSI FLASH 2027) dan Bipy Bloom Festival.",
+  "version": "1.28.0",
+  "description": "Gamysuf Arcade: delapan game Bpedia, termasuk BIPY FLASH GOAL! 3.1 (Bpedia × BSI FLASH 2027) dan Bipy Bloom Festival.",
   "author": "Muhammad Yusuf",
   "private": true,
   "main": "hub/server.cjs",

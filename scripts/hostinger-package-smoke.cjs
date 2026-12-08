@@ -21,13 +21,14 @@ async function main(){
   const catalog=await (await get('/hub-api/catalog')).json();assert.equal(catalog.version,version);assert.equal(catalog.games.length,8);
   for(const route of ['/','/market-in','/g/spin/','/g/nyapit/','/g/drop/','/g/gacha/','/g/heart/','/g/domain/','/g/sling/','/g/flash-goal/'])assert.match(await (await get(route)).text(),/<html/i);
   checks.push('hub, event page and all eight mounted games boot from the packaged application');
-  const goal=await (await get('/g/flash-goal/api/state')).json();assert.equal(goal.version,'3.0.0');assert.equal(goal.prizes.length,8);assert.equal(goal.settings.mode,'demo');
-  {const model=await get('/g/flash-goal/assets/models/bipy.glb');assert.match(model.headers.get('content-type'),/model\/gltf-binary/);assert.equal(Buffer.from(await model.arrayBuffer()).readUInt32LE(0),0x46546c67);}
+  const goal=await (await get('/g/flash-goal/api/state')).json();assert.equal(goal.version,'3.1.0');assert.equal(goal.prizes.length,8);assert.equal(goal.settings.mode,'demo');
+  for(const glb of ['bipy-striker.glb','bipy-keeper.glb','crowd-fans.glb']){const model=await get('/g/flash-goal/assets/models/'+glb);assert.match(model.headers.get('content-type'),/model\/gltf-binary/);assert.equal(Buffer.from(await model.arrayBuffer()).readUInt32LE(0),0x46546c67);}
   for(const file of ['assets/voice/com-flash-1.mp3','assets/voice/prize-voucher-500k.mp3','assets/voice/prize-animate-lip-serum.mp3','assets/audio/bpedia-festival-bgm.mp3','assets/ui/heart.svg','js/vendor/three.min.js'])assert.ok((await (await get('/g/flash-goal/'+file)).arrayBuffer()).byteLength>0);
   {const vid=await get('/g/flash-goal/assets/video/flash-goal-intro.mp4',{Range:'bytes=0-255'});assert.equal(vid.status,206);assert.equal((await vid.arrayBuffer()).byteLength,256);}
   assert.equal((await fetch(hub.origin+'/g/flash-goal/api/admin/sheet/script')).status,401);
   assert.equal((await fetch(hub.origin+'/g/flash-goal/api/admin/export.xlsx')).status,401);
-  checks.push('Flash Goal 3.0 catalog (8 Game-8 prizes), Bipy GLB, neural voices, intro MP4 range, and locked admin/Sheet/XLSX survive packaging');
+  {const lg=await fetch(hub.origin+'/g/flash-goal/api/login',{method:'POST',headers:{Origin:hub.origin,'Content-Type':'application/json','x-flashgoal-client':'web'},body:JSON.stringify({pin:'246810'})});assert.equal(lg.status,200);const fgCk=lg.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');const sg=await (await get('/g/flash-goal/api/state',{Cookie:fgCk})).json();assert.equal(sg.staff,true);assert.equal(sg.settings.mode,'live');}
+  checks.push('Flash Goal 3.1 catalog (8 Game-8 prizes), Blender rigged Bipy GLBs, live-default booth, neural voices, intro MP4 range, and locked admin/Sheet/XLSX survive packaging');
   const sling=await (await get('/g/sling/api/catalog')).json();assert.equal(sling.publicDemo,true);assert.equal(sling.booth,false);
   for(const file of ['style.css','home-v5.css','fan-v5.css','js/client.js','js/aim-worker.js','assets/brand/bpedia-app-qr.png','assets/original-bipy/bloom-garden.webp','assets/original-bipy/bipy-heads-v8.png'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
   const slingClient=(await (await get('/g/sling/js/client.js')).text());for(const match of slingClient.matchAll(/['"]\.\/(chunks\/[^'"]+\.js)['"]/g))assert.ok((await (await get('/g/sling/js/'+match[1])).text()).length>0);
