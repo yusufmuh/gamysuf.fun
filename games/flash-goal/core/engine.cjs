@@ -1,51 +1,82 @@
 'use strict';
 
-/* Mesin BIPY FLASH GOAL!: adu penalti futsal tiga (atau lima) tendangan.
-   Server memutuskan setiap tendangan (gol, ditepis kiper, melebar) dan
-   mengundi hadiah dari stok. Browser hanya mengirim titik bidik, tenaga dan
-   waktu tendang, lalu menganimasikan jawaban server.
+/* Mesin BIPY FLASH GOAL!: adu penalti futsal dengan 3 nyawa (3 tendangan).
+   Server memutuskan setiap tendangan (gol, ditepis kiper, kena tiang,
+   melebar), menghitung poin, lalu SELALU memberi satu hadiah. Makin tinggi
+   poin, makin besar peluang hadiah kelas Utama. Browser hanya mengirim titik
+   bidik, tenaga dan waktu tendang (mode Manual) atau tidak sama sekali (mode
+   Tap otomatis), lalu menganimasikan jawaban server.
 
-   - Mode demo: pengunjung online dan HP petugas yang belum memulai tiket
-     resmi. Stok tidak berkurang.
-   - Main resmi: hanya perangkat booth yang login PIN, dengan data pesanan
+   - Demo: pengunjung online dan perangkat booth tanpa tiket resmi. Stok
+     tidak berkurang dan tidak dipakai untuk undian.
+   - Resmi: hanya perangkat booth yang login PIN, dengan data pesanan
      (nominal minimal dan pembayaran non-COD) dicatat per tiket. */
 const crypto=require('node:crypto');
 
-const VERSION='1.0.0';
+const VERSION='2.0.0';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 
 const KEEPER={mudah:0.3,sedang:0.42,sulit:0.55};
-const RULES=['tier','random','min1'];
 const KINDS=['voucher','product'];
+const TIERS=['utama','spesial','hiburan'];
+const TIER_NAME={utama:'Hadiah Utama',spesial:'Hadiah Spesial',hiburan:'Hadiah Hiburan'};
+const POINTS={goal:1000,flash:1000,post:200,save:100,miss:0};
 const FLASH_PERIOD=900;
 const FLASH_LIT=560;
 const FLASH_STEPS=8;
 const CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const IMAGES=Object.freeze(['voucher-100k.webp','voucher-50.webp','voucher-25.webp','eyebrow-salsa.webp','duo-lipgloss.webp','duo-stick.webp','spon-mandi.webp','hadiah-bpedia.webp']);
-const imagePath=name=>`/assets/prizes/${name}`;
+/* Foto produk sama dengan Bipy Grand Line (Game 8). */
+const IMAGES=Object.freeze(['bundling-1.webp','bundling-2.webp','bundling-3.webp','kuas-doraemon.webp','kuas-cony.webp','kuas-hello-kitty.webp','saput-mickey.webp','foundation-04.jpg','foundation-03.jpg','duo.jpg','stick.jpg','powder-000.jpg','creamy-rd01.jpg','creamy-or01.jpg','glossy-g03.jpg','watery-nu02.jpg','balm-pk01.jpg','voucher-25.webp','voucher-50.webp','voucher-100k.webp']);
+const imagePath=name=>`/assets/products/${name}`;
 
-/* Contoh katalog awal. Nama, nominal dan stok WAJIB dicek petugas di
-   dashboard sebelum mode resmi diaktifkan. */
+/* Katalog sama dengan hadiah produk Bipy Grand Line, tanpa gacha
+   fanservice. Kelas dan stok awal hanya contoh: petugas wajib mengisi stok
+   fisik booth di panel atau Google Sheet sebelum mode resmi. */
 function defaultPrizes(){
+ const P=(id,name,image,tier,stock,kind='product',detail='')=>({id,name,detail,kind,tier,stock,image:imagePath(image),active:true});
  return [
-  {id:'voucher-100k',name:'Voucher Belanja Rp100rb',detail:'Potongan Rp100.000, min. belanja Rp150.000',kind:'voucher',minGoals:3,stock:5,image:imagePath('voucher-100k.webp'),active:true},
-  {id:'voucher-50',name:'Voucher Belanja 50%',detail:'Potongan 50%, min. belanja Rp50.000',kind:'voucher',minGoals:2,stock:15,image:imagePath('voucher-50.webp'),active:true},
-  {id:'duo-lipgloss',name:'PINKFLASH Duo Lipgloss',detail:'Produk gratis dari booth Bpedia',kind:'product',minGoals:2,stock:10,image:imagePath('duo-lipgloss.webp'),active:true},
-  {id:'voucher-25',name:'Voucher Belanja 25%',detail:'Potongan 25%, min. belanja Rp25.000',kind:'voucher',minGoals:1,stock:25,image:imagePath('voucher-25.webp'),active:true},
-  {id:'eyebrow-salsa',name:'Salsa Eyebrow Pencil',detail:'Produk gratis dari booth Bpedia',kind:'product',minGoals:0,stock:25,image:imagePath('eyebrow-salsa.webp'),active:true}
+  P('bundling-1','Bundling Paket 1','bundling-1.webp','utama',2),
+  P('bundling-2','Bundling Paket 2','bundling-2.webp','utama',2),
+  P('bundling-3','Bundling Paket 3','bundling-3.webp','utama',2),
+  P('voucher-100k','Voucher Rp100.000','voucher-100k.webp','utama',3,'voucher','Voucher belanja di aplikasi Bpedia'),
+  P('kuas-doraemon','Kuas Set Doraemon','kuas-doraemon.webp','spesial',4),
+  P('kuas-cony','Kuas Set Cony','kuas-cony.webp','spesial',4),
+  P('kuas-hello-kitty','Kuas Set Hello Kitty','kuas-hello-kitty.webp','spesial',4),
+  P('saput-mickey','Saput Mickey isi 4','saput-mickey.webp','spesial',4),
+  P('voucher-50','Voucher 50%','voucher-50.webp','spesial',6,'voucher','Voucher diskon belanja di aplikasi Bpedia'),
+  P('foundation-04','FOCALLURE Fluid Foundation 04 trial size','foundation-04.jpg','hiburan',8),
+  P('foundation-03','FOCALLURE Fluid Foundation 03 trial size','foundation-03.jpg','hiburan',8),
+  P('duo-m03','PINKFLASH Duo Lipgloss M03','duo.jpg','hiburan',8),
+  P('stick-hs03','PINKFLASH Duo Makeup Stick HS03','stick.jpg','hiburan',8),
+  P('powder-000','PINKFLASH Pressed Powder 000','powder-000.jpg','hiburan',8),
+  P('creamy-rd01','PINKFLASH Creamy Lipgloss RD01','creamy-rd01.jpg','hiburan',8),
+  P('creamy-or01','PINKFLASH Creamy Lipgloss OR01','creamy-or01.jpg','hiburan',8),
+  P('glossy-g03','PINKFLASH Lasting Glossy G03','glossy-g03.jpg','hiburan',8),
+  P('watery-nu02','PINKFLASH Watery Lip Cream NU02','watery-nu02.jpg','hiburan',8),
+  P('balm-pk01','PINKFLASH Color Reviving Lip Balm PK01','balm-pk01.jpg','hiburan',8),
+  P('voucher-25','Voucher 25%','voucher-25.webp','hiburan',10,'voucher','Voucher diskon belanja di aplikasi Bpedia')
  ];
 }
 
-function defaultState(){
- return {
-  version:VERSION,revision:1,
-  settings:{mode:'demo',shots:3,keeper:'sedang',rule:'tier',minSpend:50000},
-  prizes:defaultPrizes(),
-  history:[],audit:[],pending:null
- };
+/* Peluang kelas hadiah (persen) di poin 0 dan di poin maksimal; di antaranya
+   naik lurus mengikuti poin. Sisa peluang = Hadiah Hiburan. */
+const DEFAULT_ODDS=Object.freeze({utamaMin:3,utamaMax:35,spesialMin:15,spesialMax:40});
+
+function defaultSettings(){
+ return {mode:'demo',shots:3,keeper:'sedang',minSpend:50000,odds:{...DEFAULT_ODDS}};
 }
 
-/* Penyimpanan JSON atomik untuk mesin resmi; mesin demo memakai memori. */
+function defaultState(){
+ return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],audit:[],pending:null};
+}
+
+/* Data versi 1.x (aturan kelas gol) dipindah ke katalog baru. Riwayat dan
+   audit tetap; mode kembali demo supaya petugas mengecek stok dulu. */
+function migrateState(state){
+ if(state.version===VERSION)return state;
+ return {...defaultState(),revision:(state.revision||0)+1,history:Array.isArray(state.history)?state.history:[],audit:Array.isArray(state.audit)?state.audit:[]};
+}
+
 class MemoryStore{
  constructor(state=defaultState()){this.state=state;}
  commit(next){this.state=structuredClone(next);}
@@ -63,7 +94,11 @@ function validRequestId(value){
 }
 
 const clampNumber=(value,min,max)=>{const n=Number(value);if(!Number.isFinite(n))throw fail('Data tendangan tidak valid.');return Math.min(max,Math.max(min,n));};
+/* Teks yang diawali = + - @ dibaca Google Sheet sebagai rumus; beri
+   tanda kutip supaya tetap teks biasa. */
+const sheetText=value=>typeof value==='string'&&/^[=+\-@]/.test(value)?`'${value}`:value;
 const cleanText=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,max);
+const percent=value=>{const n=Number(value);if(!Number.isFinite(n)||n<0||n>100)throw fail('Peluang harus 0–100%.');return Math.round(n*10)/10;};
 
 function validateState(state){
  if(!state||typeof state!=='object'||!Array.isArray(state.prizes)||!state.settings)throw new Error('Data Flash Goal rusak.');
@@ -74,6 +109,7 @@ class Engine{
  constructor(store=new MemoryStore(),{rng=Math.random,now=()=>Date.now()}={}){
   this.store=store;
   validateState(store.state);
+  if(store.state.version!==VERSION)store.commit(migrateState(store.state));
   this.rng=typeof rng==='function'?rng:Math.random;
   this.now=typeof now==='function'?now:()=>Date.now();
   this.sessions=new Map();
@@ -90,16 +126,18 @@ class Engine{
   this.store.commit(next);
  }
 
+ maxPoints(total=this.state.settings.shots){return total*(POINTS.goal+POINTS.flash);}
+
  publicPrizes(){
-  return this.state.prizes.filter(prize=>prize.active).map(({id,name,detail,kind,minGoals,image,stock})=>({id,name,detail,kind,minGoals,image,available:stock>0}));
+  return this.state.prizes.filter(prize=>prize.active).map(({id,name,detail,kind,tier,image,stock})=>({id,name,detail,kind,tier,image,available:stock>0}));
  }
 
  view(){
-  const {mode,shots,keeper,rule,minSpend}=this.state.settings;
+  const {mode,shots,keeper,minSpend,odds}=this.state.settings;
   /* pending: ada permainan berjalan, supaya hub tidak membangun ulang mesin demo pengunjung di tengah tendangan. */
   let playing=0;
   for(const session of this.sessions.values())if(!session.done)playing++;
-  return {version:VERSION,revision:this.state.revision,settings:{mode,shots,keeper,rule,minSpend},prizes:this.publicPrizes(),pending:playing?{playing}:null};
+  return {version:VERSION,revision:this.state.revision,settings:{mode,shots,keeper,minSpend,odds,points:POINTS,maxPoints:this.maxPoints(shots)},prizes:this.publicPrizes(),pending:playing?{playing}:null};
  }
 
  remember(key,value){
@@ -128,8 +166,9 @@ class Engine{
  }
 
  /* Mulai satu permainan. official:true hanya diizinkan server untuk
-    perangkat yang login, dan hanya bila mode resmi aktif. */
- start(requestId,{official=false,order=null}={}){
+    perangkat yang login, dan hanya bila mode resmi aktif. auto:true = mode
+    Tap otomatis (Bipy menendang sendiri). */
+ start(requestId,{official=false,order=null,auto=false}={}){
   const key=`start:${validRequestId(requestId)}`;
   if(this.replies.has(key))return this.replies.get(key);
   this.prune();
@@ -144,30 +183,40 @@ class Engine{
    if(order?.nonCod!==true)throw fail('Pesanan COD tidak berhak main. Pastikan pembayaran non-COD.');
    if(this.state.history.some(item=>item.official&&item.order?.number.toLowerCase()===number.toLowerCase()))throw fail('Nomor pesanan ini sudah dipakai main.',409);
    for(const session of this.sessions.values())if(session.official&&!session.done&&session.order.number.toLowerCase()===number.toLowerCase())throw fail('Nomor pesanan ini sedang dipakai main.',409);
-   if(!this.state.prizes.some(prize=>prize.active&&prize.stock>0))throw fail('Stok hadiah habis. Isi stok di dashboard sebelum main resmi.',409);
+   if(!this.state.prizes.some(prize=>prize.active&&prize.stock>0))throw fail('Stok hadiah habis. Isi stok di panel petugas sebelum main resmi.',409);
    orderInfo={number,amount,nonCod:true};
   }
-  const session={id:crypto.randomUUID(),official:Boolean(official),order:orderInfo,shots:[],flash:[],goals:0,flashGoals:0,total:settings.shots,keeper:settings.keeper,startedAt:this.now(),done:false};
+  const session={id:crypto.randomUUID(),official:Boolean(official),auto:auto===true,order:orderInfo,shots:[],flash:[],goals:0,flashGoals:0,points:0,total:settings.shots,keeper:settings.keeper,startedAt:this.now(),done:false};
   this.sessions.set(session.id,session);
-  return this.remember(key,{demo:!session.official,official:session.official,sessionId:session.id,total:session.total,keeper:session.keeper,next:{index:0,flash:this.flashFor(session,0)}});
+  return this.remember(key,{demo:!session.official,official:session.official,auto:session.auto,sessionId:session.id,total:session.total,lives:session.total,points:0,maxPoints:this.maxPoints(session.total),keeper:session.keeper,next:{index:0,flash:this.flashFor(session,0)}});
  }
 
- /* Satu tendangan. aim.x: -1 tiang kiri sampai 1 tiang kanan;
-    aim.y: 0 tanah sampai 1 mistar. power 0..1. flashMs: waktu sejak
-    tendangan siap, untuk menentukan zona FLASH yang sedang menyala. */
- shoot(requestId,sessionId,{x,y,power,flashMs}={}){
+ /* Satu tendangan. Manual: aim.x -1 tiang kiri sampai 1 tiang kanan;
+    aim.y 0 tanah sampai 1 mistar; power 0..1; flashMs = waktu sejak zona
+    mulai berkedip. Tap otomatis: server sendiri memilih arah dan waktu. */
+ shoot(requestId,sessionId,input={}){
   const key=`shot:${validRequestId(requestId)}`;
   if(this.replies.has(key))return this.replies.get(key);
   const session=typeof sessionId==='string'?this.sessions.get(sessionId):null;
   if(!session)throw fail('Permainan tidak ditemukan. Mulai lagi dari tombol Main.',404);
   if(session.done)throw fail('Permainan ini sudah selesai.',409);
-  /* flashMs dihitung browser sejak zona mulai berkedip. Nilainya tidak boleh
-     melebihi waktu nyata di server sejak urutan dikirim, jadi zona yang
-     belum menyala tidak bisa diklaim. */
-  const elapsed=Math.max(0,this.now()-(session.readyAt??this.now()));
-  const aimX=clampNumber(x,-1.8,1.8),aimY=clampNumber(y,-0.5,1.8),kick=clampNumber(power,0,1),ms=Math.round(Math.min(clampNumber(flashMs,0,120000),elapsed+800));
   const index=session.shots.length;
   const seq=session.flash[index];
+  let aimX,aimY,kick,ms;
+  if(session.auto){
+   /* Bipy memilih zona acak di dalam gawang, kadang mepet tiang. */
+   const zone=Math.floor(this.rng()*6);
+   aimX=[-0.66,0,0.66][zone%3]+(this.rng()-0.5)*0.5;
+   aimY=(zone>=3?0.72:0.26)+(this.rng()-0.5)*0.34;
+   kick=0.55+this.rng()*0.45;
+   ms=Math.floor(this.rng()*FLASH_PERIOD*FLASH_STEPS);
+  }else{
+   /* flashMs tidak boleh melebihi waktu nyata di server sejak urutan
+      dikirim, jadi zona yang belum menyala tidak bisa diklaim. */
+   const elapsed=Math.max(0,this.now()-(session.readyAt??this.now()));
+   aimX=clampNumber(input.x,-1.8,1.8);aimY=clampNumber(input.y,-0.5,1.8);kick=clampNumber(input.power,0,1);
+   ms=Math.round(Math.min(clampNumber(input.flashMs,0,120000),elapsed+800));
+  }
   const phase=ms%FLASH_PERIOD;
   const lit=phase<FLASH_LIT?seq[Math.floor(ms/FLASH_PERIOD)%seq.length]:null;
   const col=aimX< -1/3?0:aimX>1/3?2:1;
@@ -191,98 +240,140 @@ class Engine{
    outcome=saved?'save':'goal';
    if(keeperCol===col)keeperRow=row;
   }
-  const shot={index,x:Number(aimX.toFixed(3)),y:Number(aimY.toFixed(3)),power:Number(kick.toFixed(2)),zone,lit,outcome,flash,keeper:{col:keeperCol,row:keeperRow}};
+  const points=POINTS[outcome]+(flash?POINTS.flash:0);
+  const shot={index,x:Number(aimX.toFixed(3)),y:Number(aimY.toFixed(3)),power:Number(kick.toFixed(2)),zone,lit,outcome,flash,points,keeper:{col:keeperCol,row:keeperRow}};
   session.shots.push(shot);
   if(outcome==='goal')session.goals++;
   if(flash)session.flashGoals++;
+  session.points+=points;
   const done=session.shots.length>=session.total;
-  const reply={demo:!session.official,requestId,sessionId:session.id,shot,goals:session.goals,flashGoals:session.flashGoals,total:session.total,done,next:null,result:null};
+  const reply={demo:!session.official,requestId,sessionId:session.id,shot,goals:session.goals,flashGoals:session.flashGoals,points:session.points,lives:session.total-session.shots.length,total:session.total,done,next:null,result:null};
   if(done)reply.result=this.finish(session);
   else reply.next={index:index+1,flash:this.flashFor(session,index+1)};
   if(done)reply.id=reply.result.id;
   return this.remember(key,reply);
  }
 
- /* Undian hadiah sesuai aturan: tier (gol menentukan kelas), random (rata
-    dari sisa stok) atau min1 (minimal satu gol). Peluang setiap unit stok
-    sama besar di dalam kelas yang terpilih. */
- pickPrize(goals){
-  const {rule}=this.state.settings;
-  const eligible=this.state.prizes.filter(prize=>prize.active&&prize.stock>0);
-  if(!eligible.length)return {prize:null,reason:'Stok hadiah habis.'};
-  if(rule==='min1'&&goals<1)return {prize:null,reason:'Belum ada gol. Hadiah game butuh minimal satu gol.'};
-  let pool=eligible;
-  if(rule!=='random'){
-   const reachable=eligible.filter(prize=>prize.minGoals<=goals);
-   if(reachable.length){const top=Math.max(...reachable.map(prize=>prize.minGoals));pool=reachable.filter(prize=>prize.minGoals===top);}
-   else{const low=Math.min(...eligible.map(prize=>prize.minGoals));pool=eligible.filter(prize=>prize.minGoals===low);}
-  }
-  const total=pool.reduce((sum,prize)=>sum+prize.stock,0);
-  let roll=this.rng()*total;
-  for(const prize of pool){if(roll<prize.stock)return {prize};roll-=prize.stock;}
-  return {prize:pool.at(-1)};
+ /* Peluang tiap kelas untuk poin tertentu (0..1 dari poin maksimal). */
+ chances(points,total=this.state.settings.shots){
+  const {odds}=this.state.settings;
+  const frac=Math.max(0,Math.min(1,points/this.maxPoints(total)));
+  const utama=odds.utamaMin+(odds.utamaMax-odds.utamaMin)*frac;
+  const spesial=Math.min(100-utama,odds.spesialMin+(odds.spesialMax-odds.spesialMin)*frac);
+  return {utama,spesial,hiburan:Math.max(0,100-utama-spesial)};
+ }
+
+ /* Selalu ada hadiah. Kelas diundi dari peluang poin; di dalam kelas,
+    hadiah resmi ditimbang dengan sisa stok. Bila kelas terpilih kosong,
+    pindah ke kelas terdekat yang masih punya stok. Demo tidak memakai stok. */
+ pickPrize(points,total,official){
+  const active=this.state.prizes.filter(prize=>prize.active&&(!official||prize.stock>0));
+  if(!active.length)return {prize:null,reason:'Stok hadiah habis.'};
+  const chance=this.chances(points,total);
+  let roll=this.rng()*100;
+  let tier='hiburan';
+  if(roll<chance.utama)tier='utama';else if(roll<chance.utama+chance.spesial)tier='spesial';
+  const order={utama:['utama','spesial','hiburan'],spesial:['spesial','hiburan','utama'],hiburan:['hiburan','spesial','utama']}[tier];
+  let pool=[];
+  for(const candidate of order){pool=active.filter(prize=>prize.tier===candidate);if(pool.length)break;}
+  const weight=prize=>official?prize.stock:1;
+  const sum=pool.reduce((acc,prize)=>acc+weight(prize),0);
+  roll=this.rng()*sum;
+  for(const prize of pool){if(roll<weight(prize))return {prize,chance};roll-=weight(prize);}
+  return {prize:pool.at(-1),chance};
  }
 
  finish(session){
   session.done=true;session.finishedAt=this.now();
-  const {prize,reason}=this.pickPrize(session.goals);
+  const {prize,reason,chance}=this.pickPrize(session.points,session.total,session.official);
   const id=code(this.rng,session.official?'FG-':'DEMO-');
-  const summary=prize?{id:prize.id,name:prize.name,detail:prize.detail,kind:prize.kind,image:prize.image,minGoals:prize.minGoals}:null;
-  const result={id,official:session.official,demo:!session.official,goals:session.goals,flashGoals:session.flashGoals,total:session.total,prize:summary,reason:reason||null,at:session.finishedAt};
+  const summary=prize?{id:prize.id,name:prize.name,detail:prize.detail,kind:prize.kind,tier:prize.tier,tierName:TIER_NAME[prize.tier],image:prize.image}:null;
+  const result={id,official:session.official,demo:!session.official,auto:session.auto,goals:session.goals,flashGoals:session.flashGoals,points:session.points,maxPoints:this.maxPoints(session.total),total:session.total,chance:chance?{utama:Math.round(chance.utama),spesial:Math.round(chance.spesial),hiburan:Math.round(chance.hiburan)}:null,prize:summary,reason:reason||null,at:session.finishedAt};
   if(session.official){
    this.commit(state=>{
     if(prize){const item=state.prizes.find(entry=>entry.id===prize.id);if(item)item.stock=Math.max(0,item.stock-1);}
-    state.history.unshift({id,at:session.finishedAt,official:true,order:session.order,goals:session.goals,flashGoals:session.flashGoals,total:session.total,shots:session.shots.map(({zone,outcome,flash})=>({zone,outcome,flash})),prize:summary?{id:summary.id,name:summary.name,kind:summary.kind}:null,handed:false});
+    state.history.unshift({id,at:session.finishedAt,official:true,auto:session.auto,order:session.order,points:session.points,goals:session.goals,flashGoals:session.flashGoals,total:session.total,shots:session.shots.map(({zone,outcome,flash,points})=>({zone,outcome,flash,points})),prize:summary?{id:summary.id,name:summary.name,kind:summary.kind,tier:summary.tier}:null,handed:false});
     state.history=state.history.slice(0,5000);
    });
   }
   return result;
  }
 
- /* ── Dashboard petugas ─────────────────────────────── */
- adminView(){
+ /* ── Panel petugas ─────────────────────────────────── */
+ stats(){
   const state=this.state;
   const given={};
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(this.now());
-  let todayPlays=0;
+  const byTier={utama:0,spesial:0,hiburan:0};
+  let todayPlays=0,handed=0,goals=0;
   for(const item of state.history){
-   if(item.prize)given[item.prize.id]=(given[item.prize.id]||0)+1;
+   if(item.prize){given[item.prize.id]=(given[item.prize.id]||0)+1;if(byTier[item.prize.tier]!==undefined)byTier[item.prize.tier]++;}
+   if(item.handed)handed++;
+   goals+=item.goals||0;
    if(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(item.at)===today)todayPlays++;
   }
-  return {version:VERSION,revision:state.revision,settings:state.settings,prizes:state.prizes.map(prize=>({...prize,given:given[prize.id]||0})),images:IMAGES.map(imagePath),history:state.history.slice(0,300),stats:{plays:state.history.length,todayPlays,stock:state.prizes.filter(prize=>prize.active).reduce((sum,prize)=>sum+prize.stock,0)},audit:state.audit.slice(0,40)};
+  const active=state.prizes.filter(prize=>prize.active);
+  const stockByTier={utama:0,spesial:0,hiburan:0};
+  for(const prize of active)stockByTier[prize.tier]+=prize.stock;
+  return {given,plays:state.history.length,todayPlays,handed,goals,byTier,stockByTier,stock:active.reduce((sum,prize)=>sum+prize.stock,0)};
+ }
+
+ adminView(){
+  const state=this.state;
+  const stats=this.stats();
+  return {version:VERSION,revision:state.revision,settings:state.settings,points:POINTS,maxPoints:this.maxPoints(),tiers:TIER_NAME,prizes:state.prizes.map(prize=>({...prize,given:stats.given[prize.id]||0})),images:IMAGES.map(imagePath),history:state.history.slice(0,300),stats,preview:[0,0.5,1].map(f=>({points:Math.round(this.maxPoints()*f),...this.chances(this.maxPoints()*f)})),audit:state.audit.slice(0,40)};
  }
 
  updateSettings(input={}){
-  const settings={...this.state.settings};
+  const settings=structuredClone(this.state.settings);
   if(input.mode!==undefined){if(!['demo','live'].includes(input.mode))throw fail('Mode tidak dikenal.');settings.mode=input.mode;}
-  if(input.shots!==undefined){const shots=Number(input.shots);if(![3,5].includes(shots))throw fail('Jumlah tendangan hanya 3 atau 5.');settings.shots=shots;}
+  if(input.shots!==undefined){const shots=Number(input.shots);if(![3,5].includes(shots))throw fail('Jumlah nyawa hanya 3 atau 5.');settings.shots=shots;}
   if(input.keeper!==undefined){if(!Object.hasOwn(KEEPER,input.keeper))throw fail('Tingkat kiper tidak dikenal.');settings.keeper=input.keeper;}
-  if(input.rule!==undefined){if(!RULES.includes(input.rule))throw fail('Aturan hadiah tidak dikenal.');settings.rule=input.rule;}
   if(input.minSpend!==undefined){const value=Math.round(Number(input.minSpend));if(!Number.isFinite(value)||value<0||value>100000000)throw fail('Minimal belanja tidak valid.');settings.minSpend=value;}
+  if(input.odds!==undefined){
+   const odds={...settings.odds};
+   for(const key of Object.keys(DEFAULT_ODDS))if(input.odds?.[key]!==undefined)odds[key]=percent(input.odds[key]);
+   if(odds.utamaMin+odds.spesialMin>100||odds.utamaMax+odds.spesialMax>100)throw fail('Peluang Utama + Spesial tidak boleh lebih dari 100%.');
+   settings.odds=odds;
+  }
   this.commit(state=>{state.settings=settings;},{action:'settings',detail:JSON.stringify(settings)});
   return this.adminView();
  }
 
  updatePrizes(list){
-  if(!Array.isArray(list)||list.length<1||list.length>30)throw fail('Daftar hadiah harus berisi 1–30 hadiah.');
+  if(!Array.isArray(list)||list.length<1||list.length>40)throw fail('Daftar hadiah harus berisi 1–40 hadiah.');
   const seen=new Set();
   const prizes=list.map((item,index)=>{
-   const name=cleanText(item?.name,60);
+   const name=cleanText(item?.name,70);
    if(name.length<2)throw fail(`Nama hadiah baris ${index+1} belum diisi.`);
    let id=cleanText(item?.id,40).toLowerCase().replace(/[^a-z0-9-]/g,'');
    if(!id)id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||`hadiah-${index+1}`;
    while(seen.has(id))id=`${id}-${index+1}`;
    seen.add(id);
    const kind=KINDS.includes(item?.kind)?item.kind:'product';
-   const minGoals=Math.round(Number(item?.minGoals));
-   if(!Number.isInteger(minGoals)||minGoals<0||minGoals>5)throw fail(`Minimal gol baris ${index+1} harus 0–5.`);
+   const tier=TIERS.includes(item?.tier)?item.tier:'hiburan';
    const stock=Math.round(Number(item?.stock));
    if(!Number.isInteger(stock)||stock<0||stock>99999)throw fail(`Stok baris ${index+1} harus 0–99.999.`);
-   const image=IMAGES.map(imagePath).includes(item?.image)?item.image:imagePath(kind==='voucher'?'voucher-25.webp':'hadiah-bpedia.webp');
-   return {id,name,detail:cleanText(item?.detail,90),kind,minGoals,stock,image,active:item?.active!==false};
+   const image=IMAGES.map(imagePath).includes(item?.image)?item.image:imagePath(kind==='voucher'?'voucher-25.webp':'bundling-1.webp');
+   return {id,name,detail:cleanText(item?.detail,90),kind,tier,stock,image,active:item?.active!==false};
   });
   this.commit(state=>{state.prizes=prizes;},{action:'prizes',detail:prizes.map(prize=>`${prize.name}:${prize.stock}`).join(', ')});
   return this.adminView();
+ }
+
+ /* Stok dari Google Sheet: hanya kolom stok hadiah yang ID-nya dikenal. */
+ applyStock(rows){
+  if(!Array.isArray(rows))throw fail('Data stok dari Sheet tidak valid.');
+  const updates=new Map();
+  for(const row of rows){
+   const id=cleanText(row?.id,40);
+   const stock=Math.round(Number(row?.stock));
+   if(id&&Number.isInteger(stock)&&stock>=0&&stock<=99999)updates.set(id,stock);
+  }
+  const changes=this.state.prizes.filter(prize=>updates.has(prize.id)&&updates.get(prize.id)!==prize.stock);
+  /* Tanpa perubahan tidak ada commit, jadi revisi dan audit tidak bertambah tiap tarikan. */
+  if(changes.length)this.commit(state=>{for(const prize of state.prizes)if(updates.has(prize.id))prize.stock=updates.get(prize.id);},{action:'sheet-stock',detail:changes.map(prize=>`${prize.name}:${prize.stock}→${updates.get(prize.id)}`).join(', ')});
+  return {changed:changes.length,view:this.adminView()};
  }
 
  markHanded(id,handed=true){
@@ -292,13 +383,29 @@ class Engine{
   return this.adminView();
  }
 
+ /* Baris laporan dipakai CSV dan Google Sheet. */
+ reportRows(){
+  const time=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(value);
+  return this.state.history.map(item=>[item.id,time(item.at),item.order?.number||'',item.order?.amount||'',item.auto?'Tap otomatis':'Manual',item.points??'',item.goals,item.flashGoals,item.prize?.name||'Tanpa hadiah',TIER_NAME[item.prize?.tier]||'',item.handed?'ya':'belum']);
+ }
+
  historyCsv(){
   const cell=value=>{const text=String(value??'');return /[",\n;]/.test(text)||/^[=+\-@]/.test(text)?`"${text.replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')}"`:text;};
-  const rows=[['kode','waktu_wib','no_pesanan','total_belanja','gol','flash_goal','tendangan','hadiah','jenis','diserahkan']];
-  const time=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(value);
-  for(const item of this.state.history)rows.push([item.id,time(item.at),item.order?.number,item.order?.amount,item.goals,item.flashGoals,item.total,item.prize?.name||'Tanpa hadiah',item.prize?.kind||'',item.handed?'ya':'belum']);
+  const rows=[['kode','waktu_wib','no_pesanan','total_belanja','cara_main','poin','gol','flash_goal','hadiah','kelas','diserahkan'],...this.reportRows()];
   return '﻿'+rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+ }
+
+ /* Isi lengkap untuk Google Sheet: stok, laporan, ringkasan. */
+ sheetSnapshot(){
+  const stats=this.stats();
+  const time=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'medium'}).format(this.now());
+  return {
+   updatedAt:time,
+   stock:this.state.prizes.map(prize=>({id:prize.id,name:sheetText(prize.name),tier:TIER_NAME[prize.tier],kind:prize.kind==='voucher'?'Voucher':'Produk',stock:prize.stock,given:stats.given[prize.id]||0,active:prize.active?'ya':'tidak'})),
+   report:this.reportRows().slice(0,3000).map(row=>row.map(sheetText)),
+   summary:{mode:this.state.settings.mode==='live'?'RESMI':'DEMO',plays:stats.plays,todayPlays:stats.todayPlays,handed:stats.handed,stock:stats.stock,utama:stats.byTier.utama,spesial:stats.byTier.spesial,hiburan:stats.byTier.hiburan,stockUtama:stats.stockByTier.utama,stockSpesial:stats.stockByTier.spesial,stockHiburan:stats.stockByTier.hiburan}
+  };
  }
 }
 
-module.exports={Engine,MemoryStore,defaultState,defaultPrizes,validateState,VERSION,KEEPER,RULES,IMAGES,FLASH_PERIOD,FLASH_LIT,fail};
+module.exports={Engine,MemoryStore,defaultState,defaultPrizes,validateState,migrateState,VERSION,KEEPER,TIERS,TIER_NAME,POINTS,IMAGES,FLASH_PERIOD,FLASH_LIT,fail};

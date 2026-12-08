@@ -39,7 +39,7 @@ const EVENTS={
   id:'bsi-flash-2027',title:'Bpedia × BSI FLASH 2027',place:'BSI Sport Center, UBSI Kampus BSD',city:'Tangerang',dates:'Kamis 10 & Rabu 16 Des 2026',
   startDate:'2026-12-10',endDate:'2026-12-16',page:'/g/flash-goal/',pageLabel:'Coba adu penalti Bipy',
   headline:'Adu penalti bersama Bipy.',
-  summary:'Booth Bpedia hadir di Opening (10 Des) dan Closing (16 Des). Ambil freebies, unduh dan daftar aplikasi Bpedia untuk produk gratis, lalu belanja minimal Rp50.000 non-COD di aplikasi untuk main BIPY FLASH GOAL! dan rebut voucher belanja atau produk gratis. Pesanan COD tidak berhak main.',
+  summary:'Booth Bpedia hadir di Opening (10 Des) dan Closing (16 Des). Ambil freebies, unduh dan daftar aplikasi Bpedia untuk produk gratis, lalu belanja minimal Rp50.000 non-COD di aplikasi untuk main BIPY FLASH GOAL!: 3 nyawa, pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama. Pesanan COD tidak berhak main.',
   teaser:'BIPY FLASH GOAL! · adu penalti 3D di booth Opening & Closing',
   logo:'/g/flash-goal/assets/bipy/bipy-wink.webp',schedule:[]
  },
@@ -65,6 +65,13 @@ const EVENTS={
   ]
  }
 };
+
+/* Kelas hadiah Flash Goal → kelangkaan kartu album. */
+function flashGoalRarity(prize){
+ if(prize.tier==='utama')return 'legendary';
+ if(prize.tier==='spesial')return 'epic';
+ return prize.kind==='voucher'?'rare':'common';
+}
 
 const GAMES=[
  {
@@ -221,21 +228,21 @@ const GAMES=[
  },
  {
   slug:'flash-goal',title:'Bipy Flash Goal',brandTitle:'BIPY FLASH GOAL!',event:'Bpedia × BSI FLASH 2027',eventGroup:'bsi-flash-2027',
-  mechanic:'Adu penalti 3D · zona FLASH · voucher belanja',accent:'#F97316',cover:'/hub/assets/covers/flash-goal.jpg?v=1.15.0',
-  tagline:'Tiga tendangan penalti. Bidik zona FLASH yang menyala dan bola pasti masuk.',
-  description:'Adu penalti futsal 3D melawan kiper. Zona FLASH berpindah-pindah di gawang; tendang tepat saat zona itu menyala di bidikanmu dan kiper tidak bisa menahannya. Makin banyak gol, makin besar kelas hadiahnya. Online selalu demo; main resmi hanya di booth setelah belanja minimal Rp50.000 non-COD di aplikasi Bpedia.',
-  howTo:['Tekan Main sekarang. Online selalu mode demo.','Tahan jari atau mouse di gawang untuk membidik. Makin lama ditahan, makin kencang.','Lepas saat zona FLASH menyala di titik bidikmu: pasti gol.','Hasil 3 tendangan menentukan hadiah. Di booth, tunjukkan kode FG- ke petugas.'],
-  quickStart:['Tahan di gawang untuk membidik.','Lepas saat zona FLASH menyala: pasti gol.','Tiga tendangan, makin banyak gol makin besar hadiah.'],
-  tips:['Tendangan pelan (tenaga di zona merah) mudah ditangkap kiper.','Pojok atas lebih sulit dijangkau kiper daripada tengah.'],
-  controls:[['Tahan / seret','Bidik dan isi tenaga'],['Lepas','Tendang'],['Panah + Spasi','Bidik dan tendang dengan keyboard'],['M','Senyap']],
+  mechanic:'Adu penalti 3D · Tap otomatis atau Manual · pasti dapat hadiah',accent:'#F97316',cover:'/hub/assets/covers/flash-goal.jpg?v=2.0.0',
+  tagline:'Tiga nyawa, pasti dapat hadiah. Makin tinggi poin, makin besar peluang Hadiah Utama.',
+  description:'Adu penalti futsal 3D di stadion penuh penonton: Bipy menendang, Bipy kiper melompat dan menangkap bola. Pilih Tap otomatis (sekali tap, Bipy menendang sendiri) atau Manual (bidik sendiri, zona FLASH yang menyala = pasti gol). Tiga nyawa, setiap pemain pasti dapat hadiah Bipy Grand Line; poin tinggi memperbesar peluang Hadiah Utama. Online selalu demo; main resmi hanya di booth setelah belanja minimal Rp50.000 non-COD di aplikasi Bpedia.',
+  howTo:['Pilih cara main: Tap otomatis atau Manual, lalu tekan Main sekarang. Online selalu mode demo.','Tap otomatis: tekan TAP dan Bipy menendang sendiri. Manual: tahan di gawang untuk membidik, lepas untuk menendang.','Gol 1.000 poin, FLASH GOAL 2.000, kena tiang 200, ditangkap kiper 100.','Setelah 3 nyawa habis, hadiah diundi: pasti dapat, poin tinggi = peluang Hadiah Utama lebih besar. Di booth, tunjukkan kode FG- ke petugas.'],
+  quickStart:['Pilih Tap otomatis atau Manual.','Tiga nyawa = tiga tendangan.','Pasti dapat hadiah; poin tinggi = peluang Hadiah Utama.'],
+  tips:['Mode Manual: zona FLASH yang menyala di titik bidikmu selalu gol dan bernilai 2.000 poin.','Tendangan pelan (tenaga di zona merah) mudah ditangkap kiper.'],
+  controls:[['TAP / Spasi','Tendang otomatis (mode Tap)'],['Tahan / seret','Bidik dan isi tenaga (Manual)'],['Lepas','Tendang (Manual)'],['Panah + Spasi','Bidik dan tendang dengan keyboard'],['M','Senyap']],
   admin:{path:'admin.html',login:'PIN = ADMIN_PIN'},loginRoutes:['/api/login'],resultRoutes:['/api/play'],
   extract(_route,json){
    if(!json?.done||!json.result)return null;
    const prize=json.result.prize;
    if(!prize)return {zonk:true};
-   return {cardId:prize.id,name:prize.name,image:prize.image,rarity:prize.kind==='voucher'?'rare':'common'};
+   return {cardId:prize.id,name:prize.name,image:prize.image,rarity:flashGoalRarity(prize)};
   },
-  cards(state){return state.prizes.filter(prize=>prize.active).map(prize=>({cardId:prize.id,name:prize.name,image:prize.image,rarity:prize.kind==='voucher'?'rare':'common'}));}
+  cards(state){return state.prizes.filter(prize=>prize.active).map(prize=>({cardId:prize.id,name:prize.name,image:prize.image,rarity:flashGoalRarity(prize)}));}
  },
  {
   slug:'sling',title:'Bipy Grand Line',brandTitle:'BIPY GRAND LINE',event:'Petualangan Bpedia',

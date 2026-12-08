@@ -6,8 +6,8 @@
 <title>Panel petugas · BIPY FLASH GOAL!</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
-<link rel="stylesheet" href="/css/admin.css">
-<script type="module" src="/js/admin.js"></script>
+<link rel="stylesheet" href="/css/admin.css?v=2.0.0">
+<script type="module" src="/js/admin.js?v=2.0.0"></script>
 </head>
 <body>
 <header class="top">
@@ -27,58 +27,125 @@
  </section>
 
  <div id="dash" hidden>
-  <section class="stats" aria-label="Ringkasan">
-   <div><b id="statMode">DEMO</b><span>Mode</span></div>
-   <div><b id="statToday">0</b><span>Main resmi hari ini</span></div>
-   <div><b id="statPlays">0</b><span>Total main resmi</span></div>
-   <div><b id="statStock">0</b><span>Sisa stok hadiah</span></div>
+  <div class="tabs" role="tablist" aria-label="Menu panel">
+   <button type="button" role="tab" id="tab-ringkasan" aria-controls="panel-ringkasan" aria-selected="true">Ringkasan</button>
+   <button type="button" role="tab" id="tab-pengaturan" aria-controls="panel-pengaturan" aria-selected="false" tabindex="-1">Pengaturan</button>
+   <button type="button" role="tab" id="tab-hadiah" aria-controls="panel-hadiah" aria-selected="false" tabindex="-1">Hadiah &amp; stok</button>
+   <button type="button" role="tab" id="tab-laporan" aria-controls="panel-laporan" aria-selected="false" tabindex="-1">Laporan</button>
+   <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet" aria-selected="false" tabindex="-1">Google Sheet</button>
+  </div>
+  <p class="notice" id="notice" role="status"></p>
+
+  <!-- Ringkasan -->
+  <section class="tabpanel" role="tabpanel" id="panel-ringkasan" aria-labelledby="tab-ringkasan">
+   <div class="stats">
+    <div><b id="statMode">DEMO</b><span>Mode</span></div>
+    <div><b id="statToday">0</b><span>Main resmi hari ini</span></div>
+    <div><b id="statPlays">0</b><span>Total main resmi</span></div>
+    <div><b id="statHanded">0</b><span>Hadiah sudah diserahkan</span></div>
+   </div>
+   <div class="card">
+    <h2>Hadiah per kelas</h2>
+    <div class="tier-grid" id="tierGrid"></div>
+   </div>
+   <div class="card">
+    <div class="card-head"><h2>Google Sheet atasan</h2><a class="btn ghost small" id="sheetOpen" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka Sheet</a></div>
+    <p id="sheetSummary" class="hint"></p>
+   </div>
   </section>
 
-  <section class="card" aria-labelledby="setTitle">
-   <h2 id="setTitle">Pengaturan main</h2>
-   <form id="settingsForm" class="grid">
-    <fieldset class="mode"><legend>Mode</legend>
-     <label><input type="radio" name="mode" value="demo"> Demo (latihan, stok aman)</label>
-     <label><input type="radio" name="mode" value="live"> Resmi (stok berkurang)</label>
-    </fieldset>
-    <label>Jumlah tendangan<select name="shots"><option value="3">3 tendangan</option><option value="5">5 tendangan</option></select></label>
-    <label>Kiper<select name="keeper"><option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option></select></label>
-    <label>Aturan hadiah<select name="rule">
-     <option value="tier">Kelas gol: makin banyak gol, makin besar hadiah</option>
-     <option value="random">Acak: semua pemain resmi dapat undian yang sama</option>
-     <option value="min1">Minimal 1 gol: tanpa gol tidak dapat hadiah</option>
-    </select></label>
-    <label>Minimal belanja (Rp)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
-    <div class="row"><button type="submit" class="btn">Simpan pengaturan</button><span class="saved" id="settingsSaved" role="status"></span></div>
-   </form>
-   <p class="hint">Syarat main resmi tetap dicek server: nomor pesanan belum pernah dipakai, total belanja di atas minimal, dan pembayaran non-COD.</p>
+  <!-- Pengaturan -->
+  <section class="tabpanel" role="tabpanel" id="panel-pengaturan" aria-labelledby="tab-pengaturan" hidden>
+   <div class="card">
+    <h2>Pengaturan main</h2>
+    <form id="settingsForm" class="grid">
+     <fieldset class="mode"><legend>Mode</legend>
+      <label><input type="radio" name="mode" value="demo"> Demo (latihan, stok aman)</label>
+      <label><input type="radio" name="mode" value="live"> Resmi (stok berkurang)</label>
+     </fieldset>
+     <label>Jumlah nyawa<select name="shots"><option value="3">3 nyawa (3 tendangan)</option><option value="5">5 nyawa (5 tendangan)</option></select></label>
+     <label>Kiper (mode Manual)<select name="keeper"><option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option></select></label>
+     <label>Minimal belanja (Rp)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
+     <fieldset class="odds-set"><legend>Peluang kelas hadiah (%)</legend>
+      <p class="hint">Peluang naik rata dari poin 0 sampai poin maksimal. Sisanya otomatis jadi Hadiah Hiburan, jadi setiap pemain pasti dapat hadiah.</p>
+      <div class="odds-grid">
+       <span></span><b>Poin 0</b><b>Poin maksimal</b>
+       <span class="tier-dot utama">Utama</span><input name="utamaMin" inputmode="numeric" maxlength="3" aria-label="Peluang Utama di poin 0"><input name="utamaMax" inputmode="numeric" maxlength="3" aria-label="Peluang Utama di poin maksimal">
+       <span class="tier-dot spesial">Spesial</span><input name="spesialMin" inputmode="numeric" maxlength="3" aria-label="Peluang Spesial di poin 0"><input name="spesialMax" inputmode="numeric" maxlength="3" aria-label="Peluang Spesial di poin maksimal">
+      </div>
+      <div class="table-wrap"><table class="preview"><thead><tr><th>Poin</th><th>Utama</th><th>Spesial</th><th>Hiburan</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+     </fieldset>
+     <div class="row"><button type="submit" class="btn">Simpan pengaturan</button><span class="saved" id="settingsSaved" role="status"></span></div>
+    </form>
+    <p class="hint">Poin per tendangan: gol 1.000, FLASH GOAL 2.000, kena tiang 200, ditangkap kiper 100, melenceng 0. Syarat main resmi tetap dicek server: nomor pesanan belum pernah dipakai, total belanja di atas minimal, dan pembayaran non-COD.</p>
+   </div>
   </section>
 
-  <section class="card" aria-labelledby="prizeTitle">
-   <div class="card-head"><h2 id="prizeTitle">Hadiah dan stok</h2><button type="button" class="btn ghost" id="addPrize">Tambah hadiah</button></div>
-   <p class="hint">Nilai voucher dan stok di bawah masih contoh. Ganti sesuai hadiah yang benar-benar dibawa ke booth. "Min. gol" dipakai saat aturan Kelas gol aktif.</p>
-   <div class="table-wrap"><table class="prizes">
-    <thead><tr><th>Gambar</th><th>Nama dan keterangan</th><th>Jenis</th><th>Min. gol</th><th>Stok</th><th>Keluar</th><th>Aktif</th><th></th></tr></thead>
-    <tbody id="prizeRows"></tbody>
-   </table></div>
-   <div class="row"><button type="button" class="btn" id="savePrizes">Simpan hadiah</button><span class="saved" id="prizesSaved" role="status"></span></div>
+  <!-- Hadiah -->
+  <section class="tabpanel" role="tabpanel" id="panel-hadiah" aria-labelledby="tab-hadiah" hidden>
+   <div class="card">
+    <div class="card-head"><h2>Hadiah dan stok</h2><button type="button" class="btn ghost" id="addPrize">Tambah hadiah</button></div>
+    <p class="hint">Daftar hadiah sama dengan Bipy Grand Line. <b>Stok di bawah masih contoh</b>: isi sesuai barang yang benar-benar dibawa ke booth. Saat main resmi, hadiah dalam satu kelas diundi sesuai sisa stok; kelas yang habis otomatis pindah ke kelas terdekat.</p>
+    <div class="table-wrap"><table class="prizes">
+     <thead><tr><th>Gambar</th><th>Nama dan keterangan</th><th>Kelas</th><th>Jenis</th><th>Stok</th><th>Keluar</th><th>Aktif</th><th></th></tr></thead>
+     <tbody id="prizeRows"></tbody>
+    </table></div>
+    <div class="row"><button type="button" class="btn" id="savePrizes">Simpan hadiah</button><span class="saved" id="prizesSaved" role="status"></span></div>
+   </div>
   </section>
 
-  <section class="card" aria-labelledby="histTitle">
-   <div class="card-head"><h2 id="histTitle">Riwayat main resmi</h2><a class="btn ghost" id="exportCsv" href="/api/admin/export.csv">Unduh CSV</a></div>
-   <div class="table-wrap"><table class="history">
-    <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>No. pesanan</th><th>Belanja</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
-    <tbody id="historyRows"></tbody>
-   </table></div>
+  <!-- Laporan -->
+  <section class="tabpanel" role="tabpanel" id="panel-laporan" aria-labelledby="tab-laporan" hidden>
+   <div class="card">
+    <div class="card-head"><h2>Riwayat main resmi</h2><div class="row tight"><input id="search" type="search" placeholder="Cari kode / no. pesanan" aria-label="Cari riwayat"><a class="btn ghost" id="exportCsv" href="/api/admin/export.csv">Unduh CSV (Excel)</a></div></div>
+    <div class="table-wrap"><table class="history">
+     <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>No. pesanan</th><th>Belanja</th><th>Cara main</th><th>Poin</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
+     <tbody id="historyRows"></tbody>
+    </table></div>
+    <p class="hint">Centang "Diserahkan" saat hadiah sudah diberikan ke pemain. Panel menampilkan 300 main terakhir; CSV dan Google Sheet berisi semua.</p>
+   </div>
+  </section>
+
+  <!-- Google Sheet -->
+  <section class="tabpanel" role="tabpanel" id="panel-sheet" aria-labelledby="tab-sheet" hidden>
+   <div class="card">
+    <h2>Sambungkan Google Sheet (sekali saja, ±2 menit)</h2>
+    <ol class="steps">
+     <li>Buka Google Sheet laporan, lalu menu <b>Ekstensi → Apps Script</b>.</li>
+     <li>Hapus isi editor, lalu tempel kode di bawah (tombol <b>Salin kode</b>). Klik ikon simpan.</li>
+     <li>Klik <b>Terapkan → Deployment baru</b>. Pilih jenis <b>Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b>. Klik Terapkan dan izinkan akses akun Google.</li>
+     <li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>), tempel di kolom bawah, lalu klik <b>Simpan dan tes</b>.</li>
+    </ol>
+    <div class="script-box">
+     <div class="card-head"><b>Kode Apps Script</b><button type="button" class="btn ghost small" id="copyScript">Salin kode</button></div>
+     <textarea id="scriptText" readonly rows="8" aria-label="Kode Apps Script" spellcheck="false"></textarea>
+     <p class="hint">Kode ini berisi kode rahasia khusus server game ini. Jangan dibagikan di grup.</p>
+    </div>
+    <form id="sheetForm" class="grid">
+     <label>URL aplikasi web Apps Script<input name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+     <label>Link Google Sheet (untuk tombol Buka Sheet)<input name="link" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></label>
+     <div class="row"><button type="submit" class="btn">Simpan dan tes</button><button type="button" class="btn ghost" id="sheetPush">Kirim sekarang</button><button type="button" class="btn ghost" id="sheetPull">Ambil ubahan stok</button></div>
+    </form>
+    <p class="sheet-status" id="sheetStatus" role="status"></p>
+   </div>
+   <div class="card">
+    <h2>Isi Sheet</h2>
+    <ul class="hint-list">
+     <li><b>Stok Hadiah</b>: sisa stok, jumlah keluar, kelas. Untuk mengubah stok dari Sheet, isi kolom pink <b>Ubah stok ke</b>. Server membaca kolom itu tiap ±90 detik, menerapkan stok baru, lalu mengosongkannya.</li>
+     <li><b>Laporan Main</b>: setiap main resmi (kode, waktu, no. pesanan, belanja, cara main, poin, gol, hadiah, diserahkan).</li>
+     <li><b>Ringkasan</b>: total main, hadiah per kelas, sisa stok. Cocok dipantau atasan.</li>
+    </ul>
+    <p class="hint">Sheet diperbarui otomatis beberapa detik setelah main resmi atau perubahan di panel ini. Main demo tidak dikirim.</p>
+   </div>
   </section>
  </div>
 </main>
 <template id="prizeRow">
  <tr>
   <td><div class="cell-img"><img alt="" width="48" height="48"><select data-f="image" aria-label="Gambar hadiah"></select></div></td>
-  <td><div class="cell-name"><input data-f="name" maxlength="60" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></div></td>
-  <td><select data-f="kind" aria-label="Jenis hadiah"><option value="voucher">Voucher</option><option value="product">Produk</option></select></td>
-  <td><input data-f="minGoals" type="number" min="0" max="5" aria-label="Minimal gol"></td>
+  <td><div class="cell-name"><input data-f="name" maxlength="70" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></div></td>
+  <td><select data-f="tier" aria-label="Kelas hadiah"><option value="utama">Utama</option><option value="spesial">Spesial</option><option value="hiburan">Hiburan</option></select></td>
+  <td><select data-f="kind" aria-label="Jenis hadiah"><option value="product">Produk</option><option value="voucher">Voucher</option></select></td>
   <td><input data-f="stock" type="number" min="0" max="99999" aria-label="Stok"></td>
   <td data-f="given"></td>
   <td><input data-f="active" type="checkbox" aria-label="Hadiah aktif"></td>

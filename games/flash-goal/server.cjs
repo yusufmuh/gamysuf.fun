@@ -12,12 +12,13 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {promisify}=require('node:util');
 const {Engine,MemoryStore,defaultState,validateState,VERSION,fail}=require('./core/engine.cjs');
+const {SheetSync}=require('./sheet.cjs');
 
 const scrypt=promisify(crypto.scrypt);
 const PUBLIC=path.join(__dirname,'public');
 const TYPES={
  '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8',
- '.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'
+ '.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.glb':'model/gltf-binary','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'
 };
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 const STATIC=/^\/(?:css|js|assets)\/[A-Za-z0-9_./-]+$/;
@@ -64,9 +65,11 @@ function readJson(req,limit=256*1024){
  });
 }
 
-async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host='127.0.0.1',cloud=null,rng,now}={}){
+async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host='127.0.0.1',cloud=null,rng,now,fetchImpl,sheetOptions={}}={}){
  const clock=typeof now==='function'?now:()=>Date.now();
  const engine=new Engine(new FileStore(dataDir),{rng,now:clock});
+ /* Sheet hanya untuk mesin resmi; mesin demo pengunjung tidak pernah menulis. */
+ const sheet=new SheetSync({dir:dataDir,engine,now:clock,...(fetchImpl?{fetchImpl}:{}),...sheetOptions});
  const authFile=path.join(dataDir,'auth.json');
  /* PIN awal 1234 hanya untuk uji lokal tanpa hub. Di cloud, hub selalu
     menulis auth.json dari ADMIN_PIN (atau rahasia acak bila kosong). */
@@ -108,7 +111,8 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     if(req.method==='GET'||req.method==='HEAD'){
      if(route==='/api/health')return send(200,{ok:true,game:'flash-goal',version:VERSION});
      if(route==='/api/state'){const isStaff=staff(req);return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff});}
-     if(route==='/api/admin/state'){requireStaff(req);return send(200,engine.adminView());}
+     if(route==='/api/admin/state'){requireStaff(req);return send(200,{...engine.adminView(),sheet:sheet.status()});}
+     if(route==='/api/admin/sheet/script'){requireStaff(req);return send(200,sheet.script(),{'Content-Type':'text/plain; charset=utf-8'});}
      if(route==='/api/admin/export.csv'){
       requireStaff(req);
       const stamp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(clock());
@@ -138,19 +142,26 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     if(route==='/api/start'){
      const official=body.official===true;
      if(official&&!staff(req))throw fail('Main resmi hanya dari perangkat petugas yang sudah login.',403);
-     return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,order:body.order}));
+     return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,order:body.order,auto:body.auto===true}));
     }
     /* Satu tendangan; tendangan terakhir mengembalikan hasil dan hadiah. */
     if(route==='/api/play'){
      const isStaff=staff(req);
      const target=isStaff&&engine.sessions.has(body.sessionId)?engine:engineFor(req);
-     return send(200,target.shoot(body.requestId,body.sessionId,body.aim||{}));
+     const reply=target.shoot(body.requestId,body.sessionId,body.aim||{});
+     if(target===engine&&reply.result?.official)sheet.schedule();
+     return send(200,reply);
     }
     if(route.startsWith('/api/admin/')){
      requireStaff(req);
-     if(route==='/api/admin/settings')return send(200,engine.updateSettings(body));
-     if(route==='/api/admin/prizes')return send(200,engine.updatePrizes(body.prizes));
-     if(route==='/api/admin/handed')return send(200,engine.markHanded(body.id,body.handed!==false));
+     const changed=view=>{sheet.schedule();return send(200,{...view,sheet:sheet.status()});};
+     if(route==='/api/admin/settings')return changed(engine.updateSettings(body));
+     if(route==='/api/admin/prizes')return changed(engine.updatePrizes(body.prizes));
+     if(route==='/api/admin/handed')return changed(engine.markHanded(body.id,body.handed!==false));
+     if(route==='/api/admin/sheet')return send(200,{sheet:sheet.configure(body)});
+     if(route==='/api/admin/sheet/test')return send(200,{...await sheet.test(),sheet:sheet.status()});
+     if(route==='/api/admin/sheet/push'){await sheet.push();return send(200,{sheet:sheet.status()});}
+     if(route==='/api/admin/sheet/pull'){const pulled=await sheet.pull();return send(200,{...pulled,...engine.adminView(),sheet:sheet.status()});}
     }
     throw fail('Rute tidak ditemukan.',404);
    }
@@ -175,7 +186,7 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,resolve);});
  const address=server.address();
  const origin=typeof address==='object'&&address?`http://127.0.0.1:${address.port}`:undefined;
- return {server,engine,origin,async close(){await new Promise(resolve=>server.close(resolve));}};
+ return {server,engine,sheet,origin,async close(){sheet.close();await new Promise(resolve=>server.close(resolve));}};
 }
 
 module.exports={createApp,FileStore};

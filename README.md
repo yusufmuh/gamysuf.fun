@@ -11,9 +11,9 @@ Satu dashboard interaktif untuk delapan game Bpedia, terbaru BIPY FLASH GOAL! (a
 | Game 5 · Bipy Grand Line Desire (14 kartu BP06, 7 menu × Zoro/Sanji) | `/g/heart/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 7 · Bipy Domain Clash (13 Bipy; sekali klik atau sentuh; dua arena tanpa kartu) | `/g/domain/` | Trademark Market × JKTGO · 5–8 Nov 2026 |
 | Game 8 · Bipy Grand Line (Bipy Sling!, Roulette Fanservice, Pilih Momenmu) | `/g/sling/` | Demo online Bpedia |
-| Game 9 · BIPY FLASH GOAL! (adu penalti 3D, zona FLASH, voucher belanja) | `/g/flash-goal/` | Bpedia × BSI FLASH 2027 · 10 & 16 Des 2026 |
+| Game 9 · BIPY FLASH GOAL! (adu penalti 3D, Tap otomatis atau Manual, pasti dapat hadiah) | `/g/flash-goal/` | Bpedia × BSI FLASH 2027 · 10 & 16 Des 2026 |
 
-BIPY FLASH GOAL!: tiga tendangan penalti futsal; tendang ke zona FLASH yang sedang menyala dan bola pasti masuk. Main resmi di booth hanya dari perangkat petugas yang login, untuk pesanan aplikasi Bpedia minimal Rp50.000 yang dibayar non-COD (nomor pesanan sekali pakai). Panel petugas: `/g/flash-goal/admin.html` (PIN = `ADMIN_PIN`), berisi mode resmi, hadiah dan stok, riwayat, serta CSV. Detail: [RELEASE-1.15.0.md](docs/RELEASE-1.15.0.md).
+BIPY FLASH GOAL!: adu penalti futsal 3D bersama Bipy penendang dan Bipy kiper di stadion penuh penonton. 3 nyawa = 3 tendangan, setiap pemain pasti dapat hadiah Bipy Grand Line, dan poin tinggi memperbesar peluang Hadiah Utama. Dua cara main: Tap otomatis (Bipy menendang sendiri) atau Manual (bidik sendiri, zona FLASH = pasti gol). Main resmi di booth hanya dari perangkat petugas yang login, untuk pesanan aplikasi Bpedia minimal Rp50.000 yang dibayar non-COD (nomor pesanan sekali pakai). Panel petugas: `/g/flash-goal/admin.html` (PIN = `ADMIN_PIN`): ringkasan, pengaturan dan peluang, hadiah dan stok, laporan + CSV, serta sinkron Google Sheet untuk atasan. Detail: [RELEASE-1.15.0.md](docs/RELEASE-1.15.0.md).
 
 Game 8 menyertakan QR aplikasi Bpedia dan panduan registrasi, foto cosplay Zoro @limcosfit dan Sanji @gelardino99, serta 34 kartu album. Mode publik terpisah per pengunjung dan tidak membuka admin booth lokal. Detail implementasi, pemeriksaan dan status publikasi: [RELEASE-1.14.0.md](docs/RELEASE-1.14.0.md).
 

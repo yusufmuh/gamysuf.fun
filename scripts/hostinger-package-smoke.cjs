@@ -28,6 +28,11 @@ async function main(){
   for(const id of ['gojo','geto','yuji','megumi','nobara','sukuna','yuta','maki','toge','panda','nanami','toji','kenjaku']){const response=await get('/g/domain/assets/models/'+id+'.glb');assert.match(response.headers.get('content-type'),/model\/gltf-binary/);const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.readUInt32LE(0),0x46546c67);}
   for(const file of ['bpedia-owner-bgm.mp3','bpedia-owner-jingle.mp3','bpedia-owner-intro.mp3']){const response=await get('/g/domain/assets/audio/'+file,{Range:'bytes=0-255'});assert.equal(response.status,206);assert.equal((await response.arrayBuffer()).byteLength,256);}
   checks.push('Domain demo catalog, 13 embedded GLB actors and owner audio ranges survive packaging');
+  const goal=await (await get('/g/flash-goal/api/state')).json();assert.equal(goal.version,'2.0.0');assert.equal(goal.prizes.length,20);assert.equal(goal.settings.mode,'demo');
+  {const model=await get('/g/flash-goal/assets/models/bipy.glb');assert.match(model.headers.get('content-type'),/model\/gltf-binary/);assert.equal(Buffer.from(await model.arrayBuffer()).readUInt32LE(0),0x46546c67);}
+  for(const file of ['assets/voice/mc-ayo.mp3','assets/voice/prize-bundling.mp3','assets/audio/bpedia-festival-bgm.mp3','assets/ui/heart.svg','js/vendor/three.min.js'])assert.ok((await (await get('/g/flash-goal/'+file)).arrayBuffer()).byteLength>0);
+  assert.equal((await fetch(hub.origin+'/g/flash-goal/api/admin/sheet/script')).status,401);
+  checks.push('Flash Goal 2.0 catalog, Bipy GLB, voices, music and locked Sheet script survive packaging');
   const html=await (await get('/g/heart/')).text();assert.ok(html.includes('Grand Line'));assert.ok(!html.includes('id="prepDialog"'));
   assert.ok((await (await get('/g/heart/css/game.css')).text()).includes('/g/heart/assets/fonts/'));
   const poster=await get('/g/heart/assets/video/grand-line-promo-poster.webp');assert.match(poster.headers.get('content-type'),/image\/webp/);assert.equal((await poster.arrayBuffer()).byteLength,32102);

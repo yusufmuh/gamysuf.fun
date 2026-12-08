@@ -47,8 +47,49 @@ td{padding:8px;border-bottom:1px solid #ffffff12;vertical-align:middle}
 .prizes td img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#fff;flex:none}
 .cell-name{display:grid;gap:6px;min-width:240px}
 .grid>label,.grid>fieldset{min-width:0}
-.grid select{width:100%;max-width:100%}
+.grid select,.grid input:not([type=checkbox]):not([type=radio]){width:100%;max-width:100%;min-width:0}
+.grid>.row{grid-column:1/-1}
 .prizes input[type=number]{width:84px}
 .history td:first-child{font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .empty{color:var(--muted);text-align:center;padding:20px}
-@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Tab */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:16px;background:#060b28;border:1px solid var(--line);scrollbar-width:none}
+.tabs [role=tab]{flex:none;min-height:42px;padding:8px 16px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs [role=tab][aria-selected=true]{background:var(--pink);color:#fff}
+.tabs [role=tab]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabpanel{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.tabpanel>*{min-width:0}
+.btn[hidden]{display:none}
+.tabpanel[hidden]{display:none}
+.notice{min-height:1.4em;margin:-6px 0 -6px;color:var(--gold);font-weight:700}
+.notice:empty{display:none}
+.row.tight{margin-top:0}
+.row.tight input{min-width:200px}
+/* Ringkasan per kelas */
+.tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tier-box{display:grid;gap:4px;padding:14px;border-radius:16px;background:#060b28;border:1px solid var(--line);border-top:4px solid var(--sky)}
+.tier-box.utama{border-top-color:var(--gold)}.tier-box.spesial{border-top-color:#ff4f8b}
+.tier-box b{font-size:15px}
+.tier-box span{font-size:13px;color:var(--muted)}
+.tier-box .empty-stock{color:#ffb4c0;font-weight:700}
+/* Peluang */
+.odds-set{grid-column:1/-1;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.odds-set legend{font-size:12.5px;font-weight:700;padding:0 4px}
+.odds-grid{display:grid;grid-template-columns:90px minmax(0,110px) minmax(0,110px);justify-content:start;gap:8px 12px;align-items:center;margin-top:10px;font-size:12.5px}
+.odds-grid b{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tier-dot{display:flex;align-items:center;gap:8px;font-weight:700}
+.tier-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sky)}
+.tier-dot.utama::before{background:var(--gold)}.tier-dot.spesial::before{background:#ff4f8b}
+.preview{max-width:460px}
+.preview td{font-variant-numeric:tabular-nums}
+/* Google Sheet */
+.steps{margin:6px 0 14px;padding-left:20px;display:grid;gap:6px;color:#e4e9ff}
+.steps code{padding:1px 5px;border-radius:6px;background:#060b28}
+.script-box{display:grid;gap:8px;margin-bottom:14px;padding:12px;border-radius:14px;background:#060b28;border:1px solid var(--line)}
+.script-box textarea{width:100%;min-height:150px;padding:10px;border-radius:10px;border:1px solid #ffffff30;background:#03061a;color:#cfe0ff;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.sheet-status{margin:12px 0 0;font-weight:700;color:var(--muted)}
+.sheet-status.ok{color:#7ee2a8}.sheet-status.bad{color:#ffb4c0}
+.hint-list{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:13px}
+.hint-list b{color:var(--ink)}
+.prizes select[data-f=tier],.prizes select[data-f=kind]{min-width:110px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-grid{grid-template-columns:1fr}.row.tight input{min-width:0;flex:1}}
