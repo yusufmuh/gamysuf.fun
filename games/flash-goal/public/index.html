@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BIPY FLASH GOAL! 3.0 · Bpedia × BSI FLASH 2027</title>
+<meta name="description" content="Adu penalti futsal 3D ala PES/FIFA bersama Bipy di booth Bpedia × BSI FLASH 2027. Tiga nyawa, pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama!">
+<meta name="theme-color" content="#0a1440">
+<link rel="icon" href="/assets/bipy/bipy-star.webp">
+<link rel="preload" href="/assets/fonts/Anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/game.css?v=3.0.0">
+<script type="module" src="/js/main.js?v=3.0.0"></script>
+</head>
+<body>
+<div class="app" id="app" data-state="loading">
+ <canvas id="arena" class="arena" aria-label="Stadion futsal 3D Bpedia × BSI FLASH 2027: Bipy penendang, Bipy kiper, gawang, Jumbotron dan penonton"></canvas>
+ <div class="fallback" id="fallback" hidden>
+  <p>Tampilan 3D belum bisa dibuka di perangkat ini. Coba browser Chrome atau Safari versi terbaru.</p>
+ </div>
+
+ <!-- Pembuka sinematik broadcast: video stadion + Bpedia × BSI FLASH 2027 -->
+ <div class="cinema" id="cinema" hidden>
+  <video id="cinemaVideo" class="cinema-video" src="/assets/video/flash-goal-intro.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+  <div class="cinema-bar top"></div><div class="cinema-bar bottom"></div>
+  <div class="cinema-lockup">
+   <img class="cinema-bpedia" src="/assets/brand/bpedia-white.webp" alt="Bpedia" width="208" height="72">
+   <span class="cinema-x">×</span>
+   <span class="cinema-flash">BSI FLASH <b>2027</b></span>
+  </div>
+  <p class="cinema-tag">Festival &amp; Liga Antar Sekolah · #UnleashYourPotential</p>
+  <h1 class="cinema-title"><span>BIPY</span> <em>FLASH</em> <span>GOAL!</span></h1>
+  <i class="cinema-bolt" aria-hidden="true"></i>
+  <button type="button" class="cinema-skip" id="cinemaSkip">Lewati</button>
+ </div>
+
+ <header class="hud" id="hud" hidden>
+  <div class="hud-brand"><img src="/assets/brand/bpedia-white.webp" alt="Bpedia" width="104" height="36"><span>× BSI FLASH 2027</span></div>
+  <div class="scoreboard" role="status" aria-live="polite">
+   <div class="lives"><span class="score-label">NYAWA</span><ol id="lives" aria-label="Sisa nyawa"></ol></div>
+   <div class="shot-track"><span class="score-label">TENDANGAN</span><ol id="shotDots" aria-label="Status tendangan"></ol></div>
+   <div class="points"><span class="score-label">POIN</span><b id="scorePoints">0</b></div>
+  </div>
+  <div class="hud-side">
+   <span class="mode-badge" id="modeBadge">DEMO</span>
+   <span class="chance-chip" id="chanceChip" title="Peluang Hadiah Utama dari poin saat ini">Peluang Utama <b id="chanceUtama">3%</b></span>
+  </div>
+ </header>
+
+ <div class="banner" id="banner" aria-live="assertive" hidden><b id="bannerTitle"></b><small id="bannerText"></small><strong class="banner-points" id="bannerPoints"></strong></div>
+
+ <div class="aimbar" id="aimbar" hidden>
+  <p id="aimHint">Tahan di gawang untuk membidik &amp; isi tenaga, lepas untuk menendang. Zona <b>FLASH</b> = pasti gol!</p>
+  <div class="power" aria-hidden="true"><span>Tenaga</span><i><em id="powerFill"></em></i></div>
+ </div>
+
+ <div class="tapbar" id="tapbar" hidden>
+  <button type="button" class="tap-btn" id="tapKick"><span>TAP TENDANG!</span><small id="tapHint">Bipy menendang otomatis</small></button>
+ </div>
+
+ <section class="panel intro" id="intro" aria-labelledby="introTitle" hidden>
+  <div class="intro-art"><img src="/assets/bipy/bipy-champion.webp" alt="Bipy berjaket juara siap menendang bola" width="449" height="720"></div>
+  <div class="intro-body">
+   <p class="eyebrow">Bpedia × BSI FLASH 2027 · Booth Bpedia BSD</p>
+   <h1 id="introTitle" class="title">BIPY <span>FLASH</span> GOAL!</h1>
+   <p class="lead"><b>3 nyawa = 3 tendangan.</b> Semua pemain <b>100% pasti dapat hadiah</b>. Makin tinggi poinmu, makin besar peluang <b>Hadiah Utama</b>!</p>
+   <ul class="point-rules" aria-label="Poin per tendangan">
+    <li><b>+1.000</b><span>Gol</span></li>
+    <li class="hot"><b>+2.000</b><span>FLASH GOAL</span></li>
+    <li><b>+200</b><span>Kena tiang</span></li>
+    <li><b>+100</b><span>Ditangkap kiper</span></li>
+   </ul>
+   <fieldset class="modes">
+    <legend>Pilih cara main</legend>
+    <label class="mode-card"><input type="radio" name="mode" value="auto" checked><span><b>Tap otomatis (Gacha)</b><small>Sekali tap, Bipy langsung berlari dan menendang sendiri!</small></span></label>
+    <label class="mode-card"><input type="radio" name="mode" value="manual"><span><b>Manual (Arahkan)</b><small>Bidik sendiri ke gawang. Incar zona petir FLASH = pasti gol!</small></span></label>
+   </fieldset>
+   <div class="actions">
+    <button type="button" class="btn btn-primary" id="playDemo">Main sekarang</button>
+    <button type="button" class="btn btn-ghost" id="showPrizes" aria-expanded="false" aria-controls="prizeBox">Lihat hadiah</button>
+   </div>
+   <p class="note" id="introNote">Main online selalu demo. Hadiah asli hanya di booth Bpedia setelah belanja minimal Rp50.000 di aplikasi Bpedia dengan pembayaran non-COD.</p>
+
+   <form class="official" id="officialForm" hidden novalidate>
+    <h2>Main resmi di booth</h2>
+    <p>Verifikasi pesanan di aplikasi Bpedia pemain (wajib non-COD) sebelum mulai.</p>
+    <label>Nomor pesanan<input id="orderNumber" name="order" autocomplete="off" inputmode="text" maxlength="40" required placeholder="Contoh: BP-2612-0001"></label>
+    <label>Total belanja (Rp)<input id="orderAmount" name="amount" inputmode="numeric" pattern="[0-9.]*" maxlength="12" required placeholder="50.000"></label>
+    <label class="check"><input type="checkbox" id="orderNonCod" required><span>Pembayaran <b>non-COD</b> (QRIS, e-wallet, transfer/VA). Pesanan COD tidak berhak main.</span></label>
+    <p class="form-error" id="officialError" role="alert"></p>
+    <div class="actions"><button type="submit" class="btn btn-primary">Mulai main resmi</button><a class="btn btn-ghost" href="/admin.html">Panel petugas</a></div>
+   </form>
+  </div>
+
+  <aside class="prize-box" id="prizeBox" hidden aria-label="Hadiah booth">
+   <h2>Hadiah di booth</h2>
+   <div id="prizeList" class="prize-tiers"></div>
+   <div class="qr"><img src="/assets/brand/bpedia-app-qr.png" alt="QR unduh aplikasi Bpedia" width="120" height="120"><p><b>Belum punya aplikasinya?</b> Scan QR untuk unduh &amp; daftar Bpedia, dapatkan produk gratis, lalu belanja min. Rp50.000 non-COD.</p></div>
+  </aside>
+ </section>
+
+ <section class="panel result" id="result" aria-labelledby="resultTitle" hidden>
+  <p class="eyebrow" id="resultEyebrow">Hasil adu penalti</p>
+  <h2 id="resultTitle" class="title"></h2>
+  <p class="result-sub" id="resultSub"></p>
+  <div class="odds" id="odds" aria-label="Peluang kelas hadiah dari poinmu">
+   <div class="odd utama"><span>Utama</span><i><em id="oddUtama"></em></i><b id="oddUtamaText"></b></div>
+   <div class="odd spesial"><span>Spesial</span><i><em id="oddSpesial"></em></i><b id="oddSpesialText"></b></div>
+   <div class="odd hiburan"><span>Hiburan</span><i><em id="oddHiburan"></em></i><b id="oddHiburanText"></b></div>
+  </div>
+  <article class="prize-card" id="prizeCard" data-tier="hiburan">
+   <img id="prizeImage" src="/assets/products/voucher-25.webp" alt="" width="560" height="560">
+   <div>
+    <span class="tier-badge" id="prizeTier">Mengundi…</span>
+    <h3 id="prizeName">Mengundi hadiah…</h3>
+    <p id="prizeDetail"></p>
+    <div class="voucher-pill" id="voucherPill" hidden><b id="voucherCodeText"></b><small id="voucherMinText"></small></div>
+   </div>
+  </article>
+  <div class="code-box" id="codeBox"><span>Kode</span><b id="resultCode"></b></div>
+  <p class="note" id="resultNote"></p>
+  <div class="actions"><button type="button" class="btn btn-primary" id="playAgain">Main lagi</button></div>
+ </section>
+
+ <p class="toast" id="toast" role="alert" hidden></p>
+</div>
+</body>
+</html>

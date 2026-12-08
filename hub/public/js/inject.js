@@ -6,11 +6,11 @@
  window.__gamysufInjected=true;
  const game=document.currentScript?.dataset.game||'';
  if(game==='sling'&&new URLSearchParams(location.search).get('android')==='1')return;
- const builtin=['spin','nyapit','drop','gacha','heart','domain','sling'].includes(game);
+ const builtin=['spin','nyapit','drop','gacha','heart','domain','sling','flash-goal'].includes(game);
  const RESULT=/\/api\/(?:play|spin|bonus|fanservice|game\/claim)$/;
  const nativeFetch=window.fetch.bind(window);
  const avatarFiles={wave:'wave',peek:'explorer',wink:'star',bag:'collector',stand:'stand',heart:'champion'};
- const names={spin:'Spin Wheels',nyapit:'Nyapit Bareng Bpedia',drop:'Bipy Beauty Drop',gacha:'Bipy Gacha Pop',heart:'Bipy Grand Line Desire',domain:'Bipy Domain Clash',sling:'Bipy Bloom Festival'};
+ const names={spin:'Spin Wheels',nyapit:'Nyapit Bareng Bpedia',drop:'Bipy Beauty Drop',gacha:'Bipy Gacha Pop',heart:'Bipy Grand Line Desire',domain:'Bipy Domain Clash',sling:'Bipy Bloom Festival','flash-goal':'BIPY FLASH GOAL!'};
  const icons={back:'<path d="m14 6-6 6 6 6"/>',forward:'<path d="m10 6 6 6-6 6"/>',camera:'<path d="M8 5h8l2 3h3v12H3V8h3Z"/><circle cx="12" cy="13" r="4"/>',menu:'<path d="M5 6h14M5 12h14M5 18h14"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',screen:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',sound:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
  const svg=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||icons.menu}</svg>`;
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,6 +41,7 @@
  function guide(){
   const rows={heart:[['Pilih pesona','Pilih Zoro atau Sanji, lalu Gacha Booster atau kartumu sendiri.'],['Buka langsung','Kartu dibuka dengan setelan aman tanpa sentuhan dan tanpa dokumentasi.'],['Demo atau resmi','Gunakan Main tercatat bersama petugas untuk mendapat tiket booth HP-.']],spin:[['Masuk arena','Klik roda, lalu tekan tombol Putar roda.'],['Putar','Gunakan tombol utama atau Spasi saat arena aktif.'],['Kembali','Gunakan tombol tutup arena untuk kembali ke halaman game.']],nyapit:[['Mulai','Tekan Main, lalu masukkan koin di layar.'],['Bidik','Geser atau sentuh arena. Di keyboard, gunakan panah kiri/kanan.'],['Capit','Tekan tombol Capit atau Spasi. Tunggu sampai hasil tampil.']],drop:[['Pilih misi','Pilih Beauty Drop atau Gacha Fanservice.'],['Jatuhkan kapsul','Tekan DROP atau Spasi saat papan siap.'],['Fanservice','Pilih cosplayer, lalu ikuti pilihan misi di layar.']],gacha:[['Gacha','Tekan GACHA!, sentuh mesin, atau Spasi. Satu tap saja.'],['Kartu hasil','Tunjukkan kode GP- ke petugas booth. Kartu menutup otomatis untuk pemain berikutnya.'],['Pintasan','N isi nama, M senyap, F layar penuh, Esc tutup kartu.']]};
   rows.sling=[['Pilih petualangan','Bipy Sling!, Roulette Fanservice atau Pilih Momenmu.'],['Ketapel','Tarik Bipy, bidik dan lepas; tiga amunisi. Bidikan otomatis tersedia di Pengaturan.'],['Momen','Pilih Zoro atau Sanji, lalu putar kartu atau pilih aktivitas. Main dicatat otomatis; Demo tidak memakai stok resmi.']];
+  rows['flash-goal']=[['Dua cara main','Tap Otomatis (gacha sekali tap) atau Manual (bidik gawang, tahan tenaga, lepas untuk menendang).'],['3 nyawa pasti hadiah','Setiap pemain mendapat 3 tendangan. Incar zona petir FLASH untuk +2.000 poin agar peluang Hadiah Utama makin besar.'],['Syarat booth BSI','Belanja minimal Rp50.000 di aplikasi Bpedia wajib non-COD. Main online selalu demo.']];
   openPanel('Cara main & kontrol',`<p class="gmy-intro">${esc(names[game]||'Ikuti petunjuk di dalam game.')}</p><dl class="gmy-controls">${(rows[game]||[]).map(([title,desc])=>`<dt>${title}</dt><dd>${desc}</dd>`).join('')}</dl><p class="gmy-note">Mode online memakai hadiah digital. Tema, suara, screenshot, dan profil tersedia di game bar.</p>`);
  }
  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Browser ini belum mendukung layar penuh. Gunakan mode layar penuh browser.');}catch{toast('Layar penuh belum tersedia di browser ini.');}}

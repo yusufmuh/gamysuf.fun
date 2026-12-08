@@ -1,8 +1,8 @@
-> **Web Sling 9.4 / portal1.26:** status, perubahan dan bukti rilis di [RELEASE-1.26.0](docs/RELEASE-1.26.0.md). Kebutuhan APK dibatalkan pengguna.
+> **BIPY FLASH GOAL! 3.0 / Portal 1.27.0 (8 Desember 2026):** status, fitur dan bukti rilis di [RELEASE-1.27.0](docs/RELEASE-1.27.0.md). Game 9 `/g/flash-goal/` hadir untuk booth **Bpedia × BSI FLASH 2027** di atas basis LIVE 1.26.1 / Sling 9.4.1.
 
-# Gamysuf Arcade 1.14.0
+# Gamysuf Arcade 1.27.0
 
-Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line dengan ketapel, roulette, dan pilihan momen, berjalan di cloud (Hostinger Node.js):
+Satu dashboard interaktif untuk delapan game Bpedia, termasuk **BIPY FLASH GOAL! 3.0** (adu penalti futsal 3D) dan Bipy Bloom Festival, berjalan di cloud (Hostinger Node.js):
 
 | Game | Alamat | Event |
 |---|---|---|
@@ -12,7 +12,8 @@ Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line deng
 | Game 4 · Bipy Gacha Pop (gacha satu tap, 20 hadiah / 497 kapsul awal) | `/g/gacha/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 5 · Bipy Grand Line Desire (14 kartu BP06, 7 menu × Zoro/Sanji) | `/g/heart/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 7 · Bipy Domain Clash (13 Bipy; sekali klik atau sentuh; dua arena tanpa kartu) | `/g/domain/` | Trademark Market × JKTGO · 5–8 Nov 2026 |
-| Game 8 · Bipy Grand Line (Bipy Sling!, Roulette Fanservice, Pilih Momenmu) | `/g/sling/` | Demo online Bpedia |
+| Game 8 · Bipy Bloom Festival (Bipy Sling!, Roulette Fanservice, Pilih Momenmu) | `/g/sling/` | Petualangan Bpedia |
+| Game 9 · **BIPY FLASH GOAL! 3.0** (Adu Penalti 3D PES/FIFA · Tap Otomatis & Manual · 3 Nyawa Pasti Hadiah) | `/g/flash-goal/` | **Bpedia × BSI FLASH 2027** (BSD 10 & 16 Des 2026) |
 
 Game 8 menyertakan QR aplikasi Bpedia dan panduan registrasi, foto cosplay Zoro @limcosfit dan Sanji @gelardino99, serta 34 kartu album. Mode publik terpisah per pengunjung dan tidak membuka admin booth lokal. Detail implementasi, pemeriksaan dan status publikasi: [RELEASE-1.14.0.md](docs/RELEASE-1.14.0.md).
 

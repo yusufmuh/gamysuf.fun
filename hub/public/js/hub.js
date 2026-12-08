@@ -91,6 +91,7 @@
   if(event){
    $('newArenaKicker').textContent=`${event.title} · ${event.dates}`.toUpperCase();
    $('newArenaText').textContent=event.teaser||event.headline;
+   const img=$('newArena').querySelector('img');if(img&&event.logo)img.src=event.logo;
   }
   const list=games().filter(game=>game.cover);
   $('cabinetScreen').innerHTML=list.map((game,index)=>`<img src="${esc(game.cover)}" alt="Cuplikan ${esc(game.title)}" data-index="${index}" loading="${index?'lazy':'eager'}">`).join('');
@@ -156,7 +157,7 @@
    ${event.cosplay?`<p class="event-ribbon">${svg(SPARKLE)}<span>${esc(event.cosplay)}</span>${svg(SPARKLE)}</p>`:''}
    <div class="event-games">${panels}</div>
    <footer class="event-foot">
-    ${event.page?`<a class="event-page-link" href="${esc(event.page)}">${event.id==='trademark-2026'?'Jelajahi dua aktivitas Bipy':'Jadwal cosplayer &amp; cara dapat tiket booth'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>`:''}
+    ${event.page?`<a class="event-page-link" href="${esc(event.page)}">${event.id==='bsi-flash-2027'?'Main BIPY FLASH GOAL! &amp; syarat booth BSI':event.id==='trademark-2026'?'Jelajahi dua aktivitas Bipy':'Jadwal cosplayer &amp; cara dapat tiket booth'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>`:''}
     ${staff.length?`<p class="event-staff"><span>Untuk petugas booth</span>${staff.map(game=>`<a href="${esc(game.staffUrl)}">Dashboard ${esc(EV.shortTitle(game.title))}</a>`).join('')}</p>`:''}
    </footer>
   </div>`;

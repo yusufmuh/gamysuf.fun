@@ -52,7 +52,7 @@ test('Domain mounted gameplay records album while visitor results and real stock
  const page=await call(hub,'/g/domain/');assert.equal(page.status,200);assert.ok(page.text.includes('/hub/js/inject.js'));
  const studio=await call(hub,'/studio');assert.equal(studio.status,200);assert.match(studio.text,/href="\/g\/domain\/admin.html"/);assert.match(studio.text,/href="\/g\/domain\/"/);assert.match(studio.text,/staff-number">07</);
  const catalog=(await call(hub,'/hub-api/catalog')).json;
- assert.equal(catalog.totals.cards,125+catalog.games.find(game=>game.slug==='sling').cards);
+ assert.equal(catalog.totals.cards,125+catalog.games.find(game=>game.slug==='sling').cards+catalog.games.find(game=>game.slug==='flash-goal').cards);
  assert.equal(catalog.games.find(game=>game.slug==='domain').url,'/g/domain/');
  const played=await call(hub,'/g/domain/api/play',{body:{requestId:'domain-hub-001',activity:'infinity',controlMode:'auto',rewardTrack:'fanservice',character:'gojo',comfort:'no-touch'}});
  assert.equal(played.status,200);assert.equal(played.json.demo,true);

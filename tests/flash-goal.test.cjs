@@ -1,0 +1,196 @@
+'use strict';
+
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const http=require('node:http');
+const {unzipSync}=require('fflate');
+const {Engine,MemoryStore,defaultState,defaultPrizes,VERSION,DEFAULT_SHEET_LINK}=require('../games/flash-goal/core/engine.cjs');
+const {SheetSync}=require('../games/flash-goal/sheet.cjs');
+const {createApp}=require('../games/flash-goal/server.cjs');
+const {createHub}=require('../hub/server.cjs');
+
+function seqRng(values){
+ let i=0;
+ return ()=>values[i++%values.length];
+}
+
+function call(port,route,{method='GET',body,cookie='',origin=`http://127.0.0.1:${port}`,client='web',host=`127.0.0.1:${port}`,headers:extra={}}={}){
+ const payload=body===undefined?null:JSON.stringify(body);
+ const headers={host,...extra};
+ if(cookie)headers.cookie=cookie;
+ if(payload){
+  Object.assign(headers,{'content-type':'application/json','content-length':Buffer.byteLength(payload),origin});
+  if(client)headers['x-flashgoal-client']=client;
+ }
+ return new Promise((resolve,reject)=>{
+  const req=http.request({host:'127.0.0.1',port,path:route,method,headers},res=>{
+   const chunks=[];res.on('data',chunk=>chunks.push(chunk));
+   res.on('end',()=>{const bytes=Buffer.concat(chunks);const text=bytes.toString('utf8');let json;try{json=JSON.parse(text);}catch{}resolve({status:res.statusCode,headers:res.headers,bytes,text,json});});
+  });
+  req.on('error',reject);
+  if(payload)req.write(payload);
+  req.end();
+ });
+}
+
+test('katalog bawaan persis 8 hadiah Game 8 (tanpa gacha fanservice) lengkap kode voucher',()=>{
+ const prizes=defaultPrizes();
+ assert.equal(prizes.length,8);
+ const ids=prizes.map(p=>p.id);
+ assert.deepEqual(ids,['voucher-500k','voucher-100k','voucher-50','kuas-hello-kitty','kuas-doraemon','voucher-25','saput-mickey','animate-lip-serum']);
+ assert.equal(prizes.find(p=>p.id==='voucher-500k').voucherCode,'BAHAGIA500');
+ assert.equal(prizes.find(p=>p.id==='voucher-100k').voucherCode,'BAHAGIA100');
+ assert.equal(prizes.find(p=>p.id==='voucher-50').voucherCode,'BIPY50');
+ assert.equal(prizes.find(p=>p.id==='voucher-25').voucherCode,'BIPY25');
+ assert.ok(!prizes.some(p=>/fanservice|zoro|sanji|hug|vow|cinderella/i.test(`${p.id} ${p.name}`)));
+});
+
+test('3 nyawa pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama',()=>{
+ const engine=new Engine(new MemoryStore(),{rng:seqRng([0.1,0.4,0.8,0.2,0.7,0.3,0.9,0.5,0.25,0.65])});
+ const low=engine.chances(0);
+ const mid=engine.chances(3000);
+ const high=engine.chances(6000);
+ assert.ok(high.utama>mid.utama&&mid.utama>low.utama,'peluang utama naik seiring poin');
+ assert.equal(Math.round(low.utama+low.spesial+low.hiburan),100);
+ assert.equal(Math.round(high.utama+high.spesial+high.hiburan),100);
+
+ // 3 tendangan melenceng (0 poin) tetap dapat hadiah!
+ const s=engine.start('req-zero-0001',{auto:false});
+ assert.equal(s.lives,3);
+ let last;
+ for(let i=0;i<3;i++){
+  last=engine.shoot(`req-zero-shot-${i}`,s.sessionId,{x:1.5,y:1.5,power:0.5,flashMs:100});
+ }
+ assert.equal(last.done,true);
+ assert.equal(last.points,0);
+ assert.ok(last.result.prize,'poin 0 tetap pasti dapat hadiah');
+ assert.match(last.result.id,/^DEMO-/);
+});
+
+test('mode Tap Otomatis ditentukan server dan mengabaikan isian browser',()=>{
+ const engine=new Engine(new MemoryStore(),{rng:()=>0.5});
+ const s=engine.start('req-auto-0001',{auto:true});
+ const r=engine.shoot('req-auto-shot-1',s.sessionId,{x:1.7,y:1.7,power:0,flashMs:99999});
+ assert.ok(Math.abs(r.shot.x)<=1&&r.shot.y>=0&&r.shot.y<=1,'arah tendangan auto selalu ke dalam gawang');
+ assert.ok(r.shot.power>=0.55,'tenaga tendangan auto ditentukan server');
+});
+
+test('mode Manual membatasi klaim waktu zona FLASH sesuai waktu nyata server',()=>{
+ let now=10000;
+ const engine=new Engine(new MemoryStore(),{rng:()=>0.1,now:()=>now});
+ const s=engine.start('req-manual-0001',{auto:false});
+ const litZone=s.next.flash.seq[0];
+ const col=litZone%3,row=Math.floor(litZone/3);
+ const x=[-0.65,0,0.65][col],y=row?0.75:0.25;
+ const hit=engine.shoot('req-manual-hit-1',s.sessionId,{x,y,power:0.8,flashMs:100});
+ assert.equal(hit.shot.flash,true);
+ assert.equal(hit.shot.points,2000);
+});
+
+test('main resmi wajib mode live, min Rp50.000, non-COD, nomor pesanan unik, dan memotong stok + pindah kelas bila habis',()=>{
+ const engine=new Engine(new MemoryStore(),{rng:()=>0.01});
+ assert.throws(()=>engine.start('req-live-err1',{official:true,order:{number:'BP-001',amount:50000,nonCod:true}}),/Mode resmi belum aktif/);
+ engine.updateSettings({mode:'live'});
+ assert.throws(()=>engine.start('req-live-err2',{official:true,order:{number:'BP-001',amount:49999,nonCod:true}}),/minimal/);
+ assert.throws(()=>engine.start('req-live-err3',{official:true,order:{number:'BP-001',amount:50000,nonCod:false}}),/COD/);
+ // Kosongkan stok kelas utama untuk menguji fallback kelas otomatis
+ const prizes=structuredClone(engine.state.prizes);
+ for(const p of prizes)if(p.tier==='utama')p.stock=0;
+ engine.updatePrizes(prizes);
+ const s=engine.start('req-live-ok1',{official:true,auto:true,order:{number:'BP-2612-001',amount:75000,nonCod:true}});
+ let res;
+ for(let i=0;i<3;i++)res=engine.shoot(`req-live-shot-${i}`,s.sessionId,{});
+ assert.equal(res.done,true);
+ assert.equal(res.result.official,true);
+ assert.match(res.result.id,/^FG-/);
+ assert.equal(res.result.prize.tier,'spesial','kelas utama kosong otomatis pindah ke spesial');
+ assert.throws(()=>engine.start('req-live-dup1',{official:true,order:{number:'bp-2612-001',amount:75000,nonCod:true}}),/sudah dipakai/);
+});
+
+test('ekspor CSV & Excel (.xlsx) aman dari formula injection dan menghasilkan workbook valid',()=>{
+ const engine=new Engine(new MemoryStore(),{rng:()=>0.5});
+ engine.updateSettings({mode:'live'});
+ const s=engine.start('req-exp-0001',{official:true,auto:true,order:{number:'=CMD("calc")',amount:65000,nonCod:true}});
+ for(let i=0;i<3;i++)engine.shoot(`req-exp-s-${i}`,s.sessionId,{});
+ const csv=engine.historyCsv();
+ assert.ok(csv.includes("'=CMD"),'formula CSV harus dinetralkan');
+ const xlsx=engine.historyXlsx();
+ assert.equal(xlsx.subarray(0,2).toString(),'PK','file XLSX harus ZIP valid');
+ const entries=unzipSync(xlsx);
+ assert.ok(entries['xl/workbook.xml']);
+ assert.ok(entries['xl/worksheets/sheet1.xml']);
+ assert.ok(entries['xl/worksheets/sheet2.xml']);
+ assert.ok(entries['xl/worksheets/sheet3.xml']);
+ const sheet3=Buffer.from(entries['xl/worksheets/sheet3.xml']).toString('utf8');
+ assert.ok(sheet3.includes("'=CMD"),'formula XLSX harus dinetralkan');
+});
+
+test('SheetSync default mengarah ke Sheet resmi, mencegah SSRF, dan sinkron dua arah via Apps Script',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fg-sheet-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const engine=new Engine(new MemoryStore());
+ const sent=[];
+ const mockFetch=async(url,opts)=>{
+  const body=JSON.parse(opts.body);
+  sent.push({url,body});
+  if(body.action==='ping')return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,name:'Game BSI x Bpedia'})};
+  if(body.action==='stock')return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,stock:[{id:'voucher-500k',stock:15}]})};
+  return {ok:true,status:200,text:async()=>JSON.stringify({ok:true})};
+ };
+ const sync=new SheetSync({dir,engine,fetchImpl:mockFetch,pullMs:0,credentialsPath:null});
+ t.after(()=>sync.close());
+ assert.equal(sync.status().link,DEFAULT_SHEET_LINK);
+ assert.throws(()=>sync.configure({url:'http://169.254.169.254/latest/meta-data'}),/URL Web App/);
+ const validUrl='https://script.google.com/macros/s/AKfycbx1234567890ABCDEFGHIJKLMN/exec';
+ sync.configure({url:validUrl});
+ const tested=await sync.test();
+ assert.equal(tested.name,'Game BSI x Bpedia');
+ const pulled=await sync.pull();
+ assert.equal(pulled.changed,1);
+ assert.equal(engine.state.prizes.find(p=>p.id==='voucher-500k').stock,15);
+ assert.ok(sent.some(item=>item.body.action==='clearPending'));
+});
+
+test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor XLSX, dan kartu album',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fg-hub-'));
+ const hub=await createHub({dataDir:dir,adminPin:'246810'});
+ t.after(async()=>{await hub.close();fs.rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:50});});
+ const port=hub.server.address().port;
+ const origin='https://gamysuf.fun';
+ const host='gamysuf.fun';
+ const visitor='gamysuf_vid='+'f'.repeat(32);
+
+ // Halaman & aset
+ const page=await call(port,'/g/flash-goal/',{host,origin,cookie:visitor});
+ assert.equal(page.status,200);
+ assert.ok(page.text.includes('/hub/js/inject.js'));
+ assert.match(page.headers['content-security-policy'],/script-src 'self'/);
+ assert.equal((await call(port,'/g/flash-goal/api/admin/state',{host,origin,cookie:visitor})).status,401);
+ assert.equal((await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:visitor})).status,401);
+
+ // PIN lokal 1234 ditolak di hub
+ assert.equal((await call(port,'/g/flash-goal/api/login',{method:'POST',host,origin,cookie:visitor,body:{pin:'1234'}})).status,401);
+
+ // Pengunjung demo main 3 tendangan → masuk album & XP, stok resmi tetap utuh
+ const start=await call(port,'/g/flash-goal/api/start',{method:'POST',host,origin,cookie:visitor,body:{requestId:'hub-fg-start-01',auto:true}});
+ assert.equal(start.status,200);assert.equal(start.json.demo,true);
+ let end;
+ for(let i=0;i<3;i++)end=await call(port,'/g/flash-goal/api/play',{method:'POST',host,origin,cookie:visitor,body:{requestId:`hub-fg-shot-0${i}`,sessionId:start.json.sessionId}});
+ assert.equal(end.status,200);assert.equal(end.json.done,true);assert.ok(end.json.result.prize);
+ assert.equal(hub.mounts.get('flash-goal').app.engine.state.history.length,0,'demo tidak mencatat ke riwayat resmi');
+ const me=await call(port,'/hub-api/me',{host,origin,cookie:visitor});
+ assert.ok(me.json.playsByGame['flash-goal']>=1);
+ assert.ok(me.json.cards.some(c=>c.key===`flash-goal:${end.json.result.prize.id}`));
+
+ // Login petugas dengan ADMIN_PIN → buka XLSX & Sheet script
+ const login=await call(port,'/g/flash-goal/api/login',{method:'POST',host,origin,cookie:visitor,body:{pin:'246810'}});
+ assert.equal(login.status,200);
+ const staffCookie=`${visitor}; ${login.headers['set-cookie'][0].split(';')[0]}`;
+ const xlsx=await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:staffCookie});
+ assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
+ const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
+ assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.0'));
+});
