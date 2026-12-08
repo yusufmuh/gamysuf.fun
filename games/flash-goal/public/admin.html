@@ -75,8 +75,8 @@
 </main>
 <template id="prizeRow">
  <tr>
-  <td><select data-f="image" aria-label="Gambar hadiah"></select><img alt="" width="48" height="48"></td>
-  <td><input data-f="name" maxlength="60" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></td>
+  <td><div class="cell-img"><img alt="" width="48" height="48"><select data-f="image" aria-label="Gambar hadiah"></select></div></td>
+  <td><div class="cell-name"><input data-f="name" maxlength="60" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></div></td>
   <td><select data-f="kind" aria-label="Jenis hadiah"><option value="voucher">Voucher</option><option value="product">Produk</option></select></td>
   <td><input data-f="minGoals" type="number" min="0" max="5" aria-label="Minimal gol"></td>
   <td><input data-f="stock" type="number" min="0" max="99999" aria-label="Stok"></td>
