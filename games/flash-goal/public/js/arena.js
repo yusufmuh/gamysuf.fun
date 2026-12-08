@@ -13,11 +13,11 @@ import {
  Vector3,Vector2,Color,Raycaster,Plane,MathUtils,Quaternion,Euler,
  AnimationMixer,LoopOnce,LoopRepeat,ACESFilmicToneMapping,PCFSoftShadowMap,PMREMGenerator,
  GLTFLoader,SkeletonUtils,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment
-} from './vendor/three.min.js';
+} from './vendor/three.min.js?v=3.1.1';
 import {
  GOAL,canvasTexture,courtTexture,netTexture,ballTexture,ledTexture,zoneTexture,
  createJumbotron,beamTexture,dotTexture,confettiTexture,flagTexture
-} from './textures.js?v=3.0.0';
+} from './textures.js?v=3.1.1';
 
 export {GOAL};
 
@@ -26,9 +26,9 @@ const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const clamp01=v=>v<0?0:v>1?1:v;
 const lerp=MathUtils.lerp;
 
-const STRIKER_URL=new URL('../assets/models/bipy-striker.glb',import.meta.url).href;
-const KEEPER_URL=new URL('../assets/models/bipy-keeper.glb',import.meta.url).href;
-const CROWD_URL=new URL('../assets/models/crowd-fans.glb',import.meta.url).href;
+const STRIKER_URL=new URL('../assets/models/bipy-striker.glb?v=3.1.1',import.meta.url).href;
+const KEEPER_URL=new URL('../assets/models/bipy-keeper.glb?v=3.1.1',import.meta.url).href;
+const CROWD_URL=new URL('../assets/models/crowd-fans.glb?v=3.1.1',import.meta.url).href;
 
 /* Pisahkan geometri varian penonton antara bagian baju/topi (untuk instanceColor) dan kulit/rambut/HP (asli). */
 function splitFanGeometry(src){

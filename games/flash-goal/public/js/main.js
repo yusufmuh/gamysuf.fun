@@ -1,7 +1,7 @@
 /* Alur layar BIPY FLASH GOAL! 3.1:
    pembuka video + 3D sweep → menu (Default: Game Resmi tercacat di Sheet, switch 1-klik ke Demo)
    → tendang (3 nyawa: Tap Otomatis / Manual) → undian hadiah gacha. */
-import {Arena} from './arena.js?v=3.1.0';
+import {Arena} from './arena.js?v=3.1.1';
 import {Sound} from './audio.js?v=3.0.0';
 
 const $=id=>document.getElementById(id);

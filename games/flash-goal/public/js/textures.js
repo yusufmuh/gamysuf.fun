@@ -1,5 +1,5 @@
 /* Tekstur kanvas BIPY FLASH GOAL! 3.0: dibuat sekali saat arena dimuat (pola Three.js Skills). */
-import {CanvasTexture,SRGBColorSpace,RepeatWrapping} from './vendor/three.min.js';
+import {CanvasTexture,SRGBColorSpace,RepeatWrapping} from './vendor/three.min.js?v=3.1.1';
 
 /* Gawang futsal 3 × 2 m. Titik tendang digambar 4,6 m agar proporsi layar HP & TV booth ideal. */
 export const GOAL={W:3,H:2,SPOT:4.6,DEPTH:0.95};
