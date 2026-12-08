@@ -1,7 +1,7 @@
 {
   "name": "gamysuf-arcade",
-  "version": "1.14.0",
-  "description": "Gamysuf Arcade: tujuh game Bpedia, termasuk Bipy Grand Line dengan ketapel, roulette dan pilihan momen.",
+  "version": "1.15.0",
+  "description": "Gamysuf Arcade: delapan game Bpedia, termasuk BIPY FLASH GOAL! adu penalti 3D untuk booth Bpedia × BSI FLASH 2027.",
   "author": "Muhammad Yusuf",
   "private": true,
   "main": "hub/server.cjs",

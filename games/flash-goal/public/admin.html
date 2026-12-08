@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel petugas · BIPY FLASH GOAL!</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/bipy/bipy-star.webp">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+<header class="top">
+ <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL!</h1></div>
+ <nav><a class="btn ghost" href="/">Buka game</a><button type="button" class="btn ghost" id="logout" hidden>Keluar</button></nav>
+</header>
+
+<main>
+ <section class="card login" id="loginCard" hidden aria-labelledby="loginTitle">
+  <h2 id="loginTitle">Masuk dengan PIN booth</h2>
+  <p>PIN diatur pemilik di server (ADMIN_PIN). Setelah masuk, perangkat ini menjadi perangkat booth dan bisa memulai main resmi.</p>
+  <form id="loginForm">
+   <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
+   <button type="submit" class="btn">Masuk</button>
+   <p class="error" id="loginError" role="alert"></p>
+  </form>
+ </section>
+
+ <div id="dash" hidden>
+  <section class="stats" aria-label="Ringkasan">
+   <div><b id="statMode">DEMO</b><span>Mode</span></div>
+   <div><b id="statToday">0</b><span>Main resmi hari ini</span></div>
+   <div><b id="statPlays">0</b><span>Total main resmi</span></div>
+   <div><b id="statStock">0</b><span>Sisa stok hadiah</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="setTitle">
+   <h2 id="setTitle">Pengaturan main</h2>
+   <form id="settingsForm" class="grid">
+    <fieldset class="mode"><legend>Mode</legend>
+     <label><input type="radio" name="mode" value="demo"> Demo (latihan, stok aman)</label>
+     <label><input type="radio" name="mode" value="live"> Resmi (stok berkurang)</label>
+    </fieldset>
+    <label>Jumlah tendangan<select name="shots"><option value="3">3 tendangan</option><option value="5">5 tendangan</option></select></label>
+    <label>Kiper<select name="keeper"><option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option></select></label>
+    <label>Aturan hadiah<select name="rule">
+     <option value="tier">Kelas gol: makin banyak gol, makin besar hadiah</option>
+     <option value="random">Acak: semua pemain resmi dapat undian yang sama</option>
+     <option value="min1">Minimal 1 gol: tanpa gol tidak dapat hadiah</option>
+    </select></label>
+    <label>Minimal belanja (Rp)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
+    <div class="row"><button type="submit" class="btn">Simpan pengaturan</button><span class="saved" id="settingsSaved" role="status"></span></div>
+   </form>
+   <p class="hint">Syarat main resmi tetap dicek server: nomor pesanan belum pernah dipakai, total belanja di atas minimal, dan pembayaran non-COD.</p>
+  </section>
+
+  <section class="card" aria-labelledby="prizeTitle">
+   <div class="card-head"><h2 id="prizeTitle">Hadiah dan stok</h2><button type="button" class="btn ghost" id="addPrize">Tambah hadiah</button></div>
+   <p class="hint">Nilai voucher dan stok di bawah masih contoh. Ganti sesuai hadiah yang benar-benar dibawa ke booth. "Min. gol" dipakai saat aturan Kelas gol aktif.</p>
+   <div class="table-wrap"><table class="prizes">
+    <thead><tr><th>Gambar</th><th>Nama dan keterangan</th><th>Jenis</th><th>Min. gol</th><th>Stok</th><th>Keluar</th><th>Aktif</th><th></th></tr></thead>
+    <tbody id="prizeRows"></tbody>
+   </table></div>
+   <div class="row"><button type="button" class="btn" id="savePrizes">Simpan hadiah</button><span class="saved" id="prizesSaved" role="status"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="histTitle">
+   <div class="card-head"><h2 id="histTitle">Riwayat main resmi</h2><a class="btn ghost" id="exportCsv" href="/api/admin/export.csv">Unduh CSV</a></div>
+   <div class="table-wrap"><table class="history">
+    <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>No. pesanan</th><th>Belanja</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
+    <tbody id="historyRows"></tbody>
+   </table></div>
+  </section>
+ </div>
+</main>
+<template id="prizeRow">
+ <tr>
+  <td><select data-f="image" aria-label="Gambar hadiah"></select><img alt="" width="48" height="48"></td>
+  <td><input data-f="name" maxlength="60" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></td>
+  <td><select data-f="kind" aria-label="Jenis hadiah"><option value="voucher">Voucher</option><option value="product">Produk</option></select></td>
+  <td><input data-f="minGoals" type="number" min="0" max="5" aria-label="Minimal gol"></td>
+  <td><input data-f="stock" type="number" min="0" max="99999" aria-label="Stok"></td>
+  <td data-f="given"></td>
+  <td><input data-f="active" type="checkbox" aria-label="Hadiah aktif"></td>
+  <td><button type="button" class="btn ghost small" data-remove>Hapus</button></td>
+ </tr>
+</template>
+</body>
+</html>

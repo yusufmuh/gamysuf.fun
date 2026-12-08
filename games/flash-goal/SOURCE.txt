@@ -1,0 +1,9 @@
+BIPY FLASH GOAL! (slug flash-goal) dibuat langsung di repo ini, bukan disalin oleh scripts/sync-games.cjs.
+Sampai ada folder saudara "09 bipy-flash-goal" di PC pemilik, folder ini adalah sumber kebenaran kodenya.
+Bila nanti dipindah: salin folder ini ke "09 bipy-flash-goal", lalu tambahkan flash-goal ke SOURCES di scripts/sync-games.cjs.
+
+public/js/vendor/three.min.js = three.js r187 (lisensi MIT, THREE-LICENSE.txt), hanya kelas yang di-import arena.js:
+  npm i three@0.187.0 esbuild
+  echo "export {<nama kelas dari import arena.js>} from 'three';" > entry.mjs
+  npx esbuild entry.mjs --bundle --format=esm --minify --legal-comments=none --outfile=three.min.js
+Font: Anton dan Poppins (SIL OFL, lihat assets/fonts/*-LICENSE.txt). Ilustrasi Bipy, logo Bpedia, gambar hadiah, QR aplikasi dan jingle berasal dari aset Bpedia yang sudah ada di repo ini.

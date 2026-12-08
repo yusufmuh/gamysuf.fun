@@ -152,11 +152,11 @@
     </div>
     ${event.logo?`<img class="event-logo" src="${esc(event.logo)}" alt="Logo ${esc(event.title)}" width="600" height="226" loading="lazy">`:''}
    </div>
-   <dl class="event-facts"><div><dt>Tanggal</dt><dd>${esc(EV.dayRange(event))}</dd></div><div><dt>Lokasi</dt><dd>${esc([event.place,event.city].filter(Boolean).join(', '))}</dd></div><div><dt>Di booth</dt><dd>${event.members.length} game berbeda · 1 album</dd></div></dl>
+   <dl class="event-facts"><div><dt>Tanggal</dt><dd>${esc(EV.dayRange(event))}</dd></div><div><dt>Lokasi</dt><dd>${esc([event.place,event.city].filter(Boolean).join(', '))}</dd></div><div><dt>Di booth</dt><dd>${event.members.length>1?`${event.members.length} game berbeda · 1 album`:'1 game · album Gamysuf'}</dd></div></dl>
    ${event.cosplay?`<p class="event-ribbon">${svg(SPARKLE)}<span>${esc(event.cosplay)}</span>${svg(SPARKLE)}</p>`:''}
    <div class="event-games">${panels}</div>
    <footer class="event-foot">
-    ${event.page?`<a class="event-page-link" href="${esc(event.page)}">${event.id==='trademark-2026'?'Jelajahi dua aktivitas Bipy':'Jadwal cosplayer &amp; cara dapat tiket booth'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>`:''}
+    ${event.page?`<a class="event-page-link" href="${esc(event.page)}">${event.pageLabel?esc(event.pageLabel):event.id==='trademark-2026'?'Jelajahi dua aktivitas Bipy':'Jadwal cosplayer &amp; cara dapat tiket booth'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>`:''}
     ${staff.length?`<p class="event-staff"><span>Untuk petugas booth</span>${staff.map(game=>`<a href="${esc(game.staffUrl)}">Dashboard ${esc(EV.shortTitle(game.title))}</a>`).join('')}</p>`:''}
    </footer>
   </div>`;

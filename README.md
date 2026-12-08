@@ -1,6 +1,6 @@
-# Gamysuf Arcade 1.14.0
+# Gamysuf Arcade 1.15.0
 
-Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line dengan ketapel, roulette, dan pilihan momen, berjalan di cloud (Hostinger Node.js):
+Satu dashboard interaktif untuk delapan game Bpedia, terbaru BIPY FLASH GOAL! (adu penalti 3D untuk booth Bpedia × BSI FLASH 2027), berjalan di cloud (Hostinger Node.js):
 
 | Game | Alamat | Event |
 |---|---|---|
@@ -11,6 +11,9 @@ Satu dashboard interaktif untuk tujuh game Bpedia, termasuk Bipy Grand Line deng
 | Game 5 · Bipy Grand Line Desire (14 kartu BP06, 7 menu × Zoro/Sanji) | `/g/heart/` | Marketing 6.0 · 3–4 Okt 2026 |
 | Game 7 · Bipy Domain Clash (13 Bipy; sekali klik atau sentuh; dua arena tanpa kartu) | `/g/domain/` | Trademark Market × JKTGO · 5–8 Nov 2026 |
 | Game 8 · Bipy Grand Line (Bipy Sling!, Roulette Fanservice, Pilih Momenmu) | `/g/sling/` | Demo online Bpedia |
+| Game 9 · BIPY FLASH GOAL! (adu penalti 3D, zona FLASH, voucher belanja) | `/g/flash-goal/` | Bpedia × BSI FLASH 2027 · 10 & 16 Des 2026 |
+
+BIPY FLASH GOAL!: tiga tendangan penalti futsal; tendang ke zona FLASH yang sedang menyala dan bola pasti masuk. Main resmi di booth hanya dari perangkat petugas yang login, untuk pesanan aplikasi Bpedia minimal Rp50.000 yang dibayar non-COD (nomor pesanan sekali pakai). Panel petugas: `/g/flash-goal/admin.html` (PIN = `ADMIN_PIN`), berisi mode resmi, hadiah dan stok, riwayat, serta CSV. Detail: [RELEASE-1.15.0.md](docs/RELEASE-1.15.0.md).
 
 Game 8 menyertakan QR aplikasi Bpedia dan panduan registrasi, foto cosplay Zoro @limcosfit dan Sanji @gelardino99, serta 34 kartu album. Mode publik terpisah per pengunjung dan tidak membuka admin booth lokal. Detail implementasi, pemeriksaan dan status publikasi: [RELEASE-1.14.0.md](docs/RELEASE-1.14.0.md).
 

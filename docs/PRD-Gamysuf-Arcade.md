@@ -23,6 +23,7 @@ Permintaan pengguna: "buat 3 game menjadi 1 dashboard interaktif yang bisa menga
 | `drop` | `../03 bipy-beauty-drop` (v1.0.0) | Papan pin + kapsul mekar + gacha fanservice | TAKEOVER X 2026 |
 | `gacha` · Game 4 | `../04 bipy-gacha-pop` (v1.0.1, katalog v2) | Gacha satu tap, 20 hadiah / 497 kapsul awal, kartu stiker | Market-In 6.0 (3–4 Okt 2026) |
 | `heart` · Game 5 | `../05 bipy-heart-parade` (v2.2.4) | Gacha Rp100.000 / Pilih Rp150.000, 7 menu × Zoro/Sanji, 14 kartu BP06, 50 stiker | Market-In 6.0 (3–4 Okt 2026) |
+| `flash-goal` · Game 9 | `games/flash-goal` di repo ini (v1.0.0; belum ada folder saudara) | Adu penalti 3D, zona FLASH, hadiah per kelas gol, cek pesanan non-COD | Bpedia × BSI FLASH 2027 (Opening 10 & Closing 16 Des 2026, BSD) |
 
 `games/<slug>/` hanyalah **salinan** berkas runtime (`npm run sync`). Ubah game di folder aslinya, lalu sync.
 Kelima game memiliki opsi `cloud` di `server.cjs` masing-masing (commit di repo lokal game 01/02/03, perilaku desktop/.exe tidak berubah).
@@ -115,6 +116,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 - XP dihitung di server dari respons game, bukan dari laporan browser.
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
+**8 Desember 2026 · kandidat 1.15.0 (belum live):** Game 9 BIPY FLASH GOAL! dipasang di `/g/flash-goal/` untuk booth Bpedia × BSI FLASH 2027 (BSI Sport Center UBSI Kampus BSD; booth hanya Opening Kamis 10 Des dan Closing Rabu 16 Des 2026). Adu penalti futsal 3D tiga tendangan; zona FLASH yang menyala pasti gol; kiper, gol dan hadiah dihitung server. Main resmi hanya dari perangkat petugas yang login `ADMIN_PIN`, dengan nomor pesanan unik, total belanja ≥ Rp50.000 dan pembayaran non-COD; pengunjung online tetap demo pribadi. Event `bsi-flash-2027` menjadi event utama beranda. Tes 95/95 lulus; QA Playwright 5 ukuran layar dan alur petugas lulus; `npm run qa` Electron belum dijalankan (butuh PC Windows). **Isi hadiah, nilai voucher dan stok masih contoh** dan harus diganti pemilik di panel petugas sebelum 10 Des. Detail: [RELEASE-1.15.0.md](RELEASE-1.15.0.md).
+
 **20 Oktober 2026 · kandidat 1.14.0:** Game 8 Bipy Grand Line dipasang pada `/g/sling/`, menjadi tujuh entri. QR unduhan aplikasi Bpedia menyertai panduan registrasi. Adapter server mengisolasi sesi/tiket per pengunjung dan menambah 34 kartu album; total 159. Admin tanpa PIN milik aplikasi lokal tidak dipublikasikan. Tes sumber 24/24 dan hub 87/87 lulus. Browser Game 8 156/156 pada Chrome/Firefox/WebKit, 212 pemeriksaan responsif portal/acara/Domain, capture 20 screenshot/0 error dan paket smoke test terisolasi lulus. Status deploy dicatat pada `docs/RELEASE-1.14.0.md` dan artefak verifikasi produksi setelah Hostinger selesai.
 
 **13 Oktober 2026 · rilis kandidat 1.13.0:** Game 7 menjadi Bipy Domain Clash, dua arena 14 detik: Infinity Convergence dan Spirit Absorption. Gojo biru-putih dan Suguru Geto ungu gelap memakai master transparan baru dari ChatGPT; Kenjaku menjadi varian terpisah. Cast memiliki 13 varian bergerak, atlas ilustrasi serta 13 GLB artikulasi dengan enam pose. Menu memperlihatkan tujuh fanservice dan dua puluh beauty. Audio aktif memakai berkas pemilik lengkap; narasi Jepang sintetis dan latar PV resmi ditandai sesuai sumbernya. Penugasan awal limcosfit → Geto, geraldino → Gojo, dapat diubah petugas; stok/kuota resmi nol dan pengunjung online tetap demo pribadi. Validasi: 12 tes sumber, 82 tes hub, 196 pemeriksaan Domain pada Chromium/Firefox/WebKit di 280–1920 px, serta 530 pemeriksaan responsif hub/acara lulus. Fokus tanpa scroll memperbaiki pergeseran arena Firefox; renderer yang tidak dipakai dihentikan dan konteks WebGL dilepas setelah ronde. ZIP Hostinger diekstrak dan di-boot dalam direktori terisolasi. Produksi menunggu publikasi dan verifikasi commit terbaru.
@@ -155,6 +158,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+- **2026-12-08 (Claude, BIPY FLASH GOAL! 1.15.0):** menambah `games/flash-goal` (engine, server, arena Three.js, panel petugas), registry `flash-goal` + event `bsi-flash-2027`, kartu Studio 09, game bar, sampul, 8 tes baru, dan penyesuaian hitungan album di tes lama. Sumber game ada di repo ini (lihat `games/flash-goal/SOURCE.txt`); belum ada folder `09` di PC pemilik. Dikirim lewat PR ke `main`; penggabungan = deploy Hostinger dan menunggu persetujuan pemilik. Folder `H:\My Drive\Bpedia\BSI Event` belum terbaca (PC offline); brief diambil dari pesan pemilik dan PDF proposal sponsorship BSI FLASH 2027.
 
 - **2026-10-20 (Codex, integrasi Bipy Grand Line):** menambahkan adapter source Game 8, registry `sling`, sync selektif, rewrite CSS/worker, album/XP idempoten, QR aplikasi dan loop video web 20 detik. Tidak menyinkronkan ulang atau mengubah runtime enam game lama. Data booth sumber dan data cloud persisten dipertahankan. Bukti terbaru pada RELEASE-1.14.0.md.
 

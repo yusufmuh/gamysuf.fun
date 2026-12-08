@@ -35,6 +35,14 @@ function slingRewardCard(ticket){
    sendiri; eventGroup hanya mengelompokkan tampilan. Jadwal cosplayer tanpa
    jam karena jam sesi diumumkan langsung oleh petugas booth. */
 const EVENTS={
+ 'bsi-flash-2027':{
+  id:'bsi-flash-2027',title:'Bpedia × BSI FLASH 2027',place:'BSI Sport Center, UBSI Kampus BSD',city:'Tangerang',dates:'Kamis 10 & Rabu 16 Des 2026',
+  startDate:'2026-12-10',endDate:'2026-12-16',page:'/g/flash-goal/',pageLabel:'Coba adu penalti Bipy',
+  headline:'Adu penalti bersama Bipy.',
+  summary:'Booth Bpedia hadir di Opening (10 Des) dan Closing (16 Des). Ambil freebies, unduh dan daftar aplikasi Bpedia untuk produk gratis, lalu belanja minimal Rp50.000 non-COD di aplikasi untuk main BIPY FLASH GOAL! dan rebut voucher belanja atau produk gratis. Pesanan COD tidak berhak main.',
+  teaser:'BIPY FLASH GOAL! · adu penalti 3D di booth Opening & Closing',
+  logo:'/g/flash-goal/assets/bipy/bipy-wink.webp',schedule:[]
+ },
  'trademark-2026':{
   id:'trademark-2026',title:'Trademark Market × JKTGO',place:'Trans Convention Centre',dates:'5–8 Nov 2026',
   startDate:'2026-11-05',endDate:'2026-11-08',page:'/g/domain/',
@@ -50,7 +58,7 @@ const EVENTS={
   summary:'Gacha Pop untuk hadiah beauty dan voucher belanja, Grand Line Desire untuk kartu fanservice bersama Zoro & Sanji. Dua game berbeda, satu profil dan satu album koleksi.',
   cosplay:'Zoro & Sanji hadir 3–4 Okt — dua hari di booth Bpedia',
   teaser:'Gacha Pop & Grand Line Desire di satu booth. Zoro & Sanji hadir dua hari.',
-  logo:'/hub/assets/market-in/market-in-6.webp?v=1.14.0',
+  logo:'/hub/assets/market-in/market-in-6.webp?v=1.15.0',
   schedule:[
    {date:'2026-10-03',day:'Sabtu',label:'Sabtu, 3 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari pertama di booth Bpedia. Jam sesi foto dan fanservice diumumkan petugas.'},
    {date:'2026-10-04',day:'Minggu',label:'Minggu, 4 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari kedua di booth Bpedia. Datang lagi untuk melengkapi kartumu.'}
@@ -159,7 +167,7 @@ const GAMES=[
   eventGroup:'market-in-6',
   mechanic:'Mesin gacha satu tap · kapsul pop · kartu stiker',
   accent:'#39A7E5',
-  cover:'/hub/assets/covers/gacha.jpg?v=1.14.0',
+  cover:'/hub/assets/covers/gacha.jpg?v=1.15.0',
   tagline:'Sekali tap: tuas berputar, kapsul keluar, lalu pop jadi kartu stiker hadiah.',
   description:'Mesin kapsul gashapon bergaya Y2K Marketing 6.0. Cukup satu tap, tanpa isian apa pun: kapsul menggelinding dari corong lalu pop menjadi kartu stiker. Isinya Bundling Paket 1–3, kuas set kolab karakter, Saput Mickey, voucher belanja Bpedia, serta produk PINKFLASH & FOCALLURE.',
   howTo:[
@@ -183,7 +191,7 @@ const GAMES=[
  },
  {
   slug:'heart',title:'Bipy Grand Line Desire',brandTitle:'BIPY GRAND LINE DESIRE',event:'Marketing 6.0',eventGroup:'market-in-6',
-  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.14.0',
+  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.15.0',
   tagline:'Kartu fanservice Zoro & Sanji bergaya poster bounty. Harga normal dicoret, gratis untuk pelanggan Bpedia.',
   description:'Belanja Rp100.000 di booth untuk Gacha Fanservice, atau Rp150.000 untuk memilih fanservice favoritmu. Pilih Zoro dengan dek hijau atau Sanji dengan dek kuning. Kenali tujuh cuplikannya, lihat atraksi Bipy, lalu ketuk kartu untuk membuka momen dan membaliknya menjadi poster bounty GRATIS.',
   howTo:['Pilih Zoro atau Sanji terlebih dahulu.','Belanja Rp100.000: kenali kartu, lihat Bipy mengocok, lalu pilih satu kartu tertutup.','Belanja Rp150.000: ketuk bagian mana pun pada kartu favoritmu untuk langsung membukanya.','Ketuk hasil kartu untuk membalik ke poster bounty. Demo online gratis untuk mencoba.'],
@@ -210,6 +218,24 @@ const GAMES=[
   admin:{path:'admin.html',login:'PIN = ADMIN_PIN'},loginRoutes:['/api/login'],resultRoutes:['/api/play'],
   extract(_route,json){return domainRewardCard(json?.reward,json?.host);},
   cards(state){return (state.rewards||[]).flatMap(reward=>reward.track==='fanservice'?(state.hosts||[]).map(host=>domainRewardCard(reward,host)):[domainRewardCard(reward)]).filter(Boolean);}
+ },
+ {
+  slug:'flash-goal',title:'Bipy Flash Goal',brandTitle:'BIPY FLASH GOAL!',event:'Bpedia × BSI FLASH 2027',eventGroup:'bsi-flash-2027',
+  mechanic:'Adu penalti 3D · zona FLASH · voucher belanja',accent:'#F97316',cover:'/hub/assets/covers/flash-goal.jpg?v=1.15.0',
+  tagline:'Tiga tendangan penalti. Bidik zona FLASH yang menyala dan bola pasti masuk.',
+  description:'Adu penalti futsal 3D melawan kiper. Zona FLASH berpindah-pindah di gawang; tendang tepat saat zona itu menyala di bidikanmu dan kiper tidak bisa menahannya. Makin banyak gol, makin besar kelas hadiahnya. Online selalu demo; main resmi hanya di booth setelah belanja minimal Rp50.000 non-COD di aplikasi Bpedia.',
+  howTo:['Tekan Main sekarang. Online selalu mode demo.','Tahan jari atau mouse di gawang untuk membidik. Makin lama ditahan, makin kencang.','Lepas saat zona FLASH menyala di titik bidikmu: pasti gol.','Hasil 3 tendangan menentukan hadiah. Di booth, tunjukkan kode FG- ke petugas.'],
+  quickStart:['Tahan di gawang untuk membidik.','Lepas saat zona FLASH menyala: pasti gol.','Tiga tendangan, makin banyak gol makin besar hadiah.'],
+  tips:['Tendangan pelan (tenaga di zona merah) mudah ditangkap kiper.','Pojok atas lebih sulit dijangkau kiper daripada tengah.'],
+  controls:[['Tahan / seret','Bidik dan isi tenaga'],['Lepas','Tendang'],['Panah + Spasi','Bidik dan tendang dengan keyboard'],['M','Senyap']],
+  admin:{path:'admin.html',login:'PIN = ADMIN_PIN'},loginRoutes:['/api/login'],resultRoutes:['/api/play'],
+  extract(_route,json){
+   if(!json?.done||!json.result)return null;
+   const prize=json.result.prize;
+   if(!prize)return {zonk:true};
+   return {cardId:prize.id,name:prize.name,image:prize.image,rarity:prize.kind==='voucher'?'rare':'common'};
+  },
+  cards(state){return state.prizes.filter(prize=>prize.active).map(prize=>({cardId:prize.id,name:prize.name,image:prize.image,rarity:prize.kind==='voucher'?'rare':'common'}));}
  },
  {
   slug:'sling',title:'Bipy Grand Line',brandTitle:'BIPY GRAND LINE',event:'Petualangan Bpedia',

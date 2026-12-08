@@ -17,9 +17,9 @@ async function main(){
   process.env.GAMYSUF_AUTOSTART='0';const {createHub}=require(path.join(appDir,'hub','server.cjs'));
   hub=await createHub({dataDir:path.join(temp,'data'),adminPin:'246810',heartPin:'1234',local:true});
   async function get(route,headers={}){const response=await fetch(hub.origin+route,{headers});assert.ok(response.ok,`${route}: HTTP ${response.status}`);return response;}
-  const catalog=await (await get('/hub-api/catalog')).json();assert.equal(catalog.version,version);assert.equal(catalog.games.length,7);
-  for(const route of ['/','/market-in','/g/spin/','/g/nyapit/','/g/drop/','/g/gacha/','/g/heart/','/g/domain/','/g/sling/'])assert.match(await (await get(route)).text(),/<html/i);
-  checks.push('hub, event page and all seven mounted games boot from the packaged application');
+  const catalog=await (await get('/hub-api/catalog')).json();assert.equal(catalog.version,version);assert.equal(catalog.games.length,8);
+  for(const route of ['/','/market-in','/g/spin/','/g/nyapit/','/g/drop/','/g/gacha/','/g/heart/','/g/domain/','/g/sling/','/g/flash-goal/'])assert.match(await (await get(route)).text(),/<html/i);
+  checks.push('hub, event page and all eight mounted games boot from the packaged application');
   const sling=await (await get('/g/sling/api/catalog')).json();assert.equal(sling.publicDemo,true);assert.equal(sling.booth,false);
   for(const file of ['style.css','home-v5.css','fan-v5.css','js/client.js','js/aim-worker.js','assets/brand/bpedia-app-qr.png','assets/backgrounds/hero-duel-loop-v5.mp4'])assert.ok((await (await get('/g/sling/'+file)).arrayBuffer()).byteLength>0);
   assert.equal((await fetch(hub.origin+'/g/sling/api/admin/state')).status,403);

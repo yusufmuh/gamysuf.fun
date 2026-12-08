@@ -1,0 +1,185 @@
+'use strict';
+
+/* Server BIPY FLASH GOAL!
+   - Di Gamysuf Arcade: dipanggil hub/server.cjs dengan opsi cloud. auth.json
+     ditulis hub dari ADMIN_PIN; pengunjung tanpa login selalu memakai mesin
+     demo pribadi (cloud.engineFor), stok resmi tidak tersentuh.
+   - Mandiri (uji lokal): node games/flash-goal/server.cjs → 127.0.0.1:4410,
+     PIN awal 1234 hanya untuk mode lokal ini. */
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const {promisify}=require('node:util');
+const {Engine,MemoryStore,defaultState,validateState,VERSION,fail}=require('./core/engine.cjs');
+
+const scrypt=promisify(crypto.scrypt);
+const PUBLIC=path.join(__dirname,'public');
+const TYPES={
+ '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8',
+ '.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'
+};
+const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
+const STATIC=/^\/(?:css|js|assets)\/[A-Za-z0-9_./-]+$/;
+const PAGES={'/':'index.html','/index.html':'index.html','/admin.html':'admin.html'};
+const COOKIE='fg_session';
+
+class FileStore{
+ constructor(dir){
+  fs.mkdirSync(dir,{recursive:true});
+  this.file=path.join(dir,'flash-goal.json');
+  if(fs.existsSync(this.file)){
+   const raw=fs.readFileSync(this.file,'utf8');
+   try{this.state=validateState(JSON.parse(raw));}
+   catch{
+    /* Data rusak tidak dihapus: disimpan sebagai cadangan, lalu mulai baru. */
+    fs.copyFileSync(this.file,`${this.file}.rusak-${Date.now()}`);
+    this.state=defaultState();
+   }
+  }else{this.state=defaultState();this.write();}
+ }
+ commit(next){this.state=structuredClone(next);this.write();}
+ write(){
+  const tmp=`${this.file}.tmp`;
+  const fd=fs.openSync(tmp,'w',0o600);
+  try{fs.writeFileSync(fd,JSON.stringify(this.state));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  fs.renameSync(tmp,this.file);
+ }
+}
+
+async function hashPin(pin){const salt=crypto.randomBytes(24).toString('hex');return {salt,hash:(await scrypt(pin,salt,64)).toString('hex')};}
+async function checkPin(pin,record){
+ if(typeof pin!=='string'||pin.length>32||!record?.salt||!record?.hash)return false;
+ const hash=await scrypt(pin,record.salt,64);
+ const stored=Buffer.from(record.hash,'hex');
+ return stored.length===hash.length&&crypto.timingSafeEqual(stored,hash);
+}
+
+function readJson(req,limit=256*1024){
+ return new Promise((resolve,reject)=>{
+  const chunks=[];let size=0;
+  req.on('data',chunk=>{size+=chunk.length;if(size>limit){reject(fail('Data terlalu besar.',413));req.destroy();return;}chunks.push(chunk);});
+  req.on('end',()=>{try{resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}'));}catch{reject(fail('JSON tidak valid.'));}});
+  req.on('error',reject);
+ });
+}
+
+async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host='127.0.0.1',cloud=null,rng,now}={}){
+ const clock=typeof now==='function'?now:()=>Date.now();
+ const engine=new Engine(new FileStore(dataDir),{rng,now:clock});
+ const authFile=path.join(dataDir,'auth.json');
+ /* PIN awal 1234 hanya untuk uji lokal tanpa hub. Di cloud, hub selalu
+    menulis auth.json dari ADMIN_PIN (atau rahasia acak bila kosong). */
+ if(!cloud&&!fs.existsSync(authFile))fs.writeFileSync(authFile,JSON.stringify(await hashPin('1234')),{mode:0o600});
+ const readAuth=()=>{try{return JSON.parse(fs.readFileSync(authFile,'utf8'));}catch{return null;}};
+ const sessions=new Map();
+ const sessionTtl=cloud?.sessionTtlMs||8*60*60*1000;
+ let attempts=0,lockUntil=0;
+
+ const tokenOf=req=>String(req.headers.cookie||'').split(';').map(part=>part.trim()).find(part=>part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length+1)||null;
+ function staff(req){
+  const token=tokenOf(req);
+  const session=token&&sessions.get(token);
+  if(!session)return false;
+  if(session.expires<clock()){sessions.delete(token);return false;}
+  session.expires=clock()+sessionTtl;
+  return true;
+ }
+ function requireStaff(req){if(!staff(req))throw fail('Sesi petugas berakhir. Masukkan PIN kembali.',401);}
+ /* Pengunjung online: mesin demo pribadi. Perangkat petugas: mesin resmi. */
+ const engineFor=req=>cloud&&!staff(req)?cloud.engineFor(req,engine):engine;
+
+ const server=http.createServer(async(req,res)=>{
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy',CSP);
+  const send=(status,body,headers={})=>{
+   const payload=Buffer.isBuffer(body)?body:Buffer.from(typeof body==='string'?body:JSON.stringify(body));
+   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Content-Length':payload.length,...headers});
+   res.end(req.method==='HEAD'?undefined:payload);
+  };
+  try{
+   const hostHeader=String(req.headers.host||'').toLowerCase();
+   if(!/^[a-z0-9.-]+(?::\d+)?$/.test(hostHeader))throw fail('Host tidak valid.');
+   const url=new URL(req.url,`http://${hostHeader}`);
+   const route=url.pathname;
+   if(route.startsWith('/api/')){
+    const secure=String(req.headers['x-forwarded-proto']||'').startsWith('https')||String(req.headers.origin||'').startsWith('https://');
+    if(req.method==='GET'||req.method==='HEAD'){
+     if(route==='/api/health')return send(200,{ok:true,game:'flash-goal',version:VERSION});
+     if(route==='/api/state'){const isStaff=staff(req);return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff});}
+     if(route==='/api/admin/state'){requireStaff(req);return send(200,engine.adminView());}
+     if(route==='/api/admin/export.csv'){
+      requireStaff(req);
+      const stamp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(clock());
+      return send(200,engine.historyCsv(),{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="flash-goal-riwayat-${stamp}.csv"`});
+     }
+     throw fail('Rute tidak ditemukan.',404);
+    }
+    if(req.method!=='POST')throw fail('Metode tidak diizinkan.',405);
+    const origin=req.headers.origin;
+    if(origin!==`http://${hostHeader}`&&origin!==`https://${hostHeader}`)throw fail('Permintaan harus berasal dari situs ini.',403);
+    if(req.headers['x-flashgoal-client']!=='web'||!String(req.headers['content-type']||'').startsWith('application/json'))throw fail('Permintaan harus berasal dari game.',403);
+    const body=await readJson(req);
+    if(route==='/api/login'){
+     if(clock()<lockUntil)throw fail('Terlalu banyak percobaan. Tunggu 60 detik.',429);
+     const auth=readAuth();
+     if(!auth||!await checkPin(String(body.pin??''),auth)){
+      attempts++;
+      if(attempts>=5){attempts=0;lockUntil=clock()+60000;throw fail('Lima PIN salah. Login dikunci 60 detik.',429);}
+      throw fail(`PIN salah. Sisa percobaan: ${5-attempts}.`,401);
+     }
+     attempts=0;
+     const token=crypto.randomBytes(32).toString('hex');
+     sessions.set(token,{expires:clock()+sessionTtl});
+     return send(200,{ok:true},{'Set-Cookie':`${COOKIE}=${token}; Path=/api/; HttpOnly; SameSite=Strict${secure?'; Secure':''}`});
+    }
+    if(route==='/api/logout'){const token=tokenOf(req);if(token)sessions.delete(token);return send(200,{ok:true},{'Set-Cookie':`${COOKIE}=; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=0`});}
+    if(route==='/api/start'){
+     const official=body.official===true;
+     if(official&&!staff(req))throw fail('Main resmi hanya dari perangkat petugas yang sudah login.',403);
+     return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,order:body.order}));
+    }
+    /* Satu tendangan; tendangan terakhir mengembalikan hasil dan hadiah. */
+    if(route==='/api/play'){
+     const isStaff=staff(req);
+     const target=isStaff&&engine.sessions.has(body.sessionId)?engine:engineFor(req);
+     return send(200,target.shoot(body.requestId,body.sessionId,body.aim||{}));
+    }
+    if(route.startsWith('/api/admin/')){
+     requireStaff(req);
+     if(route==='/api/admin/settings')return send(200,engine.updateSettings(body));
+     if(route==='/api/admin/prizes')return send(200,engine.updatePrizes(body.prizes));
+     if(route==='/api/admin/handed')return send(200,engine.markHanded(body.id,body.handed!==false));
+    }
+    throw fail('Rute tidak ditemukan.',404);
+   }
+   if(req.method!=='GET'&&req.method!=='HEAD')throw fail('Metode tidak diizinkan.',405);
+   const relative=PAGES[route]||route;
+   if(!PAGES[route]&&(!STATIC.test(route)||route.includes('..')))throw fail('Halaman tidak ditemukan.',404);
+   const file=path.join(PUBLIC,relative);
+   if(!file.startsWith(PUBLIC+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())throw fail('Halaman tidak ditemukan.',404);
+   const type=TYPES[path.extname(file).toLowerCase()];
+   if(!type)throw fail('Halaman tidak ditemukan.',404);
+   const bytes=fs.readFileSync(file);
+   res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':type.startsWith('text/html')?'no-cache':'public, max-age=86400'});
+   res.end(req.method==='HEAD'?undefined:bytes);
+  }catch(error){
+   const status=error.status||500;
+   if(!error.status)console.error(error);
+   if(res.headersSent){res.end();return;}
+   send(status,{error:error.status?error.message:'Kesalahan server.'});
+  }
+ });
+
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,resolve);});
+ const address=server.address();
+ const origin=typeof address==='object'&&address?`http://127.0.0.1:${address.port}`:undefined;
+ return {server,engine,origin,async close(){await new Promise(resolve=>server.close(resolve));}};
+}
+
+module.exports={createApp,FileStore};
+
+if(require.main===module){
+ createApp({port:Number(process.env.PORT)||4410}).then(app=>console.log(`BIPY FLASH GOAL! v${VERSION} siap di ${app.origin} · PIN lokal 1234`));
+}
