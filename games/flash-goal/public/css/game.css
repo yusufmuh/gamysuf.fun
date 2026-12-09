@@ -310,3 +310,9 @@ img{max-width:100%}
  .banner.pop,.tap-btn,.prize-card.pop{animation:none}
  .btn-primary:active{transform:none}
 }
+/* 3.4: catatan pengunjung & kotak PIN petugas yang terlipat */
+.visitor-note{margin:0 0 6px;font-size:12px;line-height:1.35;color:#e7ecff}
+.visitor-note[hidden],.staff-unlock[hidden]{display:none}
+.staff-unlock{margin:0 0 4px;font-size:11px;color:#c9d3ff}
+.staff-unlock summary{cursor:pointer;width:max-content;max-width:100%;padding:2px 0;color:#9fb0ff;text-decoration:underline dotted}
+.staff-unlock[open] summary{margin-bottom:6px;color:#ffe699}

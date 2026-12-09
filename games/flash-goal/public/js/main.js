@@ -1,8 +1,8 @@
 /* Alur layar BIPY FLASH GOAL! 3.1:
    pembuka video + 3D sweep → menu (Default: Game Resmi tercacat di Sheet, switch 1-klik ke Demo)
    → tendang (3 nyawa: Tap Otomatis / Manual) → undian hadiah gacha. */
-import {Arena} from './arena.js?v=3.2.0';
-import {Sound} from './audio.js?v=3.2.0';
+import {Arena} from './arena.js?v=3.4.0';
+import {Sound} from './audio.js?v=3.4.0';
 
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -100,6 +100,8 @@ function renderPrizes(){
  if(!state.prizes.length){const empty=document.createElement('p');empty.textContent='Daftar hadiah sedang disiapkan petugas.';box.append(empty);}
 }
 
+function boothDevice(){try{return localStorage.getItem('fg-booth-device')==='1';}catch{return false;}}
+
 function setSessionPlayMode(next){
  sessionPlayMode=next==='demo'?'demo':'official';
  renderIntro();
@@ -115,14 +117,22 @@ function renderIntro(){
   demoBtn.classList.toggle('is-on',!isOfficialTab);
   demoBtn.setAttribute('aria-pressed',String(!isOfficialTab));
  }
+ /* 3.4: pemain tidak pernah melihat kotak PIN. Perangkat yang belum diaktifkan
+    petugas selalu punya tombol MAIN SEKARANG (Demo); kotak PIN terlipat di
+    "Khusus petugas" dan hanya terbuka sendiri di laptop booth yang sesinya habis. */
+ const staff=Boolean(state.staff);
  show('officialForm',isOfficialTab);
- show('playOfficialBtn',isOfficialTab);
- show('playDemo',!isOfficialTab);
- $('playDemo').textContent='Main Demo Sekarang';
+ show('playOfficialBtn',isOfficialTab&&staff);
+ show('playDemo',!isOfficialTab||!staff);
+ $('playDemo').textContent='MAIN SEKARANG';
  if($('switchModeHint'))$('switchModeHint').textContent=isOfficialTab?'Switch ke Demo':'Kembali ke Game Resmi';
 
- if($('boothUnlock'))show('boothUnlock',!state.staff);
- if($('boothUnlockedBar'))show('boothUnlockedBar',Boolean(state.staff));
+ show('visitorNote',isOfficialTab&&!staff);
+ if($('boothUnlock')){
+  show('boothUnlock',isOfficialTab&&!staff);
+  if(!staff&&boothDevice())$('boothUnlock').open=true;
+ }
+ if($('boothUnlockedBar'))show('boothUnlockedBar',staff);
  if($('sheetLinks'))show('sheetLinks',Boolean(state.staff));
  const pill=$('sheetPill');
  if(pill){
@@ -137,11 +147,11 @@ function renderIntro(){
  const lives=state.settings.shots||3;
  document.querySelector('.lead b').textContent=`${lives} nyawa = ${lives} tendangan.`;
  const startBtn=$('playOfficialBtn');
- if(startBtn)startBtn.textContent=state.staff?'Mulai Game Resmi':'Buka booth dulu';
+ if(startBtn)startBtn.textContent='MAIN SEKARANG';
  $('introNote').textContent=isOfficialTab
   ?(state.staff
    ?(live?`Syarat main: belanja min. ${spend} non-COD di aplikasi Bpedia (cek di HP pemain). Hasil langsung tercatat ke Sheet 1.`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
-   :`Game Resmi khusus perangkat booth Bpedia. Pengunjung online silakan klik Demo untuk main gratis.`)
+   :(boothDevice()?'Sesi booth habis (12 jam). Petugas: buka "Khusus petugas" dan masukkan PIN sekali lagi.':'Main gratis sepuasnya di HP. Hasil Demo tercatat di Sheet 2 beserta waktunya.'))
   :'Mode Demo: main sepuasnya, hasil tercatat di Sheet 2 beserta waktunya. Hadiah asli diambil di booth Bpedia.';
  renderPrizes();
 }
@@ -524,9 +534,12 @@ async function boot(){
  try{state=await api('/api/state');}
  catch(error){toast(error.message);state={settings:{mode:'demo',shots:3,minSpend:50000,odds:{utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40}},prizes:[],staff:false};}
  /* Perangkat booth (pernah dibuka PIN) mulai di Game Resmi; pengunjung online langsung di Demo. */
- let boothDevice=false;try{boothDevice=localStorage.getItem('fg-booth-device')==='1';}catch{}
- sessionPlayMode=state.staff||boothDevice?'official':'demo';
+ sessionPlayMode=state.staff||boothDevice()?'official':'demo';
  bindForms();
+ /* 3.4: musik Bpedia menyala di sentuhan/klik/tombol pertama di mana pun, termasuk layar pembuka. */
+ const firstTouch=()=>{sound.unlock();for(const type of ['pointerdown','keydown','touchstart'])window.removeEventListener(type,firstTouch,true);};
+ for(const type of ['pointerdown','keydown','touchstart'])window.addEventListener(type,firstTouch,true);
+ sound.tryAutoplay();
  if(arena){bindInput($('arena'));window.addEventListener('resize',()=>arena.resize());loop();}
  else $('playDemo').disabled=true;
  sound.announce();

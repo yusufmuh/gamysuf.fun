@@ -18,7 +18,7 @@
 - `AI-MEMORY/` — Deep technical architecture, two-way `Sheet1` (Official) / `Sheet2` (Demo) sync spec, prize table, research stack, and changelog.
 - `SOURCE.txt` — Provenance for Three.js r180, Blender models, fonts, neural voices, and visual assets.
 - `core/engine.cjs` — Server-authoritative game engine (`VERSION = '3.2.0'`), prize gacha odds (`10% / 40% / 50%`), XLSX 3-sheet & CSV export, state migration.
-- `sheet.cjs` — Real-time Google Sheets two-way sync (`800 ms` debounce push, `30 s` pull) via Apps Script Web App (`/exec`) or Service Account v4.
+- `sheet.cjs` — Real-time Google Sheets two-way sync (`800 ms` debounce push, `15 s` pull sejak 3.4) via Apps Script Web App (`/exec`) or Service Account v4.
 - `server.cjs` — `node:http` router (tanpa Express), PIN auth (`scrypt` + lockout), Range 206 video streaming, official vs isolated visitor demo engine routing.
 - `public/` — Client 3D Three.js stadium (`arena.js`), rigged Blender actors (`assets/models/*.glb`), neural Indonesian audio (`assets/voice/*.mp3`), UI (`index.html`, `admin.html`, `js/main.js`, `js/admin.js`, `js/audio.js`).
 

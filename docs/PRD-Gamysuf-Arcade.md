@@ -120,6 +120,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**10 Desember 2026 · 1.31.0 / Flash Goal 3.4.0 (Claude).** Pemain tidak pernah melihat kotak PIN: tombol utama selalu MAIN SEKARANG, kotak PIN petugas dilipat dan hanya dipakai sekali di laptop booth (berlaku 12 jam). Musik latar diganti ke musik resmi Bpedia (master "3 menit") dan menyala di sentuhan pertama layar pembuka. Kerudung tulip Bipy dirapikan dan Bipy menoleh ke pemain sebelum menendang. Sheet menarik "Ubah Stok Ke" tiap 15 detik; kode Apps Script teruji lewat simulasi. Sheet realtime tetap menunggu pemilik menempel Apps Script dari panel admin (tab Google Sheet).
+
 **10 Desember 2026 · 1.30.0 / Flash Goal 3.3.0 (Claude).** Main resmi Flash Goal tidak lagi meminta nomor pesanan, total belanja atau centang non-COD: petugas membuka perangkat booth sekali dengan PIN, lalu pemain langsung main. Log Sheet1, CSV dan XLSX jadi 11 kolom tanpa data pesanan. Pengunjung online mulai di Demo (tercatat ke Sheet2 beserta waktu). Google Sheet realtime masih menunggu pemilik menempel Apps Script dari panel admin. Hostinger `ADMIN_PIN` harus 6–12 digit (hub menolak 4 digit).
 
 **6 November 2026 · 1.26.1 LIVE:** Game 9.4.1 membuat tiket saat hasil resmi selesai dan tidak menahan stok selama bermain. Retry mengembalikan tiket yang sama. Satu hasil lama Yusuf (8.608 poin, Kuas Doraemon) dipulihkan sebagai BP-2C6646D6B3, Sheet asli dan admin cocok: 484 alokasi / 483 sisa / 1 tercatat / 0 hold. Build final 01a1af0b-9e1c-7355-ac92-8412344268ba completed 11.09.36 WIB. Validasi 54 tes sumber, 89 tes portal dan UI fixture/produksi lulus. Lihat RELEASE-1.26.1.md.
@@ -175,6 +177,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+**10 Desember 2026 · 1.31.0 (BIPY FLASH GOAL! 3.4, Claude):** Menjawab keluhan pemilik: PIN membingungkan, musik Bpedia tidak terdengar, Sheet belum tersambung, bentuk Bipy aneh. Tes 98/98 (tambah simulasi Apps Script), QA Playwright lewat hub (HP pengunjung tanpa PIN, laptop booth aktif, main sampai hasil, musik berputar setelah klik pertama). Skill Unity (`craft-game-floors`, aturan siluet) dipakai sebagai acuan; game tetap Three.js karena Unity tidak bisa dibangun dan diuji sebelum Opening.
 
 **10 Desember 2026 · 1.30.0 (BIPY FLASH GOAL! 3.3, Claude):** Dibangun di atas 3.2 (commit `7fc9d36`). Engine, UI, admin, Sheet1, CSV/XLSX dan tes disesuaikan untuk main resmi tanpa input pesanan. Tes 97/97, smoke paket 10/10, QA Playwright lewat hub (HP pengunjung, booth 1280×720 sampai hasil, admin, CSV). Koreksi memori AI lain ada di `games/flash-goal/AI-MEMORY/CORRECTIONS.md`.
 
