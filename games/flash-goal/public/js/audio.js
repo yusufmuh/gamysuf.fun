@@ -6,8 +6,10 @@
      Sponge Mickey, Animate Lip Serum) + katalog cadangan.
    - Suasana stadion realistis (dengung tribun, gemuruh gol, trompet/airhorn FLASH GOAL,
      tepuk tangan bergelombang, "ooh" penonton, peluit wasit bergetar, tendangan kulit bola).
-   - Musik Bpedia Festival BGM (otomatis mengecil / ducking saat komentator bicara) + jingle Bpedia. */
+   - Musik resmi Bpedia (bpedia-main-bgm.mp3, 3 menit) mulai di sentuhan pertama layar pembuka,
+     otomatis mengecil (ducking) saat komentator bicara, + jingle Bpedia di hasil. */
 const KEY='flash-goal-muted';
+const BGM_VOL=0.42,BGM_DUCK=0.13;
 const asset=path=>new URL(`../assets/${path}`,import.meta.url).href;
 
 const PRIZE_VOICE={
@@ -38,8 +40,9 @@ export class Sound{
   this.ctx=null;this.master=null;this.noise=null;this.crowdBed=null;this.voice=null;this.voices=new Map();
   this.goalPick=0;this.flashPick=0;
   try{this.muted=localStorage.getItem(KEY)==='1';}catch{this.muted=false;}
-  this.bgm=new Audio(asset('audio/bpedia-festival-bgm.mp3'));
-  this.bgm.loop=true;this.bgm.preload='none';this.bgm.volume=0.22;
+  /* 3.4: musik resmi Bpedia (master pemilik "3 menit", sama dengan Heart Parade). */
+  this.bgm=new Audio(asset('audio/bpedia-main-bgm.mp3'));
+  this.bgm.loop=true;this.bgm.preload='auto';this.bgm.volume=BGM_VOL;
   this.jingle=new Audio(asset('audio/bpedia-jingle.mp3'));
   this.jingle.preload='none';this.jingle.volume=0.45;
   window.addEventListener('gamysuf:audio',event=>this.setMuted(Boolean(event.detail?.muted),false));
@@ -80,13 +83,19 @@ export class Sound{
   this.music(true);
  }
 
+ /* Coba putar musik tanpa sentuhan (laptop booth yang sering memutar suara biasanya diizinkan Chrome). */
+ tryAutoplay(){
+  if(this.muted||this.started)return;
+  this.bgm.play().then(()=>{this.started=true;}).catch(()=>{});
+ }
+
  music(on){
   if(!on||this.muted){this.bgm.pause();return;}
   this.bgm.play().catch(()=>{});
  }
 
  duck(on){
-  const target=on?0.06:0.22;
+  const target=on?BGM_DUCK:BGM_VOL;
   clearInterval(this.duckTimer);
   this.duckTimer=setInterval(()=>{
    const v=this.bgm.volume+(target-this.bgm.volume)*0.25;

@@ -22,6 +22,8 @@ import {
 export {GOAL};
 
 const BALL_R=0.105;
+const IDLE_YAW=0.55;
+const TURN=0.2;
 const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const clamp01=v=>v<0?0:v>1?1:v;
 const lerp=MathUtils.lerp;
@@ -57,6 +59,28 @@ function splitFanGeometry(src){
  return {shirt:mk(shirt,false),base:mk(base,true)};
 }
 
+/* 3.4: kerudung tulip Blender terlalu mekar (kelopak samping seperti tanduk,
+   dari belakang tampak gumpalan). Kelopak di atas wajah dirapatkan ke kepala
+   supaya siluetnya kuncup tulip seperti artwork resmi Bipy. Diterapkan sekali
+   per geometri (geometri dibagi oleh SkeletonUtils.clone). */
+function tuckHood(model,{y0=1.02,span=0.75,pinch=0.42,depth=0.2,lift=0.84}={}){
+ model.traverse(node=>{
+  if(!node.isMesh||!/hood|whitecloth/i.test(node.material?.name||''))return;
+  const g=node.geometry;
+  if(g.userData.tucked)return;
+  g.userData.tucked=true;
+  const pos=g.getAttribute('position'),nor=g.getAttribute('normal'),cz=-0.09;
+  for(let i=0;i<pos.count;i++){
+   const y=pos.getY(i);if(y<=y0)continue;
+   const t=Math.min(1,(y-y0)/span),k=t*t*(3-2*t),sx=1-pinch*k,sz=1-depth*k;
+   pos.setXYZ(i,pos.getX(i)*sx,y0+(y-y0)*(1-(1-lift)*k),cz+(pos.getZ(i)-cz)*sz);
+   if(nor){const nx=nor.getX(i)/sx,ny=nor.getY(i),nz=nor.getZ(i)/sz,l=Math.hypot(nx,ny,nz)||1;nor.setXYZ(i,nx/l,ny/l,nz/l);}
+  }
+  pos.needsUpdate=true;if(nor)nor.needsUpdate=true;
+  g.computeBoundingBox();g.computeBoundingSphere();
+ });
+}
+
 class RigActor{
  constructor(scale){
   this.scale=scale;
@@ -73,6 +97,7 @@ class RigActor{
 
  attachGLTF(gltf,isKeeper=false){
   const model=SkeletonUtils.clone(gltf.scene);
+  tuckHood(model);
   model.scale.setScalar(this.scale);
   model.traverse(node=>{
    if(!node.isMesh)return;
@@ -654,7 +679,9 @@ export class Arena{
 
   const st=this.striker;
   st.root.position.copy(this.strikerStart);
-  st.root.rotation.set(0,Math.atan2(this.strikerContact.x-this.strikerStart.x,this.strikerContact.z-this.strikerStart.z),0);
+  this.runYaw=Math.atan2(this.strikerContact.x-this.strikerStart.x,this.strikerContact.z-this.strikerStart.z);
+  /* 3.4: saat menunggu tap, Bipy menoleh 3/4 ke pemain (wajah terlihat), lalu berbalik ke bola. */
+  st.root.rotation.set(0,IDLE_YAW,0);
   st.pivot.position.set(0,0,0);st.pivot.rotation.set(0,0,0);
   st.play('Idle',{fade:0.18,loop:true,speed:1});
 
@@ -695,7 +722,7 @@ export class Arena{
  kick(aim){
   this.setReticle(null);
   this.shot={aim,target:aim?this.targetFor(aim):null,p:0,duration:0.6,result:null,after:0,landed:false,launched:false,rebound:new Vector3(),done:false,held:false};
-  this.ks={phase:'run',t:0};
+  this.ks={phase:'turn',t:0,fromYaw:this.striker.root.rotation.y};
   this.kp={phase:'ready',t:0};
   this.striker.play('Run',{fade:0.08,loop:true,speed:1.75});
   this.keeper.play('Idle',{fade:0.1,loop:true,speed:1.45});
@@ -725,6 +752,10 @@ export class Arena{
   const RUN=0.38;
   if(ks.phase==='idle'){
    b.play('Idle',{fade:0.2,loop:true,speed:1});
+  }else if(ks.phase==='turn'){
+   const yaw=this.runYaw??Math.PI;
+   b.root.rotation.y=lerp(ks.fromYaw,yaw,ease(clamp01(ks.t/TURN)));
+   if(ks.t>=TURN){ks.phase='run';ks.t=0;b.root.rotation.y=yaw;}
   }else if(ks.phase==='run'){
    const p=clamp01(ks.t/RUN),e=p*p*(3-2*p);
    b.root.position.lerpVectors(this.strikerStart,this.strikerContact,e);

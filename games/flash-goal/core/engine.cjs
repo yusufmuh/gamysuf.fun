@@ -1,6 +1,6 @@
 'use strict';
 
-/* Mesin BIPY FLASH GOAL! 3.3: adu penalti futsal 3D dengan 3 nyawa (3 tendangan).
+/* Mesin BIPY FLASH GOAL! 3.4: adu penalti futsal 3D dengan 3 nyawa (3 tendangan).
    - Katalog 8 hadiah booth Bpedia × BSI FLASH 2027 (BPFOLKA500/100/25/50,
      Cermin Lipat 3D, Sisir, Salsa Vinilash, Salsa Eyebrows) dengan peluang
      kelas bawaan 10% Utama / 40% Spesial / 50% Biasa, tanpa gacha fanservice.
@@ -13,7 +13,7 @@
 const crypto=require('node:crypto');
 const {zipSync}=require('fflate');
 
-const VERSION='3.3.1';
+const VERSION='3.4.0';
 const DEFAULT_SHEET_LINK='https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing';
 const DEFAULT_SHEET_ID='1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -79,7 +79,7 @@ function defaultState(){
 function migrateState(state){
  if(state.version===VERSION)return state;
  const prevSettings=state.settings||{};
- const sameSeries=/^3\.[23]\./.test(String(state.version||''));
+ const sameSeries=/^3\.[234]\./.test(String(state.version||''));
  const nextSettings={
   mode:'live',
   shots:[3,5].includes(Number(prevSettings.shots))?Number(prevSettings.shots):3,

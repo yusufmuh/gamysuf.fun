@@ -1,6 +1,6 @@
 'use strict';
 
-/* Server BIPY FLASH GOAL! 3.3
+/* Server BIPY FLASH GOAL! 3.4
    - Di Gamysuf Arcade: dipanggil hub/server.cjs dengan opsi cloud. auth.json
      ditulis hub dari ADMIN_PIN; pengunjung tanpa login selalu memakai mesin
      demo pribadi (cloud.engineFor), stok resmi tidak tersentuh.

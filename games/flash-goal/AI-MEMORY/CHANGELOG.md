@@ -1,5 +1,12 @@
 # Release Changelog — BIPY FLASH GOAL!
 
+## `v3.4.0` (Gamysuf Arcade `1.31.0`) — 2026-12-10 (Claude)
+- **Pemain tidak pernah melihat kotak PIN.** Tombol utama selalu `MAIN SEKARANG`. Perangkat yang belum diaktifkan petugas main Demo; kotak PIN dilipat di "Khusus petugas: aktifkan laptop booth" dan hanya terbuka sendiri di laptop booth yang sesinya habis (12 jam).
+- **Musik resmi Bpedia:** BGM diganti ke `assets/audio/bpedia-main-bgm.mp3` (master pemilik "3 menit", SHA-256 `473c767a…642e`, sama dengan Heart Parade). Volume 0,42 (duck 0,13). Musik menyala di sentuhan/klik/tombol pertama di layar pembuka, bukan baru saat tombol main. `bpedia-festival-bgm.mp3` tidak dipakai lagi.
+- **Model Bipy:** `tuckHood()` di `arena.js` merapatkan kelopak kerudung tulip (kelopak samping tidak lagi seperti tanduk). Saat menunggu tap, Bipy penendang menoleh 3/4 ke pemain (wajah terlihat), lalu berbalik 0,2 detik ke bola.
+- **Sheet:** tarik "Ubah Stok Ke" tiap 15 detik (dulu 30). Tes baru `tests/flash-goal-apps-script.test.cjs` menjalankan kode Apps Script asli di tiruan SpreadsheetApp: Sheet1 stok + log + waktu, Sheet2 demo + waktu, ubah stok dari Sheet masuk ke game, kolom K dikosongkan.
+- `migrateState` mempertahankan stok untuk state `3.2.x`–`3.4.x`.
+
 ## `v3.3.1` (Gamysuf Arcade `1.30.0`) — 2026-12-10 (Claude)
 - **Unggah foto asli hadiah dari panel admin** (tab Hadiah & stok → "Unggah foto asli"). Browser memperkecil foto ke WebP ≤ 900 px; server hanya menerima PNG/JPG/WebP asli (dicek dari byte awal), maks. 1,2 MB, khusus petugas. File disimpan di folder data (`gamysuf-data/games/flash-goal/uploads/`, aman dari deploy) dan disajikan di `/assets/uploads/<id>-<acak>.webp`.
 - Memori digabung: `AI-MEMORY/CORRECTIONS.md` (koreksi + status), toolset Claude di `TOOLS-AND-SKILLS.md`, template WhatsApp format pemilik.

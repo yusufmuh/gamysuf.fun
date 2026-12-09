@@ -232,7 +232,7 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  const xlsx=await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:staffCookie});
  assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
  const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
- assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.3'));
+ assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.4'));
 
  // Foto hadiah asli: hanya petugas, hanya PNG/JPG/WebP asli, lalu tampil lewat hub
  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
