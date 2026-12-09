@@ -82,8 +82,8 @@ async function seedGameAuth(slug,dataDir,pin){
 async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin=null,slingOrigin=null,local=false,allowedHosts=null,now=()=>Date.now(),rng}={}){
  if(!dataDir)throw new Error('dataDir wajib diisi.');
  fs.mkdirSync(dataDir,{recursive:true});
- const pinValid=typeof adminPin==='string'&&/^\d{6,12}$/.test(adminPin);
- if(adminPin&&!pinValid)console.error('ADMIN_PIN harus 6-12 digit angka. Semua dashboard dikunci sampai diperbaiki.');
+ const pinValid=typeof adminPin==='string'&&/^\d{4,12}$/.test(adminPin);
+ if(adminPin&&!pinValid)console.error('ADMIN_PIN harus 4-12 digit angka. Semua dashboard dikunci sampai diperbaiki.');
  const hostAllow=new Set(String(allowedHosts||'').split(',').map(value=>value.trim().toLowerCase()).filter(Boolean));
  const players=new Players(path.join(dataDir,'hub','players.json'),{now});
  const custom=new CustomGames(path.join(dataDir,'hub'));
@@ -256,7 +256,7 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
   if(mount.boothOrigin&&origin&&origin!==mount.boothOrigin)throw fail('Origin booth tidak cocok.',403);
   const sameOrigin=origin===`https://${ctx.host}`||origin===`http://${ctx.host}`;
   if(!['GET','HEAD'].includes(req.method)&&!sameOrigin)throw fail('Permintaan harus berasal dari situs ini.',403);
-  if(!pinValid&&mount.game.loginRoutes.includes(route))throw fail('Dashboard terkunci: isi ADMIN_PIN (6-12 digit angka) di Environment variables hosting, lalu redeploy.',503);
+  if(!pinValid&&mount.game.loginRoutes.includes(route))throw fail('Dashboard terkunci: isi ADMIN_PIN (4-12 digit angka) di Environment variables hosting, lalu redeploy.',503);
   const headers={};
   for(const [key,value] of Object.entries(req.headers)){
    if(HOP.has(key)||key.startsWith('x-gamysuf-')||['host','origin','referer','accept-encoding','cookie'].includes(key))continue;
@@ -359,7 +359,7 @@ async function createHub({dataDir,port=0,host='127.0.0.1',adminPin=null,heartPin
   }
   if(route==='/hub-api/login'){
    post();
-   if(!pinValid)throw fail('Studio terkunci: isi ADMIN_PIN (6-12 digit angka) di Environment variables hosting.',503);
+   if(!pinValid)throw fail('Studio terkunci: isi ADMIN_PIN (4-12 digit angka) di Environment variables hosting.',503);
    if(now()<lockUntil)throw fail('Terlalu banyak percobaan. Tunggu 60 detik.',429);
    const pin=String(body.pin??'');
    const ok=pin.length===adminPin.length&&crypto.timingSafeEqual(Buffer.from(pin),Buffer.from(adminPin));

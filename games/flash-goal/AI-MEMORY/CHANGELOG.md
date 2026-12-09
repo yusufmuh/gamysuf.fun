@@ -1,5 +1,8 @@
 # Release Changelog — BIPY FLASH GOAL!
 
+## Hub `1.31.1` — 2026-12-10 (Claude)
+- `ADMIN_PIN` hub boleh 4–12 digit (dulu 6–12), atas permintaan pemilik. Tes `tests/hub.test.cjs` ditambah.
+
 ## `v3.4.0` (Gamysuf Arcade `1.31.0`) — 2026-12-10 (Claude)
 - **Pemain tidak pernah melihat kotak PIN.** Tombol utama selalu `MAIN SEKARANG`. Perangkat yang belum diaktifkan petugas main Demo; kotak PIN dilipat di "Khusus petugas: aktifkan laptop booth" dan hanya terbuka sendiri di laptop booth yang sesinya habis (12 jam).
 - **Musik resmi Bpedia:** BGM diganti ke `assets/audio/bpedia-main-bgm.mp3` (master pemilik "3 menit", SHA-256 `473c767a…642e`, sama dengan Heart Parade). Volume 0,42 (duck 0,13). Musik menyala di sentuhan/klik/tombol pertama di layar pembuka, bukan baru saat tombol main. `bpedia-festival-bgm.mp3` tidak dipakai lagi.

@@ -340,3 +340,10 @@ test('Market-In 6.0: dua game berbeda dikelompokkan lewat data katalog dan punya
  assert.equal((await call(hub,'/hub-api/admin/settings',{method:'POST',cookie,body:{hidden:['heart','gacha']}})).status,200);
  assert.equal((await call(hub,'/hub-api/catalog')).json.events['market-in-6'],undefined,'grup tanpa game tidak tampil');
 });
+
+test('ADMIN_PIN 4 digit diterima (permintaan pemilik 10 Des 2026); 3 digit tetap mengunci dashboard',async t=>{
+ const hub=await hubFor(t,{adminPin:'4826'});
+ assert.equal((await call(hub,'/g/drop/api/login',{method:'POST',body:{pin:'4826'}})).status,200);
+ const short=await hubFor(t,{adminPin:'482'});
+ assert.equal((await call(short,'/g/drop/api/login',{method:'POST',body:{pin:'482'}})).status,503);
+});

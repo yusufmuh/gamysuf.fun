@@ -94,7 +94,7 @@ Lima tautan dashboard admin/petugas dan tautan game. Tidak ada login pemilik ter
 - Rekomendasi: hPanel → Websites → gamysuf.fun → Node.js web app → **Import Git repository** (repo `gamysuf-arcade`) → auto-deploy saat push.
 - Alternatif: **Upload your files** → `release/Gamysuf-Arcade-<versi>-Hostinger.zip`.
 - Pengaturan: Framework **Other**, Node **22**, Build command kosong, Entry file **hub/server.cjs**.
-- Env: `ADMIN_PIN` (wajib, diisi pemilik sendiri), `NODE_ENV=production`, opsional `ALLOWED_HOSTS=gamysuf.fun,www.gamysuf.fun`.
+- Env: `ADMIN_PIN` (wajib, 4–12 digit angka sejak 1.31.1, diisi pemilik sendiri), `NODE_ENV=production`, opsional `ALLOWED_HOSTS=gamysuf.fun,www.gamysuf.fun`.
 - Catatan Hostinger: bila domain sudah terdaftar sebagai website lain di paket, flow Node.js meminta website lama dihapus dulu.
 
 ## 8. Menjalankan & verifikasi
@@ -119,6 +119,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 - XP dihitung di server dari respons game, bukan dari laporan browser.
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
+
+**10 Desember 2026 · 1.31.1 (Claude).** Atas permintaan pemilik, hub menerima `ADMIN_PIN` 4–12 digit (sebelumnya 6–12) dan PIN Hostinger diganti sesuai permintaan pemilik. Nilai PIN tidak dicatat di repo atau memori.
 
 **10 Desember 2026 · 1.31.0 / Flash Goal 3.4.0 (Claude).** Pemain tidak pernah melihat kotak PIN: tombol utama selalu MAIN SEKARANG, kotak PIN petugas dilipat dan hanya dipakai sekali di laptop booth (berlaku 12 jam). Musik latar diganti ke musik resmi Bpedia (master "3 menit") dan menyala di sentuhan pertama layar pembuka. Kerudung tulip Bipy dirapikan dan Bipy menoleh ke pemain sebelum menendang. Sheet menarik "Ubah Stok Ke" tiap 15 detik; kode Apps Script teruji lewat simulasi. Sheet realtime tetap menunggu pemilik menempel Apps Script dari panel admin (tab Google Sheet).
 
@@ -177,6 +179,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+**10 Desember 2026 · 1.31.1 (Claude):** Regex PIN hub `\d{4,12}`, tes hub baru (4 digit diterima, 3 digit mengunci). PIN lama tidak diketahui siapa pun di tim saat Opening, jadi pemilik meminta PIN baru.
 
 **10 Desember 2026 · 1.31.0 (BIPY FLASH GOAL! 3.4, Claude):** Menjawab keluhan pemilik: PIN membingungkan, musik Bpedia tidak terdengar, Sheet belum tersambung, bentuk Bipy aneh. Tes 98/98 (tambah simulasi Apps Script), QA Playwright lewat hub (HP pengunjung tanpa PIN, laptop booth aktif, main sampai hasil, musik berputar setelah klik pertama). Skill Unity (`craft-game-floors`, aturan siluet) dipakai sebagai acuan; game tetap Three.js karena Unity tidak bisa dibangun dan diuji sebelum Opening.
 
