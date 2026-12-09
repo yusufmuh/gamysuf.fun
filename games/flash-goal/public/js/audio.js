@@ -11,6 +11,14 @@ const KEY='flash-goal-muted';
 const asset=path=>new URL(`../assets/${path}`,import.meta.url).href;
 
 const PRIZE_VOICE={
+ 'bpfolka-500k':'prize-voucher-500k',
+ 'bpfolka-100k':'prize-voucher-100k',
+ 'bpfolka-50':'prize-voucher-50',
+ 'bpfolka-25':'prize-voucher-25',
+ 'cermin-lipat-3d':'prize-cermin-lipat',
+ 'sisir':'prize-sisir',
+ 'salsa-vinylash':'prize-salsa-vinylash',
+ 'salsa-eyebrow-ash':'prize-salsa-eyebrow',
  'voucher-500k':'prize-voucher-500k',
  'voucher-100k':'prize-voucher-100k',
  'voucher-50':'prize-voucher-50',

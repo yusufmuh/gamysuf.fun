@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Panel petugas · BIPY FLASH GOAL! 3.0</title>
+<title>Panel petugas · BIPY FLASH GOAL! 3.2</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
-<link rel="stylesheet" href="/css/admin.css?v=3.0.0">
-<script type="module" src="/js/admin.js?v=3.0.0"></script>
+<link rel="stylesheet" href="/css/admin.css?v=3.2.0">
+<script type="module" src="/js/admin.js?v=3.2.0"></script>
 </head>
 <body>
 <header class="top">
- <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.0</h1></div>
+ <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.2</h1></div>
  <nav><a class="btn ghost" href="/">Buka game</a><button type="button" class="btn ghost" id="logout" hidden>Keluar</button></nav>
 </header>
 
@@ -67,13 +67,13 @@
      <label>Kiper (mode Manual)<select name="keeper"><option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option></select></label>
      <label>Minimal belanja (Rp)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
      <fieldset class="odds-set"><legend>Peluang kelas hadiah (%)</legend>
-      <p class="hint">Peluang naik rata dari poin 0 sampai poin maksimal. Sisanya otomatis jadi Hadiah Hiburan, jadi setiap pemain 100% pasti dapat hadiah.</p>
+      <p class="hint">Standar aktif: Utama 10%, Spesial 40%, Biasa 50%. Petugas tetap dapat memvariasikan peluang dari poin 0 ke poin maksimal.</p>
       <div class="odds-grid">
        <span></span><b>Poin 0</b><b>Poin maksimal</b>
        <span class="tier-dot utama">Utama</span><input name="utamaMin" inputmode="numeric" maxlength="3" aria-label="Peluang Utama di poin 0"><input name="utamaMax" inputmode="numeric" maxlength="3" aria-label="Peluang Utama di poin maksimal">
        <span class="tier-dot spesial">Spesial</span><input name="spesialMin" inputmode="numeric" maxlength="3" aria-label="Peluang Spesial di poin 0"><input name="spesialMax" inputmode="numeric" maxlength="3" aria-label="Peluang Spesial di poin maksimal">
       </div>
-      <div class="table-wrap"><table class="preview"><thead><tr><th>Poin</th><th>Utama</th><th>Spesial</th><th>Hiburan</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+      <div class="table-wrap"><table class="preview"><thead><tr><th>Poin</th><th>Utama</th><th>Spesial</th><th>Biasa</th></tr></thead><tbody id="previewRows"></tbody></table></div>
      </fieldset>
      <div class="row"><button type="submit" class="btn">Simpan pengaturan</button><span class="saved" id="settingsSaved" role="status"></span></div>
     </form>
@@ -84,8 +84,8 @@
   <!-- Hadiah -->
   <section class="tabpanel" role="tabpanel" id="panel-hadiah" aria-labelledby="tab-hadiah" hidden>
    <div class="card">
-    <div class="card-head"><h2>Hadiah dan stok (Katalog Game 8 · Tanpa Fanservice)</h2><button type="button" class="btn ghost" id="addPrize">Tambah hadiah</button></div>
-    <p class="hint">8 hadiah bawaan sama persis dengan Game 8 (<b>08 bipy-angrybird</b>) tanpa gacha fanservice: Voucher Rp500rb, Voucher Rp100rb, Voucher 50%, Voucher 25%, Kuas Hello Kitty, Kuas Doraemon, Sponge Mickey, dan Animate Lip Serum. Stok dan kode voucher bisa disesuaikan kapan saja.</p>
+    <div class="card-head"><h2>Hadiah &amp; Stok Resmi (10% Utama · 40% Spesial · 50% Biasa)</h2><button type="button" class="btn ghost" id="addPrize">Tambah hadiah</button></div>
+    <p class="hint">Katalog bawaan: <b>Utama (10%)</b> BPFOLKA500 qty 4; <b>Spesial (40%)</b> BPFOLKA100 qty 17, Cermin Lipat 3D Kecil qty 48, Sisir qty 52; <b>Biasa (50%)</b> Salsa Vinilash qty 100, Salsa Eyebrows Ash Brown qty 100, BPFOLKA25 qty 17, BPFOLKA50 qty 19. Setiap simpan otomatis tersinkron ke Google Sheet 1.</p>
     <div class="table-wrap"><table class="prizes">
      <thead><tr><th>Gambar</th><th>Nama &amp; keterangan</th><th>Voucher &amp; min. belanja</th><th>Kelas</th><th>Jenis</th><th>Stok</th><th>Keluar</th><th>Aktif</th><th></th></tr></thead>
      <tbody id="prizeRows"></tbody>
@@ -109,15 +109,15 @@
      <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>No. pesanan</th><th>Belanja</th><th>Cara main</th><th>Poin</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
      <tbody id="historyRows"></tbody>
     </table></div>
-    <p class="hint">Centang "Diserahkan" saat hadiah sudah diberikan ke pemain. File Excel (.xlsx) memuat 3 sheet lengkap: Ringkasan, Stok Hadiah, dan Laporan Main.</p>
+    <p class="hint">Centang "Diserahkan" saat hadiah sudah diberikan ke pemain. File Excel (.xlsx) memuat 3 sheet lengkap: Ringkasan, Sheet1 Game Resmi, dan Sheet2 Mode Demo (dengan waktu didapatkan).</p>
    </div>
   </section>
 
   <!-- Google Sheet -->
   <section class="tabpanel" role="tabpanel" id="panel-sheet" aria-labelledby="tab-sheet" hidden>
    <div class="card">
-    <h2>Sambungkan Google Sheet atasan (sekali saja, ±2 menit)</h2>
-    <p class="hint">Target Sheet atasan: <a id="sheetInlineLink" href="https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:#5fb4ff">Buka Google Sheet Stok &amp; Laporan ↗</a></p>
+    <h2>Sambungkan Google Sheet atasan (sekali saja, ±1 menit)</h2>
+    <p class="hint">Target Sheet atasan: <a id="sheetInlineLink" href="https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:#5fb4ff">Buka Google Sheet Game BSI × Bpedia ↗</a></p>
     <ol class="steps">
      <li>Buka Google Sheet laporan di atas, lalu pilih menu <b>Ekstensi → Apps Script</b>.</li>
      <li>Hapus isi editor, lalu tempel kode di bawah (tombol <b>Salin kode</b>). Klik ikon simpan.</li>
@@ -137,13 +137,12 @@
     <p class="sheet-status" id="sheetStatus" role="status"></p>
    </div>
    <div class="card">
-    <h2>Isi Sheet (Terupdate Otomatis)</h2>
+    <h2>Struktur Sheet1 &amp; Sheet2 (Terupdate Real-Time)</h2>
     <ul class="hint-list">
-     <li><b>Stok Hadiah</b>: sisa stok, jumlah keluar, kode voucher, kelas. Atasan dapat mengubah stok langsung lewat kolom pink <b>Ubah stok ke</b> — server otomatis membacanya tiap ±90 detik lalu mengosongkan selnya.</li>
-     <li><b>Laporan Main</b>: setiap main resmi (kode, waktu WIB, no. pesanan, belanja, cara main, poin, gol, FLASH GOAL, hadiah, kelas, kode voucher, diserahkan).</li>
-     <li><b>Ringkasan</b>: total main, hadiah keluar per kelas, sisa stok per kelas. Siap dipantau atasan secara real-time.</li>
+     <li><b>Sheet1 · Game Resmi</b>: menampilkan tracking update jumlah stok hadiah (sisa stok, jumlah keluar resmi, waktu update terakhir WIB, kode voucher, kelas) serta log pemenang Game Resmi. Atasan dapat mengubah stok langsung di kolom pink <b>Ubah Stok Ke (K)</b> — server membacanya otomatis tiap ±30 detik lalu mengosongkan selnya.</li>
+     <li><b>Sheet2 · Mode Demo</b>: merekap jumlah hadiah Mode Demo serta riwayat demo lengkap dengan kolom <b>Waktu Didapatkan (WIB)</b>, tanpa mengurangi stok booth resmi.</li>
     </ul>
-    <p class="hint">Sheet diperbarui otomatis beberapa detik setelah main resmi atau perubahan di panel ini. Main demo tidak dikirim.</p>
+    <p class="hint">Setiap selesai main Resmi maupun Demo, atau perubahan hadiah di Admin, data langsung antri sinkron otomatis dalam ±0,8 detik.</p>
    </div>
   </section>
  </div>
@@ -153,7 +152,7 @@
   <td><div class="cell-img"><img alt="" width="48" height="48"><select data-f="image" aria-label="Gambar hadiah"></select></div></td>
   <td><div class="cell-name"><input data-f="name" maxlength="70" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></div></td>
   <td><div class="cell-name"><input data-f="voucherCode" maxlength="40" aria-label="Kode voucher" placeholder="Kode voucher (opsional)"><input data-f="minimumPurchase" type="number" min="0" max="100000000" aria-label="Minimal belanja voucher" placeholder="Min. belanja (Rp)"></div></td>
-  <td><select data-f="tier" aria-label="Kelas hadiah"><option value="utama">Utama</option><option value="spesial">Spesial</option><option value="hiburan">Hiburan</option></select></td>
+  <td><select data-f="tier" aria-label="Kelas hadiah"><option value="utama">Utama</option><option value="spesial">Spesial</option><option value="hiburan">Biasa</option></select></td>
   <td><select data-f="kind" aria-label="Jenis hadiah"><option value="product">Produk</option><option value="voucher">Voucher</option></select></td>
   <td><input data-f="stock" type="number" min="0" max="99999" aria-label="Stok"></td>
   <td data-f="given"></td>

@@ -107,7 +107,7 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     const secure=String(req.headers['x-forwarded-proto']||'').startsWith('https')||String(req.headers.origin||'').startsWith('https://');
     if(req.method==='GET'||req.method==='HEAD'){
      if(route==='/api/health')return send(200,{ok:true,game:'flash-goal',version:VERSION});
-     if(route==='/api/state'){const isStaff=staff(req);const st=sheet.status();return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff,sheet:{connected:st.connected,mode:st.mode,lastOkAt:st.lastOkAt,...(isStaff?{link:st.link}:{})}});}
+     if(route==='/api/state'){const isStaff=staff(req);const st=sheet.status();return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff,sheet:{connected:st.connected,mode:st.mode,lastOkAt:st.lastOkAt,link:st.link}});}
      if(route==='/api/admin/state'){requireStaff(req);return send(200,{...engine.adminView(),sheet:sheet.status()});}
      if(route==='/api/admin/sheet/script'){requireStaff(req);return send(200,sheet.script(),{'Content-Type':'text/plain; charset=utf-8'});}
      if(route==='/api/admin/export.csv'){
@@ -150,7 +150,10 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
      const isStaff=staff(req);
      const target=isStaff&&engine.sessions.has(body.sessionId)?engine:engineFor(req);
      const reply=target.shoot(body.requestId,body.sessionId,body.aim||{});
-     if(target===engine&&reply.result?.official)sheet.schedule();
+     if(reply.done&&reply.result){
+      if(reply.result.demo&&target!==engine)engine.recordDemo(reply.result);
+      sheet.schedule();
+     }
      return send(200,reply);
     }
     if(route.startsWith('/api/admin/')){

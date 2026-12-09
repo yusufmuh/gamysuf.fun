@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BIPY FLASH GOAL! 3.1 · Bpedia × BSI FLASH 2027</title>
+<title>BIPY FLASH GOAL! 3.2 · Bpedia × BSI FLASH 2027</title>
 <meta name="description" content="Adu penalti futsal 3D ala PES/FIFA bersama Bipy di booth Bpedia × BSI FLASH 2027. Tiga nyawa, pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama!">
 <meta name="theme-color" content="#0a1440">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
 <link rel="preload" href="/assets/fonts/Anton-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/game.css?v=3.1.1">
-<script type="module" src="/js/main.js?v=3.1.1"></script>
+<link rel="stylesheet" href="/css/game.css?v=3.2.0">
+<script type="module" src="/js/main.js?v=3.2.0"></script>
 </head>
 <body>
 <div class="app" id="app" data-state="loading">
@@ -45,7 +45,7 @@
     <span class="mode-badge live" id="modeBadge">RESMI</span>
     <a class="hud-admin" href="/admin.html">Admin</a>
    </div>
-   <span class="chance-chip" id="chanceChip" title="Peluang Hadiah Utama dari poin saat ini">Peluang Utama <b id="chanceUtama">3%</b></span>
+   <span class="chance-chip" id="chanceChip" title="Peluang Hadiah Utama dari poin saat ini">Peluang Utama <b id="chanceUtama">10%</b></span>
   </div>
  </header>
 
@@ -65,8 +65,8 @@
   <div class="intro-body">
    <div class="intro-top">
     <div class="session-switch" id="sessionModeSwitch" role="group" aria-label="Pilih mode pencatatan">
-     <button type="button" class="seg-btn is-on" id="modeOfficialBtn" data-session-mode="official" aria-pressed="true"><span class="seg-dot" aria-hidden="true"></span><span><b>Game Resmi</b><small>Tercatat di Sheet</small></span></button>
-     <button type="button" class="seg-btn" id="modeDemoBtn" data-session-mode="demo" aria-pressed="false"><span><b>Demo</b><small>Latihan</small></span></button>
+     <button type="button" class="seg-btn is-on" id="modeOfficialBtn" data-session-mode="official" aria-pressed="true"><span class="seg-dot" aria-hidden="true"></span><span><b>Game Resmi</b><small>Sheet 1 · Booth</small></span></button>
+     <button type="button" class="seg-btn" id="modeDemoBtn" data-session-mode="demo" aria-pressed="false"><span><b>Demo</b><small>Sheet 2 · Latihan</small></span></button>
     </div>
     <a class="btn btn-admin" id="adminBtn" href="/admin.html">Admin</a>
    </div>
@@ -88,18 +88,21 @@
    <form class="official" id="officialForm" novalidate>
     <div class="official-head">
      <h2>Game Resmi · Google Sheet</h2>
-     <span class="sheet-pill" id="sheetPill">Menyiapkan Sheet…</span>
+     <div class="sheet-links">
+      <a class="sheet-pill view" id="sheetViewLink" href="https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Buka Sheet ↗</a>
+      <a class="sheet-pill warn" id="sheetPill" href="/admin.html#sheet">Atur Sheet di Admin ↗</a>
+     </div>
     </div>
     <div class="booth-unlock" id="boothUnlock">
-     <input id="quickPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" aria-label="PIN petugas booth" placeholder="PIN petugas untuk buka mode resmi…">
+     <label class="pin-wrap"><span>PIN Petugas Booth (Khusus Staff)</span><input id="quickPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="Masukkan PIN petugas…"></label>
      <button type="button" class="btn btn-gold" id="quickUnlockBtn">Buka Booth</button>
     </div>
     <div class="booth-ready" id="boothUnlockedBar" hidden>
-     <span>Perangkat booth aktif · hasil &amp; stok tercatat otomatis ke Google Sheet</span>
+     <span>Perangkat booth aktif · Sheet 1 (Resmi) &amp; Sheet 2 (Demo) terupdate otomatis</span>
      <button type="button" class="link-btn" id="quickLockBtn">Kunci</button>
     </div>
     <div class="official-grid">
-     <label>Nomor pesanan<input id="orderNumber" name="order" autocomplete="off" inputmode="text" maxlength="40" required placeholder="BP-2612-0001"></label>
+     <label>Nomor pesanan Bpedia<input id="orderNumber" name="order" autocomplete="off" inputmode="text" maxlength="40" required placeholder="BP-2612-0001"></label>
      <label>Total belanja (Rp)<input id="orderAmount" name="amount" inputmode="numeric" pattern="[0-9.]*" maxlength="12" required placeholder="50.000"></label>
     </div>
     <label class="check"><input type="checkbox" id="orderNonCod" required><span>Pembayaran <b>non-COD</b> (QRIS, e-wallet, transfer/VA). Pesanan COD tidak berhak main.</span></label>
@@ -129,7 +132,7 @@
   <div class="odds" id="odds" aria-label="Peluang kelas hadiah dari poinmu">
    <div class="odd utama"><span>Utama</span><i><em id="oddUtama"></em></i><b id="oddUtamaText"></b></div>
    <div class="odd spesial"><span>Spesial</span><i><em id="oddSpesial"></em></i><b id="oddSpesialText"></b></div>
-   <div class="odd hiburan"><span>Hiburan</span><i><em id="oddHiburan"></em></i><b id="oddHiburanText"></b></div>
+   <div class="odd hiburan"><span>Biasa</span><i><em id="oddHiburan"></em></i><b id="oddHiburanText"></b></div>
   </div>
   <article class="prize-card" id="prizeCard" data-tier="hiburan">
    <img id="prizeImage" src="/assets/products/voucher-25.webp" alt="" width="560" height="560">

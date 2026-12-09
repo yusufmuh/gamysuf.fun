@@ -36,28 +36,43 @@ function call(port,route,{method='GET',body,cookie='',origin=`http://127.0.0.1:$
  });
 }
 
-test('katalog bawaan persis 8 hadiah Game 8 (tanpa gacha fanservice) lengkap kode voucher',()=>{
+test('katalog bawaan tepat 8 hadiah BPFOLKA & BSI (10% Utama / 40% Spesial / 50% Biasa) tanpa fanservice',()=>{
  const prizes=defaultPrizes();
  assert.equal(prizes.length,8);
  const ids=prizes.map(p=>p.id);
- assert.deepEqual(ids,['voucher-500k','voucher-100k','voucher-50','kuas-hello-kitty','kuas-doraemon','voucher-25','saput-mickey','animate-lip-serum']);
- assert.equal(prizes.find(p=>p.id==='voucher-500k').voucherCode,'BAHAGIA500');
- assert.equal(prizes.find(p=>p.id==='voucher-100k').voucherCode,'BAHAGIA100');
- assert.equal(prizes.find(p=>p.id==='voucher-50').voucherCode,'BIPY50');
- assert.equal(prizes.find(p=>p.id==='voucher-25').voucherCode,'BIPY25');
+ assert.deepEqual(ids,['bpfolka-500k','bpfolka-100k','cermin-lipat-3d','sisir','salsa-vinylash','salsa-eyebrow-ash','bpfolka-25','bpfolka-50']);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-500k').stock,4);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-500k').voucherCode,'BPFOLKA500');
+ assert.equal(prizes.find(p=>p.id==='bpfolka-100k').stock,17);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-100k').voucherCode,'BPFOLKA100');
+ assert.equal(prizes.find(p=>p.id==='cermin-lipat-3d').stock,48);
+ assert.equal(prizes.find(p=>p.id==='sisir').stock,52);
+ assert.equal(prizes.find(p=>p.id==='salsa-vinylash').stock,100);
+ assert.equal(prizes.find(p=>p.id==='salsa-eyebrow-ash').stock,100);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-25').stock,17);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-25').voucherCode,'BPFOLKA25');
+ assert.equal(prizes.find(p=>p.id==='bpfolka-25').minimumPurchase,25000);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-50').stock,19);
+ assert.equal(prizes.find(p=>p.id==='bpfolka-50').voucherCode,'BPFOLKA50');
  assert.ok(!prizes.some(p=>/fanservice|zoro|sanji|hug|vow|cinderella/i.test(`${p.id} ${p.name}`)));
 });
 
-test('3 nyawa pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama',()=>{
- const engine=new Engine(new MemoryStore(),{rng:seqRng([0.1,0.4,0.8,0.2,0.7,0.3,0.9,0.5,0.25,0.65])});
+test('peluang default 10% Utama / 40% Spesial / 50% Biasa, mode demo tercatat dengan waktu di Sheet 2 tanpa potong stok',()=>{
+ const engine=new Engine(new MemoryStore(),{rng:seqRng([0.1,0.4,0.8,0.2,0.7,0.3,0.9,0.5,0.25,0.65]),now:()=>1765411200000});
+ const defOdds=engine.chances(0);
+ assert.equal(defOdds.utama,10);
+ assert.equal(defOdds.spesial,40);
+ assert.equal(defOdds.hiburan,50);
+ engine.updateSettings({odds:{utamaMin:5,utamaMax:25,spesialMin:35,spesialMax:40}});
  const low=engine.chances(0);
  const mid=engine.chances(3000);
  const high=engine.chances(6000);
- assert.ok(high.utama>mid.utama&&mid.utama>low.utama,'peluang utama naik seiring poin');
+ assert.ok(high.utama>mid.utama&&mid.utama>low.utama,'peluang utama naik seiring poin saat skala aktif');
  assert.equal(Math.round(low.utama+low.spesial+low.hiburan),100);
  assert.equal(Math.round(high.utama+high.spesial+high.hiburan),100);
 
- // 3 tendangan melenceng (0 poin) tetap dapat hadiah!
+ // 3 tendangan melenceng (0 poin) tetap dapat hadiah dan tercatat ke demoHistory (Sheet 2)!
+ const beforeStock=engine.state.prizes.map(p=>p.stock);
  const s=engine.start('req-zero-0001',{auto:false});
  assert.equal(s.lives,3);
  let last;
@@ -68,6 +83,12 @@ test('3 nyawa pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah U
  assert.equal(last.points,0);
  assert.ok(last.result.prize,'poin 0 tetap pasti dapat hadiah');
  assert.match(last.result.id,/^DEMO-/);
+ assert.deepEqual(engine.state.prizes.map(p=>p.stock),beforeStock,'demo tidak mengurangi stok resmi');
+ assert.equal(engine.state.history.length,0,'demo tidak masuk riwayat resmi Sheet 1');
+ assert.equal(engine.state.demoHistory.length,1,'demo masuk riwayat Sheet 2');
+ const snap=engine.sheetSnapshot();
+ assert.equal(snap.demoReport.length,1);
+ assert.ok(snap.demoReport[0][1].length>4,'Sheet 2 memuat waktu didapatkan (WIB)');
 });
 
 test('mode Tap Otomatis ditentukan server dan mengabaikan isian browser',()=>{
@@ -126,8 +147,10 @@ test('ekspor CSV & Excel (.xlsx) aman dari formula injection dan menghasilkan wo
  assert.ok(entries['xl/worksheets/sheet1.xml']);
  assert.ok(entries['xl/worksheets/sheet2.xml']);
  assert.ok(entries['xl/worksheets/sheet3.xml']);
+ const sheet2=Buffer.from(entries['xl/worksheets/sheet2.xml']).toString('utf8');
+ assert.ok(sheet2.includes("'=CMD"),'formula XLSX harus dinetralkan');
  const sheet3=Buffer.from(entries['xl/worksheets/sheet3.xml']).toString('utf8');
- assert.ok(sheet3.includes("'=CMD"),'formula XLSX harus dinetralkan');
+ assert.ok(sheet3.includes('Kode Demo'),'Sheet 2 Mode Demo harus ada di workbook');
 });
 
 test('SheetSync default mengarah ke Sheet resmi, mencegah SSRF, dan sinkron dua arah via Apps Script',async t=>{
@@ -139,7 +162,7 @@ test('SheetSync default mengarah ke Sheet resmi, mencegah SSRF, dan sinkron dua 
   const body=JSON.parse(opts.body);
   sent.push({url,body});
   if(body.action==='ping')return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,name:'Game BSI x Bpedia'})};
-  if(body.action==='stock')return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,stock:[{id:'voucher-500k',stock:15}]})};
+  if(body.action==='stock')return {ok:true,status:200,text:async()=>JSON.stringify({ok:true,stock:[{id:'bpfolka-500k',stock:15}]})};
   return {ok:true,status:200,text:async()=>JSON.stringify({ok:true})};
  };
  const sync=new SheetSync({dir,engine,fetchImpl:mockFetch,pullMs:0,credentialsPath:null});
@@ -152,7 +175,7 @@ test('SheetSync default mengarah ke Sheet resmi, mencegah SSRF, dan sinkron dua 
  assert.equal(tested.name,'Game BSI x Bpedia');
  const pulled=await sync.pull();
  assert.equal(pulled.changed,1);
- assert.equal(engine.state.prizes.find(p=>p.id==='voucher-500k').stock,15);
+ assert.equal(engine.state.prizes.find(p=>p.id==='bpfolka-500k').stock,15);
  assert.ok(sent.some(item=>item.body.action==='clearPending'));
 });
 
@@ -183,6 +206,7 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  for(let i=0;i<3;i++)end=await call(port,'/g/flash-goal/api/play',{method:'POST',host,origin,cookie:visitor,body:{requestId:`hub-fg-shot-0${i}`,sessionId:start.json.sessionId}});
  assert.equal(end.status,200);assert.equal(end.json.done,true);assert.ok(end.json.result.prize);
  assert.equal(hub.mounts.get('flash-goal').app.engine.state.history.length,0,'demo tidak mencatat ke riwayat resmi');
+ assert.equal(hub.mounts.get('flash-goal').app.engine.state.demoHistory.length,1,'demo dicatat ke Sheet 2 bersama waktu');
  const me=await call(port,'/hub-api/me',{host,origin,cookie:visitor});
  assert.ok(me.json.playsByGame['flash-goal']>=1);
  assert.ok(me.json.cards.some(c=>c.key===`flash-goal:${end.json.result.prize.id}`));
@@ -194,5 +218,5 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  const xlsx=await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:staffCookie});
  assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
  const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
- assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.0'));
+ assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.2'));
 });

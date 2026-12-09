@@ -11,7 +11,7 @@
 const crypto=require('node:crypto');
 const {zipSync}=require('fflate');
 
-const VERSION='3.1.0';
+const VERSION='3.2.0';
 const DEFAULT_SHEET_LINK='https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing';
 const DEFAULT_SHEET_ID='1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -19,17 +19,18 @@ const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const KEEPER={mudah:0.28,sedang:0.42,sulit:0.56};
 const KINDS=['voucher','product'];
 const TIERS=['utama','spesial','hiburan'];
-const TIER_NAME={utama:'Hadiah Utama',spesial:'Hadiah Spesial',hiburan:'Hadiah Hiburan'};
+const TIER_NAME={utama:'Hadiah Utama',spesial:'Hadiah Spesial',hiburan:'Hadiah Biasa'};
 const POINTS={goal:1000,flash:1000,post:200,save:100,miss:0};
 const FLASH_PERIOD=900;
 const FLASH_LIT=580;
 const FLASH_STEPS=8;
 const CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-/* Seluruh foto hadiah Game 8 (8 produk aktif + katalog cadangan Bpedia agar
-   petugas tetap bisa menambah hadiah ekstra di panel admin). */
+/* Seluruh foto hadiah aktif (BPFOLKA + Cermin + Sisir + Salsa) serta katalog
+   cadangan Bpedia agar petugas tetap bisa menambah hadiah ekstra di admin. */
 const IMAGES=Object.freeze([
  'voucher-500k.webp','voucher-100k.webp','voucher-50.webp','voucher-25.webp',
+ 'cermin-lipat-3d.webp','sisir.webp','salsa-vinylash.webp','salsa-eyebrow-ash.webp',
  'kuas-hello-kitty.webp','kuas-doraemon.webp','saput-mickey.webp','animate-lip-serum.webp',
  'bundling-1.webp','bundling-2.webp','bundling-3.webp','kuas-cony.webp',
  'foundation-04.jpg','foundation-03.jpg','duo.jpg','stick.jpg','powder-000.jpg',
@@ -37,56 +38,59 @@ const IMAGES=Object.freeze([
 ]);
 const imagePath=name=>`/assets/products/${name}`;
 
-/* Katalog bawaan persis sama dengan 8 produk resmi 08 bipy-angrybird
-   (defaults.json), tanpa gacha fanservice. Stok & kelas bisa diubah kapan saja
-   lewat panel petugas atau Google Sheet. */
+/* Katalog resmi Bpedia × BSI FLASH (10% Utama / 40% Spesial / 50% Biasa):
+   - Utama (10%): BPFOLKA500 (ptng 500k, minbel 750k, qty 4)
+   - Spesial (40%): BPFOLKA100 (17), Cermin Lipat 3D Kecil (48), Sisir (52)
+   - Biasa (50%): Salsa Vinilash (100), Salsa Eyebrows Ash Brown (100),
+     BPFOLKA25 (17), BPFOLKA50 (19). */
 function defaultPrizes(){
  const P=(id,name,image,tier,stock,kind='product',detail='',voucherCode='',minimumPurchase=0)=>({
   id,name,detail,kind,tier,stock,voucherCode,minimumPurchase,image:imagePath(image),active:true
  });
  return [
-  P('voucher-500k','Voucher Rp500.000','voucher-500k.webp','utama',40,'voucher','Kode BAHAGIA500 · Min. belanja Rp750.000','BAHAGIA500',750000),
-  P('voucher-100k','Voucher Rp100.000','voucher-100k.webp','utama',40,'voucher','Kode BAHAGIA100 · Min. belanja Rp150.000','BAHAGIA100',150000),
-  P('voucher-50','Voucher 50%','voucher-50.webp','spesial',40,'voucher','Kode BIPY50 · Min. belanja Rp50.000','BIPY50',50000),
-  P('kuas-hello-kitty','Kuas Hello Kitty','kuas-hello-kitty.webp','spesial',20,'product','Produk gratis di booth Bpedia'),
-  P('kuas-doraemon','Kuas Doraemon','kuas-doraemon.webp','spesial',50,'product','Produk gratis di booth Bpedia'),
-  P('voucher-25','Voucher 25%','voucher-25.webp','hiburan',40,'voucher','Kode BIPY25 · Min. belanja Rp20.000','BIPY25',20000),
-  P('saput-mickey','Sponge Mickey','saput-mickey.webp','hiburan',40,'product','Produk gratis di booth Bpedia'),
-  P('animate-lip-serum','Animate Lip Serum','animate-lip-serum.webp','hiburan',24,'product','Produk gratis BPOM di booth Bpedia')
+  P('bpfolka-500k','Voucher BPFOLKA500 (Rp500.000)','voucher-500k.webp','utama',4,'voucher','Potongan Rp500.000 · Min. belanja Rp750.000','BPFOLKA500',750000),
+  P('bpfolka-100k','Voucher BPFOLKA100 (Rp100.000)','voucher-100k.webp','spesial',17,'voucher','Potongan Rp100.000 · Min. belanja Rp150.000','BPFOLKA100',150000),
+  P('cermin-lipat-3d','Cermin Lipat 3D Kecil','cermin-lipat-3d.webp','spesial',48,'product','Cermin lipat 3D lucu gratis di booth Bpedia'),
+  P('sisir','Sisir','sisir.webp','spesial',52,'product','Sisir cantik gratis di booth Bpedia'),
+  P('salsa-vinylash','Salsa Vinilash','salsa-vinylash.webp','hiburan',100,'product','Produk gratis BPOM di booth Bpedia'),
+  P('salsa-eyebrow-ash','Salsa Eyebrows Ash Brown','salsa-eyebrow-ash.webp','hiburan',100,'product','Produk gratis BPOM di booth Bpedia'),
+  P('bpfolka-25','Voucher BPFOLKA25 (25%)','voucher-25.webp','hiburan',17,'voucher','Potongan 25% · Min. belanja Rp25.000','BPFOLKA25',25000),
+  P('bpfolka-50','Voucher BPFOLKA50 (50%)','voucher-50.webp','hiburan',19,'voucher','Potongan 50% · Min. belanja Rp50.000','BPFOLKA50',50000)
  ];
 }
 
-/* Peluang kelas hadiah (persen) di poin 0 dan di poin maksimal; di antaranya
-   naik lurus mengikuti poin. Sisa peluang = Hadiah Hiburan. */
-const DEFAULT_ODDS=Object.freeze({utamaMin:3,utamaMax:35,spesialMin:18,spesialMax:42});
+/* Peluang kelas hadiah (persen): default Utama 10%, Spesial 40%, Biasa 50%. */
+const DEFAULT_ODDS=Object.freeze({utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40});
 
 function defaultSettings(){
  return {mode:'live',shots:3,keeper:'sedang',minSpend:50000,odds:{...DEFAULT_ODDS}};
 }
 
 function defaultState(){
- return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],audit:[],pending:null};
+ return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],demoHistory:[],audit:[],pending:null};
 }
 
-/* Migrasi otomatis ke v3.1.0: aktifkan mode resmi sebagai default tanpa menghapus
-   stok, riwayat & audit dari v3.0.0. */
+/* Migrasi otomatis ke v3.2.0: muat katalog hadiah & peluang terbaru (10/40/50)
+   serta pisahkan riwayat Demo untuk Sheet 2 tanpa menghapus riwayat resmi & audit. */
 function migrateState(state){
  if(state.version===VERSION)return state;
  const prevSettings=state.settings||{};
+ const sameSeries=String(state.version||'').startsWith('3.2');
  const nextSettings={
   mode:'live',
   shots:[3,5].includes(Number(prevSettings.shots))?Number(prevSettings.shots):3,
   keeper:Object.hasOwn(KEEPER,prevSettings.keeper)?prevSettings.keeper:'sedang',
   minSpend:Number.isFinite(Number(prevSettings.minSpend))?Math.max(0,Math.round(Number(prevSettings.minSpend))):50000,
-  odds:prevSettings.odds&&Number.isFinite(Number(prevSettings.odds.utamaMin))?{...DEFAULT_ODDS,...prevSettings.odds}:{...DEFAULT_ODDS}
+  odds:sameSeries&&prevSettings.odds&&Number.isFinite(Number(prevSettings.odds.utamaMin))?{...DEFAULT_ODDS,...prevSettings.odds}:{...DEFAULT_ODDS}
  };
- const keepPrizes=String(state.version||'').startsWith('3.')&&Array.isArray(state.prizes)&&state.prizes.length;
+ const keepPrizes=sameSeries&&Array.isArray(state.prizes)&&state.prizes.length;
  return {
   ...defaultState(),
   settings:nextSettings,
   prizes:keepPrizes?state.prizes:defaultPrizes(),
   revision:(state.revision||0)+1,
   history:Array.isArray(state.history)?state.history:[],
+  demoHistory:Array.isArray(state.demoHistory)?state.demoHistory:[],
   audit:Array.isArray(state.audit)?state.audit:[]
  };
 }
@@ -339,36 +343,71 @@ class Engine{
   const result={id,official:session.official,demo:!session.official,auto:session.auto,goals:session.goals,flashGoals:session.flashGoals,points:session.points,maxPoints:this.maxPoints(session.total),total:session.total,chance:chance?{utama:Math.round(chance.utama),spesial:Math.round(chance.spesial),hiburan:Math.round(chance.hiburan)}:null,prize:summary,reason:reason||null,at:session.finishedAt};
   if(session.official){
    this.commit(state=>{
-    if(prize){const item=state.prizes.find(entry=>entry.id===prize.id);if(item)item.stock=Math.max(0,item.stock-1);}
+    if(prize){const item=state.prizes.find(entry=>entry.id===prize.id);if(item){item.stock=Math.max(0,item.stock-1);item.updatedAt=session.finishedAt;}}
     state.history.unshift({id,at:session.finishedAt,official:true,auto:session.auto,order:session.order,points:session.points,goals:session.goals,flashGoals:session.flashGoals,total:session.total,shots:session.shots.map(({zone,outcome,flash,points})=>({zone,outcome,flash,points})),prize:summary?{id:summary.id,name:summary.name,kind:summary.kind,tier:summary.tier,voucherCode:summary.voucherCode}:null,handed:false});
     state.history=state.history.slice(0,5000);
    });
+  }else{
+   this.recordDemo(result);
   }
   return result;
+ }
+
+ recordDemo(result){
+  if(!result||!result.demo)return;
+  const entry={
+   id:result.id||code(this.rng,'DEMO-'),
+   at:result.at||this.now(),
+   auto:Boolean(result.auto),
+   points:result.points??0,
+   goals:result.goals||0,
+   flashGoals:result.flashGoals||0,
+   total:result.total||3,
+   prize:result.prize?{id:result.prize.id,name:result.prize.name,kind:result.prize.kind,tier:result.prize.tier,voucherCode:result.prize.voucherCode||'',minimumPurchase:result.prize.minimumPurchase||0}:null
+  };
+  this.commit(state=>{
+   if(!Array.isArray(state.demoHistory))state.demoHistory=[];
+   state.demoHistory.unshift(entry);
+   state.demoHistory=state.demoHistory.slice(0,1500);
+  });
  }
 
  stats(){
   const state=this.state;
   const given={};
+  const lastWonAt={};
+  const demoGiven={};
+  const demoLastAt={};
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(this.now());
   const byTier={utama:0,spesial:0,hiburan:0};
   let todayPlays=0,handed=0,goals=0;
   for(const item of state.history){
-   if(item.prize){given[item.prize.id]=(given[item.prize.id]||0)+1;if(byTier[item.prize.tier]!==undefined)byTier[item.prize.tier]++;}
+   if(item.prize){
+    given[item.prize.id]=(given[item.prize.id]||0)+1;
+    if(!lastWonAt[item.prize.id])lastWonAt[item.prize.id]=item.at;
+    if(byTier[item.prize.tier]!==undefined)byTier[item.prize.tier]++;
+   }
    if(item.handed)handed++;
    goals+=item.goals||0;
    if(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(item.at)===today)todayPlays++;
   }
+  const demoList=Array.isArray(state.demoHistory)?state.demoHistory:[];
+  for(const item of demoList){
+   if(item.prize){
+    demoGiven[item.prize.id]=(demoGiven[item.prize.id]||0)+1;
+    if(!demoLastAt[item.prize.id])demoLastAt[item.prize.id]=item.at;
+   }
+  }
   const active=state.prizes.filter(prize=>prize.active);
   const stockByTier={utama:0,spesial:0,hiburan:0};
   for(const prize of active)stockByTier[prize.tier]+=prize.stock;
-  return {given,plays:state.history.length,todayPlays,handed,goals,byTier,stockByTier,stock:active.reduce((sum,prize)=>sum+prize.stock,0)};
+  return {given,lastWonAt,demoGiven,demoLastAt,plays:state.history.length,demoPlays:demoList.length,todayPlays,handed,goals,byTier,stockByTier,stock:active.reduce((sum,prize)=>sum+prize.stock,0)};
  }
 
  adminView(){
   const state=this.state;
   const stats=this.stats();
-  return {version:VERSION,revision:state.revision,settings:state.settings,points:POINTS,maxPoints:this.maxPoints(),tiers:TIER_NAME,prizes:state.prizes.map(prize=>({...prize,given:stats.given[prize.id]||0})),images:IMAGES.map(imagePath),history:state.history.slice(0,300),stats,preview:[0,0.5,1].map(f=>({points:Math.round(this.maxPoints()*f),...this.chances(this.maxPoints()*f)})),audit:state.audit.slice(0,40)};
+  return {version:VERSION,revision:state.revision,settings:state.settings,points:POINTS,maxPoints:this.maxPoints(),tiers:TIER_NAME,prizes:state.prizes.map(prize=>({...prize,given:stats.given[prize.id]||0,demoGiven:stats.demoGiven[prize.id]||0})),images:IMAGES.map(imagePath),history:state.history.slice(0,300),demoHistory:(state.demoHistory||[]).slice(0,200),stats,preview:[0,0.5,1].map(f=>({points:Math.round(this.maxPoints()*f),...this.chances(this.maxPoints()*f)})),audit:state.audit.slice(0,40)};
  }
 
  updateSettings(input={}){
@@ -391,6 +430,7 @@ class Engine{
   if(!Array.isArray(list)||list.length<1||list.length>40)throw fail('Daftar hadiah harus berisi 1–40 hadiah.');
   const seen=new Set();
   const validImages=IMAGES.map(imagePath);
+  const now=this.now();
   const prizes=list.map((item,index)=>{
    const name=cleanText(item?.name,70);
    if(name.length<2)throw fail(`Nama hadiah baris ${index+1} belum diisi.`);
@@ -405,8 +445,8 @@ class Engine{
    const voucherCode=cleanText(item?.voucherCode,40);
    const minVal=Math.round(Number(item?.minimumPurchase||0));
    const minimumPurchase=Number.isInteger(minVal)&&minVal>=0&&minVal<=100000000?minVal:0;
-   const image=validImages.includes(item?.image)?item.image:imagePath(kind==='voucher'?'voucher-25.webp':'animate-lip-serum.webp');
-   return {id,name,detail:cleanText(item?.detail,90),kind,tier,stock,voucherCode,minimumPurchase,image,active:item?.active!==false};
+   const image=validImages.includes(item?.image)?item.image:imagePath(kind==='voucher'?'voucher-25.webp':'salsa-vinylash.webp');
+   return {id,name,detail:cleanText(item?.detail,90),kind,tier,stock,voucherCode,minimumPurchase,image,active:item?.active!==false,updatedAt:now};
   });
   this.commit(state=>{state.prizes=prizes;},{action:'prizes',detail:prizes.map(prize=>`${prize.name}:${prize.stock}`).join(', ')});
   return this.adminView();
@@ -421,7 +461,8 @@ class Engine{
    if(id&&Number.isInteger(stock)&&stock>=0&&stock<=99999)updates.set(id,stock);
   }
   const changes=this.state.prizes.filter(prize=>updates.has(prize.id)&&updates.get(prize.id)!==prize.stock);
-  if(changes.length)this.commit(state=>{for(const prize of state.prizes)if(updates.has(prize.id))prize.stock=updates.get(prize.id);},{action:'sheet-stock',detail:changes.map(prize=>`${prize.name}:${prize.stock}→${updates.get(prize.id)}`).join(', ')});
+  const now=this.now();
+  if(changes.length)this.commit(state=>{for(const prize of state.prizes)if(updates.has(prize.id)){prize.stock=updates.get(prize.id);prize.updatedAt=now;}},{action:'sheet-stock',detail:changes.map(prize=>`${prize.name}:${prize.stock}→${updates.get(prize.id)}`).join(', ')});
   return {changed:changes.length,view:this.adminView()};
  }
 
@@ -435,6 +476,12 @@ class Engine{
  reportRows(){
   const time=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(value);
   return this.state.history.map(item=>[item.id,time(item.at),item.order?.number||'',item.order?.amount||'',item.auto?'Tap otomatis':'Manual',item.points??'',item.goals,item.flashGoals,item.prize?.name||'Tanpa hadiah',TIER_NAME[item.prize?.tier]||'',item.prize?.voucherCode||'',item.handed?'ya':'belum']);
+ }
+
+ demoReportRows(){
+  const time=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(value);
+  const list=Array.isArray(this.state.demoHistory)?this.state.demoHistory:[];
+  return list.map(item=>[item.id,time(item.at),item.auto?'Tap otomatis':'Manual',item.points??'',item.goals,item.flashGoals,item.prize?.name||'Tanpa hadiah',TIER_NAME[item.prize?.tier]||'',item.prize?.voucherCode||'',item.prize?.minimumPurchase||0]);
  }
 
  historyCsv(){
@@ -454,29 +501,36 @@ class Engine{
      ['Diperbarui (WIB)',snap.updatedAt],
      ['Mode',s.mode],
      ['Total main resmi',s.plays],
+     ['Total main demo',s.demoPlays],
      ['Main resmi hari ini',s.todayPlays],
      ['Hadiah sudah diserahkan',s.handed],
      ['Hadiah Utama keluar',s.utama],
      ['Hadiah Spesial keluar',s.spesial],
-     ['Hadiah Hiburan keluar',s.hiburan],
+     ['Hadiah Biasa keluar',s.hiburan],
      ['Sisa stok Utama',s.stockUtama],
      ['Sisa stok Spesial',s.stockSpesial],
-     ['Sisa stok Hiburan',s.stockHiburan],
+     ['Sisa stok Biasa',s.stockHiburan],
      ['Sisa stok total',s.stock]
     ]
    },
    {
-    name:'Stok Hadiah',
+    name:'Sheet1 Game Resmi',
     rows:[
-     ['ID','Hadiah','Kelas','Jenis','Kode Voucher','Min. Belanja','Sisa Stok','Sudah Keluar','Aktif'],
-     ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.minimumPurchase,p.stock,p.given,p.active])
+     ['ID','Hadiah','Kelas','Jenis','Kode Voucher','Min. Belanja','Sisa Stok','Sudah Keluar','Update Terakhir (WIB)','Aktif'],
+     ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.minimumPurchase,p.stock,p.given,p.updatedAt,p.active]),
+     [],
+     ['Kode','Waktu Didapatkan (WIB)','No. Pesanan','Total Belanja','Cara Main','Poin','Gol','FLASH GOAL','Hadiah','Kelas','Kode Voucher','Diserahkan'],
+     ...snap.report
     ]
    },
    {
-    name:'Laporan Main',
+    name:'Sheet2 Mode Demo',
     rows:[
-     ['Kode','Waktu (WIB)','No. Pesanan','Total Belanja','Cara Main','Poin','Gol','FLASH GOAL','Hadiah','Kelas','Kode Voucher','Diserahkan'],
-     ...snap.report
+     ['ID','Hadiah','Kelas','Jenis','Kode Voucher','Keluar Demo','Terakhir Didapatkan Demo (WIB)'],
+     ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.demoGiven,p.demoLastAt]),
+     [],
+     ['Kode Demo','Waktu Didapatkan (WIB)','Cara Main','Poin','Gol','FLASH GOAL','Hadiah','Kelas','Kode Voucher','Min. Belanja'],
+     ...snap.demoReport
     ]
    }
   ]);
@@ -484,16 +538,27 @@ class Engine{
 
  sheetSnapshot(){
   const stats=this.stats();
-  const time=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'medium'}).format(this.now());
+  const formatTime=val=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'medium'}).format(val);
+  const time=formatTime(this.now());
+  const odds=this.state.settings.odds||DEFAULT_ODDS;
+  const tierLabel=tier=>{
+   const pct=tier==='utama'?odds.utamaMax:tier==='spesial'?odds.spesialMax:Math.max(0,100-odds.utamaMax-odds.spesialMax);
+   return `${TIER_NAME[tier]} (${Math.round(pct)}%)`;
+  };
   return {
    updatedAt:time,
    stock:this.state.prizes.map(prize=>({
-    id:prize.id,name:sheetText(prize.name),tier:TIER_NAME[prize.tier],kind:prize.kind==='voucher'?'Voucher':'Produk',
+    id:prize.id,name:sheetText(prize.name),tier:tierLabel(prize.tier),kind:prize.kind==='voucher'?'Voucher':'Produk',
     voucherCode:sheetText(prize.voucherCode||''),minimumPurchase:prize.minimumPurchase||0,
-    stock:prize.stock,given:stats.given[prize.id]||0,active:prize.active?'ya':'tidak'
+    stock:prize.stock,given:stats.given[prize.id]||0,
+    updatedAt:prize.updatedAt?formatTime(prize.updatedAt):(stats.lastWonAt[prize.id]?formatTime(stats.lastWonAt[prize.id]):time),
+    demoGiven:stats.demoGiven[prize.id]||0,
+    demoLastAt:stats.demoLastAt[prize.id]?formatTime(stats.demoLastAt[prize.id]):'-',
+    active:prize.active?'ya':'tidak'
    })),
    report:this.reportRows().slice(0,3000).map(row=>row.map(sheetText)),
-   summary:{mode:this.state.settings.mode==='live'?'RESMI':'DEMO',plays:stats.plays,todayPlays:stats.todayPlays,handed:stats.handed,stock:stats.stock,utama:stats.byTier.utama,spesial:stats.byTier.spesial,hiburan:stats.byTier.hiburan,stockUtama:stats.stockByTier.utama,stockSpesial:stats.stockByTier.spesial,stockHiburan:stats.stockByTier.hiburan}
+   demoReport:this.demoReportRows().slice(0,1500).map(row=>row.map(sheetText)),
+   summary:{mode:this.state.settings.mode==='live'?'RESMI':'DEMO',plays:stats.plays,demoPlays:stats.demoPlays,todayPlays:stats.todayPlays,handed:stats.handed,stock:stats.stock,utama:stats.byTier.utama,spesial:stats.byTier.spesial,hiburan:stats.byTier.hiburan,stockUtama:stats.stockByTier.utama,stockSpesial:stats.stockByTier.spesial,stockHiburan:stats.stockByTier.hiburan}
   };
  }
 }

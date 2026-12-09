@@ -44,7 +44,7 @@ const EVENTS={
   headline:'BIPY FLASH GOAL! 3.1 — Adu Penalti 3D di Booth Bpedia.',
   summary:'Tiga tendangan penalti 3D ala PES/FIFA melawan Bipy kiper (Tap Otomatis Gacha atau Manual). Belanja min. Rp50.000 non-COD di aplikasi Bpedia: 100% pasti dapat hadiah!',
   teaser:'Opening 10 Des & Closing 16 Des · 3 nyawa pasti dapat hadiah',
-  logo:'/hub/assets/covers/flash-goal.jpg?v=1.28.1',schedule:[]
+  logo:'/hub/assets/covers/flash-goal.jpg?v=1.29.0',schedule:[]
  },
  'trademark-2026':{
   id:'trademark-2026',title:'Trademark Market × JKTGO',place:'Trans Convention Centre',dates:'5–8 Nov 2026',
@@ -61,7 +61,7 @@ const EVENTS={
   summary:'Gacha Pop untuk hadiah beauty dan voucher belanja, Grand Line Desire untuk kartu fanservice bersama Zoro & Sanji. Dua game berbeda, satu profil dan satu album koleksi.',
   cosplay:'Zoro & Sanji hadir 3–4 Okt — dua hari di booth Bpedia',
   teaser:'Gacha Pop & Grand Line Desire di satu booth. Zoro & Sanji hadir dua hari.',
-  logo:'/hub/assets/market-in/market-in-6.webp?v=1.28.1',
+  logo:'/hub/assets/market-in/market-in-6.webp?v=1.29.0',
   schedule:[
    {date:'2026-10-03',day:'Sabtu',label:'Sabtu, 3 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari pertama di booth Bpedia. Jam sesi foto dan fanservice diumumkan petugas.'},
    {date:'2026-10-04',day:'Minggu',label:'Minggu, 4 Okt 2026',hosts:['Zoro','Sanji'],note:'Hari kedua di booth Bpedia. Datang lagi untuk melengkapi kartumu.'}
@@ -170,7 +170,7 @@ const GAMES=[
   eventGroup:'market-in-6',
   mechanic:'Mesin gacha satu tap · kapsul pop · kartu stiker',
   accent:'#39A7E5',
-  cover:'/hub/assets/covers/gacha.jpg?v=1.28.1',
+  cover:'/hub/assets/covers/gacha.jpg?v=1.29.0',
   tagline:'Sekali tap: tuas berputar, kapsul keluar, lalu pop jadi kartu stiker hadiah.',
   description:'Mesin kapsul gashapon bergaya Y2K Marketing 6.0. Cukup satu tap, tanpa isian apa pun: kapsul menggelinding dari corong lalu pop menjadi kartu stiker. Isinya Bundling Paket 1–3, kuas set kolab karakter, Saput Mickey, voucher belanja Bpedia, serta produk PINKFLASH & FOCALLURE.',
   howTo:[
@@ -194,7 +194,7 @@ const GAMES=[
  },
  {
   slug:'heart',title:'Bipy Grand Line Desire',brandTitle:'BIPY GRAND LINE DESIRE',event:'Marketing 6.0',eventGroup:'market-in-6',
-  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.28.1',
+  mechanic:'Zoro & Sanji fanservice · atraksi gacha atau pilih momen · poster bounty',accent:'#D45778',cover:'/hub/assets/covers/heart.jpg?v=1.29.0',
   tagline:'Kartu fanservice Zoro & Sanji bergaya poster bounty. Harga normal dicoret, gratis untuk pelanggan Bpedia.',
   description:'Belanja Rp100.000 di booth untuk Gacha Fanservice, atau Rp150.000 untuk memilih fanservice favoritmu. Pilih Zoro dengan dek hijau atau Sanji dengan dek kuning. Kenali tujuh cuplikannya, lihat atraksi Bipy, lalu ketuk kartu untuk membuka momen dan membaliknya menjadi poster bounty GRATIS.',
   howTo:['Pilih Zoro atau Sanji terlebih dahulu.','Belanja Rp100.000: kenali kartu, lihat Bipy mengocok, lalu pilih satu kartu tertutup.','Belanja Rp150.000: ketuk bagian mana pun pada kartu favoritmu untuk langsung membukanya.','Ketuk hasil kartu untuk membalik ke poster bounty. Demo online gratis untuk mencoba.'],
@@ -235,8 +235,8 @@ const GAMES=[
   cards(state){const config=state.config;return [...config.products.filter(item=>item.enabled).map(item=>slingRewardCard({itemId:item.id,itemName:item.name,image:item.image})),...config.hosts.filter(host=>host.enabled).flatMap(host=>config.fans.filter(fan=>fan.enabled).map(fan=>slingRewardCard({itemId:fan.id,itemName:fan.name,image:host.image,hostId:host.id,hostName:host.name})))];}
  },
  {
-  slug:'flash-goal',title:'BIPY FLASH GOAL!',brandTitle:'BIPY FLASH GOAL! 3.1',event:'Bpedia × BSI FLASH 2027',eventGroup:'bsi-flash-2027',
-  mechanic:'Adu penalti futsal 3D · Tap Otomatis (Gacha) & Manual · 3 nyawa pasti dapat hadiah',accent:'#EA2E61',cover:'/hub/assets/covers/flash-goal.jpg?v=1.28.1',
+  slug:'flash-goal',title:'BIPY FLASH GOAL!',brandTitle:'BIPY FLASH GOAL! 3.2',event:'Bpedia × BSI FLASH 2027',eventGroup:'bsi-flash-2027',
+  mechanic:'Adu penalti futsal 3D · Tap Otomatis (Gacha) & Manual · 3 nyawa pasti dapat hadiah',accent:'#EA2E61',cover:'/hub/assets/covers/flash-goal.jpg?v=1.29.0',
   tagline:'Tiga tendangan penalti 3D melawan Bipy kiper — makin tinggi poin, makin besar peluang Hadiah Utama!',
   description:'Stadion futsal 3D lengkap dengan Bipy penendang, Bipy kiper, ±720 penonton bersorak, Jumbotron dinamis, dan komentator bola Indonesia natural. Pilih Tap Otomatis (gacha sekali tap) atau Manual (arahkan bola ke zona petir FLASH = +2.000 poin). Tiga nyawa, 100% pasti dapat hadiah!',
   howTo:[

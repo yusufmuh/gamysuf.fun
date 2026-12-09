@@ -3,7 +3,7 @@
    laporan + ekspor Excel (.xlsx) & CSV, serta sinkron Google Sheet dua arah. */
 const $=id=>document.getElementById(id);
 let data=null,sheet=null,scriptLoaded=false;
-const TIER={utama:'Utama',spesial:'Spesial',hiburan:'Hiburan'};
+const TIER={utama:'Utama',spesial:'Spesial',hiburan:'Biasa'};
 
 async function api(path,body){
  const options=body?{method:'POST',headers:{'Content-Type':'application/json','x-flashgoal-client':'web'},body:JSON.stringify(body),credentials:'same-origin'}:{credentials:'same-origin'};
@@ -194,8 +194,13 @@ async function load(){
   else showLogin(error.message);
   return;
  }
- let saved=null;try{saved=sessionStorage.getItem('fg-admin-tab');}catch{}
- const tab=tabs.find(item=>item.id===saved);if(tab)selectTab(tab);
+ let wanted=null;
+ const hash=String(location.hash||'').replace(/^#/,'').toLowerCase();
+ const qTab=new URLSearchParams(location.search).get('tab')?.toLowerCase()||'';
+ const key=hash||qTab;
+ if(key)wanted=`tab-${key}`;
+ else{try{wanted=sessionStorage.getItem('fg-admin-tab');}catch{}}
+ const tab=tabs.find(item=>item.id===wanted);if(tab)selectTab(tab);
 }
 
 $('loginForm').addEventListener('submit',async event=>{

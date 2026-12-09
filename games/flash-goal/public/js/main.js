@@ -1,8 +1,8 @@
 /* Alur layar BIPY FLASH GOAL! 3.1:
    pembuka video + 3D sweep → menu (Default: Game Resmi tercacat di Sheet, switch 1-klik ke Demo)
    → tendang (3 nyawa: Tap Otomatis / Manual) → undian hadiah gacha. */
-import {Arena} from './arena.js?v=3.1.1';
-import {Sound} from './audio.js?v=3.0.0';
+import {Arena} from './arena.js?v=3.2.0';
+import {Sound} from './audio.js?v=3.2.0';
 
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -14,7 +14,7 @@ const OUTCOME={
  post:['KENA TIANG!','Aduh, tipis sekali membentur tiang!'],
  miss:['MELENCENG!','Bola sedikit melebar dari gawang.']
 };
-const TIERS=[['utama','Hadiah Utama'],['spesial','Hadiah Spesial'],['hiburan','Hadiah Hiburan']];
+const TIERS=[['utama','Hadiah Utama'],['spesial','Hadiah Spesial'],['hiburan','Hadiah Biasa']];
 const TIER_NAME=Object.fromEntries(TIERS);
 const KIND={voucher:'Voucher belanja Bpedia',product:'Produk gratis BPOM di booth'};
 const rupiah=value=>`Rp${Number(value).toLocaleString('id-ID')}`;
@@ -47,7 +47,7 @@ function show(id,visible){$(id).hidden=!visible;}
 function selectedMode(){return document.querySelector('input[name="mode"]:checked')?.value==='manual'?'manual':'auto';}
 
 function chances(points,total){
- const odds=state?.settings?.odds||{utamaMin:3,utamaMax:35,spesialMin:18,spesialMax:42};
+ const odds=state?.settings?.odds||{utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40};
  const max=game?.maxPoints||state?.settings?.maxPoints||total*2000||6000;
  const frac=Math.max(0,Math.min(1,points/max));
  const utama=odds.utamaMin+(odds.utamaMax-odds.utamaMin)*frac;
@@ -126,18 +126,20 @@ function renderIntro(){
  const pill=$('sheetPill');
  if(pill){
   const ok=Boolean(state.sheet?.connected);
-  pill.textContent=ok?'Sheet siap · Game BSI × Bpedia':'Atur Sheet di Admin';
+  pill.textContent=ok?'Sheet siap · Sheet 1 & 2 ↗':'Atur Sheet di Admin ↗';
   pill.classList.toggle('warn',!ok);
  }
+ const viewLink=$('sheetViewLink');
+ if(viewLink&&state.sheet?.link)viewLink.href=state.sheet.link;
 
  const spend=rupiah(state.settings.minSpend);
  const lives=state.settings.shots||3;
  document.querySelector('.lead b').textContent=`${lives} nyawa = ${lives} tendangan.`;
  $('introNote').textContent=isOfficialTab
   ?(state.staff
-   ?(live?`Perangkat booth aktif · hasil & stok tercatat otomatis ke Google Sheet (min. ${spend} non-COD).`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
-   :`Mode default: Game Resmi tercatat di Google Sheet Game BSI × Bpedia. Masukkan PIN petugas untuk buka booth, atau klik Demo untuk latihan bebas.`)
-  :'Mode Demo (latihan bebas): stok hadiah & Google Sheet tidak berubah.';
+   ?(live?`Perangkat booth aktif · hasil & stok tercatat otomatis ke Sheet 1 Game Resmi (min. ${spend} non-COD).`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
+   :`Mode default: Game Resmi tercatat di Sheet 1 Google Sheet Game BSI × Bpedia. Masukkan PIN petugas untuk buka booth, atau klik Demo untuk latihan bebas.`)
+  :'Mode Demo tercatat otomatis di Sheet 2 beserta waktu mendapatkannya, tanpa mengurangi stok booth resmi.';
  renderPrizes();
 }
 
@@ -525,7 +527,7 @@ async function boot(){
   $('fallback').hidden=false;
  }
  try{state=await api('/api/state');}
- catch(error){toast(error.message);state={settings:{mode:'demo',shots:3,minSpend:50000,odds:{utamaMin:3,utamaMax:35,spesialMin:18,spesialMax:42}},prizes:[],staff:false};}
+ catch(error){toast(error.message);state={settings:{mode:'demo',shots:3,minSpend:50000,odds:{utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40}},prizes:[],staff:false};}
  bindForms();
  if(arena){bindInput($('arena'));window.addEventListener('resize',()=>arena.resize());loop();}
  else $('playDemo').disabled=true;
