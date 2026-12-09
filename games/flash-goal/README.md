@@ -1,6 +1,6 @@
-# BIPY FLASH GOAL! 3.2 — Bpedia × BSI FLASH 2027
+# BIPY FLASH GOAL! 3.3 — Bpedia × BSI FLASH 2027
 
-> **AI Agents — Read First:** Start with [`MEMORY.md`](./MEMORY.md), then inspect [`AI-MEMORY/ARCHITECTURE.md`](./AI-MEMORY/ARCHITECTURE.md), [`AI-MEMORY/GOOGLE-SHEET-SYNC.md`](./AI-MEMORY/GOOGLE-SHEET-SYNC.md), [`AI-MEMORY/BOOTH-OPERATIONS-AND-PRIZES.md`](./AI-MEMORY/BOOTH-OPERATIONS-AND-PRIZES.md), [`AI-MEMORY/TOOLS-AND-SKILLS.md`](./AI-MEMORY/TOOLS-AND-SKILLS.md), and [`AI-MEMORY/CHANGELOG.md`](./AI-MEMORY/CHANGELOG.md).
+> **AI Agents — Read First:** Start with [`MEMORY.md`](./MEMORY.md), then inspect [`AI-MEMORY/ARCHITECTURE.md`](./AI-MEMORY/ARCHITECTURE.md), [`AI-MEMORY/GOOGLE-SHEET-SYNC.md`](./AI-MEMORY/GOOGLE-SHEET-SYNC.md), [`AI-MEMORY/BOOTH-OPERATIONS-AND-PRIZES.md`](./AI-MEMORY/BOOTH-OPERATIONS-AND-PRIZES.md), [`AI-MEMORY/TOOLS-AND-SKILLS.md`](./AI-MEMORY/TOOLS-AND-SKILLS.md), and [`AI-MEMORY/CHANGELOG.md`](./AI-MEMORY/CHANGELOG.md), and **[`AI-MEMORY/CORRECTIONS.md`](./AI-MEMORY/CORRECTIONS.md)** (wins over older notes).
 
 **BIPY FLASH GOAL!** is a 3D futsal penalty shootout booth activation game built in Three.js + Blender GLBs on top of **Gamysuf Arcade** (`hub/server.cjs`) for **Bpedia (PT Whiteopen Teknologi) × BSI FLASH 2027** (`https://gamysuf.fun/g/flash-goal/`).
 
@@ -19,7 +19,7 @@
 - `SOURCE.txt` — Provenance for Three.js r180, Blender models, fonts, neural voices, and visual assets.
 - `core/engine.cjs` — Server-authoritative game engine (`VERSION = '3.2.0'`), prize gacha odds (`10% / 40% / 50%`), XLSX 3-sheet & CSV export, state migration.
 - `sheet.cjs` — Real-time Google Sheets two-way sync (`800 ms` debounce push, `30 s` pull) via Apps Script Web App (`/exec`) or Service Account v4.
-- `server.cjs` — Express/HTTP mount router, PIN auth (`scrypt` + lockout), Range 206 video streaming, official vs isolated visitor demo engine routing.
+- `server.cjs` — `node:http` router (tanpa Express), PIN auth (`scrypt` + lockout), Range 206 video streaming, official vs isolated visitor demo engine routing.
 - `public/` — Client 3D Three.js stadium (`arena.js`), rigged Blender actors (`assets/models/*.glb`), neural Indonesian audio (`assets/voice/*.mp3`), UI (`index.html`, `admin.html`, `js/main.js`, `js/admin.js`, `js/audio.js`).
 
 ## Local Verification Commands (from repo root `00 gamysuf-arcade`)

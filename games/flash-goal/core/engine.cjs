@@ -13,7 +13,7 @@
 const crypto=require('node:crypto');
 const {zipSync}=require('fflate');
 
-const VERSION='3.3.0';
+const VERSION='3.3.1';
 const DEFAULT_SHEET_LINK='https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing';
 const DEFAULT_SHEET_ID='1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -39,6 +39,8 @@ const IMAGES=Object.freeze([
  'creamy-rd01.jpg','creamy-or01.jpg','glossy-g03.jpg','watery-nu02.jpg','balm-pk01.jpg'
 ]);
 const imagePath=name=>`/assets/products/${name}`;
+/* Foto hadiah asli yang diunggah petugas dari panel admin (disimpan di folder data server). */
+const UPLOAD_IMAGE=/^\/assets\/uploads\/[a-z0-9-]{1,48}-[a-f0-9]{8}\.(?:webp|png|jpg)$/;
 
 /* Katalog resmi Bpedia × BSI FLASH (10% Utama / 40% Spesial / 50% Biasa):
    - Utama (10%): BPFOLKA500 (ptng 500k, minbel 750k, qty 4)
@@ -69,7 +71,7 @@ function defaultSettings(){
 }
 
 function defaultState(){
- return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],demoHistory:[],audit:[],pending:null};
+ return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],demoHistory:[],audit:[],uploads:[],pending:null};
 }
 
 /* Migrasi otomatis (3.3 mempertahankan stok/hadiah/peluang yang sudah diubah petugas di 3.2): muat katalog hadiah & peluang terbaru (10/40/50)
@@ -93,6 +95,7 @@ function migrateState(state){
   revision:(state.revision||0)+1,
   history:Array.isArray(state.history)?state.history:[],
   demoHistory:Array.isArray(state.demoHistory)?state.demoHistory:[],
+  uploads:Array.isArray(state.uploads)?state.uploads.filter(item=>UPLOAD_IMAGE.test(item)):[],
   audit:Array.isArray(state.audit)?state.audit:[]
  };
 }
@@ -403,7 +406,7 @@ class Engine{
  adminView(){
   const state=this.state;
   const stats=this.stats();
-  return {version:VERSION,revision:state.revision,settings:state.settings,points:POINTS,maxPoints:this.maxPoints(),tiers:TIER_NAME,prizes:state.prizes.map(prize=>({...prize,given:stats.given[prize.id]||0,demoGiven:stats.demoGiven[prize.id]||0})),images:IMAGES.map(imagePath),history:state.history.slice(0,300),demoHistory:(state.demoHistory||[]).slice(0,200),stats,preview:[0,0.5,1].map(f=>({points:Math.round(this.maxPoints()*f),...this.chances(this.maxPoints()*f)})),audit:state.audit.slice(0,40)};
+  return {version:VERSION,revision:state.revision,settings:state.settings,points:POINTS,maxPoints:this.maxPoints(),tiers:TIER_NAME,prizes:state.prizes.map(prize=>({...prize,given:stats.given[prize.id]||0,demoGiven:stats.demoGiven[prize.id]||0})),images:this.allowedImages(),history:state.history.slice(0,300),demoHistory:(state.demoHistory||[]).slice(0,200),stats,preview:[0,0.5,1].map(f=>({points:Math.round(this.maxPoints()*f),...this.chances(this.maxPoints()*f)})),audit:state.audit.slice(0,40)};
  }
 
  updateSettings(input={}){
@@ -425,7 +428,7 @@ class Engine{
  updatePrizes(list){
   if(!Array.isArray(list)||list.length<1||list.length>40)throw fail('Daftar hadiah harus berisi 1–40 hadiah.');
   const seen=new Set();
-  const validImages=IMAGES.map(imagePath);
+  const validImages=this.allowedImages();
   const now=this.now();
   const prizes=list.map((item,index)=>{
    const name=cleanText(item?.name,70);
@@ -445,6 +448,23 @@ class Engine{
    return {id,name,detail:cleanText(item?.detail,90),kind,tier,stock,voucherCode,minimumPurchase,image,active:item?.active!==false,updatedAt:now};
   });
   this.commit(state=>{state.prizes=prizes;},{action:'prizes',detail:prizes.map(prize=>`${prize.name}:${prize.stock}`).join(', ')});
+  return this.adminView();
+ }
+
+ allowedImages(){
+  return [...(this.state.uploads||[]).filter(item=>UPLOAD_IMAGE.test(item)),...IMAGES.map(imagePath)];
+ }
+
+ /* Simpan foto asli hadiah (path sudah ditulis server ke folder data) lalu pasang ke hadiah. */
+ setPrizeImage(id,image){
+  if(typeof image!=='string'||!UPLOAD_IMAGE.test(image))throw fail('Foto hadiah tidak valid.');
+  const prizeId=cleanText(id,40);
+  if(!this.state.prizes.some(prize=>prize.id===prizeId))throw fail('Hadiah tidak ditemukan.',404);
+  this.commit(state=>{
+   state.uploads=[image,...(state.uploads||[]).filter(item=>item!==image)].slice(0,200);
+   const prize=state.prizes.find(entry=>entry.id===prizeId);
+   prize.image=image;prize.updatedAt=this.now();
+  },{action:'prize-image',detail:`${prizeId}:${image}`});
   return this.adminView();
  }
 
@@ -566,4 +586,4 @@ class Engine{
  }
 }
 
-module.exports={Engine,MemoryStore,defaultState,defaultPrizes,validateState,migrateState,VERSION,DEFAULT_SHEET_LINK,DEFAULT_SHEET_ID,KEEPER,TIERS,TIER_NAME,POINTS,IMAGES,FLASH_PERIOD,FLASH_LIT,fail};
+module.exports={Engine,MemoryStore,defaultState,defaultPrizes,validateState,migrateState,VERSION,UPLOAD_IMAGE,DEFAULT_SHEET_LINK,DEFAULT_SHEET_ID,KEEPER,TIERS,TIER_NAME,POINTS,IMAGES,FLASH_PERIOD,FLASH_LIT,fail};

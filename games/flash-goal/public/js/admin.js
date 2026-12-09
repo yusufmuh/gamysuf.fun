@@ -102,7 +102,7 @@ function renderPreview(){
 function prizeRow(prize){
  const row=$('prizeRow').content.firstElementChild.cloneNode(true);
  const image=row.querySelector('[data-f=image]');
- for(const path of data.images){const option=document.createElement('option');option.value=path;option.textContent=path.split('/').pop().replace(/\.(webp|jpg)$/,'');image.append(option);}
+ for(const path of data.images){const option=document.createElement('option');option.value=path;option.textContent=path.includes('/uploads/')?`foto asli · ${path.split('/').pop().replace(/-[a-f0-9]{8}\.(webp|png|jpg)$/,'')}`:path.split('/').pop().replace(/\.(webp|jpg)$/,'');image.append(option);}
  image.value=prize.image||data.images[0];
  const preview=row.querySelector('img');preview.src=image.value;
  image.addEventListener('change',()=>{preview.src=image.value;});
@@ -117,7 +117,41 @@ function prizeRow(prize){
  row.querySelector('[data-f=given]').textContent=prize.given||0;
  row.querySelector('[data-f=active]').checked=prize.active!==false;
  row.querySelector('[data-remove]').addEventListener('click',()=>row.remove());
+ const upload=row.querySelector('[data-upload]');
+ upload?.addEventListener('change',async()=>{
+  const file=upload.files?.[0];upload.value='';
+  if(!file)return;
+  if(!row.dataset.id){notice('Simpan hadiah baru dulu, baru unggah fotonya.');return;}
+  const label=upload.closest('.upload-btn');label?.classList.add('busy');
+  try{
+   const dataUrl=await shrinkImage(file);
+   const reply=await api('/api/admin/prize-image',{id:row.dataset.id,data:dataUrl});
+   data.images=reply.images||data.images;
+   const saved=reply.prizes?.find(item=>item.id===row.dataset.id)?.image;
+   if(saved){
+    if(![...image.options].some(option=>option.value===saved)){const option=document.createElement('option');option.value=saved;option.textContent='foto asli (unggahan)';image.prepend(option);}
+    image.value=saved;preview.src=saved;
+   }
+   notice('Foto asli tersimpan dan langsung dipakai di game.');
+  }catch(error){if(error.status===401)showLogin(error.message);else notice(error.message);}
+  finally{label?.classList.remove('busy');}
+ });
  return row;
+}
+
+/* Perkecil foto di browser (maks. 900 px, WebP) supaya unggahan ringan di HP petugas. */
+async function shrinkImage(file){
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw new Error('Pilih foto PNG, JPG atau WebP.');
+ if(file.size>15*1024*1024)throw new Error('Foto terlalu besar (maks. 15 MB).');
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+ bitmap.close?.();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.86));
+ if(!blob)throw new Error('Foto tidak bisa diproses di browser ini.');
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Foto tidak bisa dibaca.'));reader.readAsDataURL(blob);});
 }
 
 function renderPrizes(prizes){$('prizeRows').replaceChildren(...prizes.map(prizeRow));}

@@ -6,8 +6,8 @@
 <title>Panel petugas · BIPY FLASH GOAL! 3.3</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
-<link rel="stylesheet" href="/css/admin.css?v=3.3.0">
-<script type="module" src="/js/admin.js?v=3.3.0"></script>
+<link rel="stylesheet" href="/css/admin.css?v=3.3.1">
+<script type="module" src="/js/admin.js?v=3.3.1"></script>
 </head>
 <body>
 <header class="top">
@@ -149,7 +149,7 @@
 </main>
 <template id="prizeRow">
  <tr>
-  <td><div class="cell-img"><img alt="" width="48" height="48"><select data-f="image" aria-label="Gambar hadiah"></select></div></td>
+  <td><div class="cell-img"><img alt="" width="48" height="48"><div class="img-tools"><select data-f="image" aria-label="Gambar hadiah"></select><label class="upload-btn">Unggah foto asli<input type="file" accept="image/png,image/jpeg,image/webp" data-upload></label></div></div></td>
   <td><div class="cell-name"><input data-f="name" maxlength="70" aria-label="Nama hadiah"><input data-f="detail" maxlength="90" aria-label="Keterangan hadiah" placeholder="Keterangan singkat"></div></td>
   <td><div class="cell-name"><input data-f="voucherCode" maxlength="40" aria-label="Kode voucher" placeholder="Kode voucher (opsional)"><input data-f="minimumPurchase" type="number" min="0" max="100000000" aria-label="Minimal belanja voucher" placeholder="Min. belanja (Rp)"></div></td>
   <td><select data-f="tier" aria-label="Kelas hadiah"><option value="utama">Utama</option><option value="spesial">Spesial</option><option value="hiburan">Biasa</option></select></td>

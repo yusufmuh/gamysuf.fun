@@ -1,6 +1,6 @@
 'use strict';
 
-/* Server BIPY FLASH GOAL! 3.0
+/* Server BIPY FLASH GOAL! 3.3
    - Di Gamysuf Arcade: dipanggil hub/server.cjs dengan opsi cloud. auth.json
      ditulis hub dari ADMIN_PIN; pengunjung tanpa login selalu memakai mesin
      demo pribadi (cloud.engineFor), stok resmi tidak tersentuh.
@@ -24,6 +24,16 @@ const TYPES={
 };
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 const STATIC=/^\/(?:css|js|assets)\/[A-Za-z0-9_./-]+$/;
+const UPLOAD_ROUTE=/^\/assets\/uploads\/([a-z0-9-]{1,48}-[a-f0-9]{8}\.(?:webp|png|jpg))$/;
+const MAX_PHOTO=1200*1024;
+
+/* Kenali foto dari byte awal (bukan dari nama/tipe kiriman browser). */
+function photoExt(bytes){
+ if(bytes.length>12&&bytes.subarray(0,4).toString('latin1')==='RIFF'&&bytes.subarray(8,12).toString('latin1')==='WEBP')return 'webp';
+ if(bytes.length>8&&bytes[0]===0x89&&bytes.subarray(1,4).toString('latin1')==='PNG')return 'png';
+ if(bytes.length>3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return 'jpg';
+ return null;
+}
 const PAGES={'/':'index.html','/index.html':'index.html','/admin.html':'admin.html'};
 const COOKIE='fg_session';
 
@@ -70,6 +80,8 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
  const clock=typeof now==='function'?now:()=>Date.now();
  const engine=new Engine(new FileStore(dataDir),{rng,now:clock});
  const sheet=new SheetSync({dir:dataDir,engine,now:clock,...(fetchImpl?{fetchImpl}:{}),...sheetOptions});
+ const uploadsDir=path.join(dataDir,'uploads');
+ fs.mkdirSync(uploadsDir,{recursive:true});
  const authFile=path.join(dataDir,'auth.json');
  if(!cloud&&!fs.existsSync(authFile))fs.writeFileSync(authFile,JSON.stringify(await hashPin('1234')),{mode:0o600});
  const readAuth=()=>{try{return JSON.parse(fs.readFileSync(authFile,'utf8'));}catch{return null;}};
@@ -126,7 +138,8 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     const origin=req.headers.origin;
     if(origin!==`http://${hostHeader}`&&origin!==`https://${hostHeader}`)throw fail('Permintaan harus berasal dari situs ini.',403);
     if(req.headers['x-flashgoal-client']!=='web'||!String(req.headers['content-type']||'').startsWith('application/json'))throw fail('Permintaan harus berasal dari game.',403);
-    const body=await readJson(req);
+    if(route==='/api/admin/prize-image')requireStaff(req);
+    const body=await readJson(req,route==='/api/admin/prize-image'?2*1024*1024:256*1024);
     if(route==='/api/login'){
      if(clock()<lockUntil)throw fail('Terlalu banyak percobaan. Tunggu 60 detik.',429);
      const auth=readAuth();
@@ -161,6 +174,19 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
      const changed=view=>{sheet.schedule();return send(200,{...view,sheet:sheet.status()});};
      if(route==='/api/admin/settings')return changed(engine.updateSettings(body));
      if(route==='/api/admin/prizes')return changed(engine.updatePrizes(body.prizes));
+     if(route==='/api/admin/prize-image'){
+      const raw=String(body.data||'').replace(/^data:image\/[a-z]+;base64,/,'');
+      if(!raw||raw.length>MAX_PHOTO*1.4||!/^[A-Za-z0-9+/=\s]+$/.test(raw))throw fail('Foto tidak valid atau lebih dari 1,2 MB.');
+      const bytes=Buffer.from(raw,'base64');
+      const ext=photoExt(bytes);
+      if(!ext||bytes.length>MAX_PHOTO)throw fail('Foto harus PNG, JPG atau WebP maksimal 1,2 MB.');
+      const id=String(body.id||'');
+      if(!engine.state.prizes.some(prize=>prize.id===id))throw fail('Hadiah tidak ditemukan.',404);
+      const base=id.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'hadiah';
+      const name=`${base}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+      fs.writeFileSync(path.join(uploadsDir,name),bytes,{mode:0o644});
+      return changed(engine.setPrizeImage(id,`/assets/uploads/${name}`));
+     }
      if(route==='/api/admin/handed')return changed(engine.markHanded(body.id,body.handed!==false));
      if(route==='/api/admin/sheet')return send(200,{sheet:sheet.configure(body)});
      if(route==='/api/admin/sheet/test')return send(200,{...await sheet.test(),sheet:sheet.status()});
@@ -170,6 +196,14 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     throw fail('Rute tidak ditemukan.',404);
    }
    if(req.method!=='GET'&&req.method!=='HEAD')throw fail('Metode tidak diizinkan.',405);
+   const uploaded=UPLOAD_ROUTE.exec(route);
+   if(uploaded){
+    const file=path.join(uploadsDir,uploaded[1]);
+    if(!fs.existsSync(file))throw fail('Foto tidak ditemukan.',404);
+    const bytes=fs.readFileSync(file);
+    res.writeHead(200,{'Content-Type':TYPES['.'+uploaded[1].split('.').pop()],'Content-Length':bytes.length,'Cache-Control':'public, max-age=31536000, immutable'});
+    return res.end(req.method==='HEAD'?undefined:bytes);
+   }
    const relative=PAGES[route]||route;
    if(!PAGES[route]&&(!STATIC.test(route)||route.includes('..')))throw fail('Halaman tidak ditemukan.',404);
    const file=path.join(PUBLIC,relative);

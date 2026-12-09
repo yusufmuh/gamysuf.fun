@@ -233,4 +233,20 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
  const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
  assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.3'));
+
+ // Foto hadiah asli: hanya petugas, hanya PNG/JPG/WebP asli, lalu tampil lewat hub
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+ const denied=await call(port,'/g/flash-goal/api/admin/prize-image',{method:'POST',host,origin,cookie:visitor,body:{id:'sisir',data:png}});
+ assert.equal(denied.status,401);
+ const fake=await call(port,'/g/flash-goal/api/admin/prize-image',{method:'POST',host,origin,cookie:staffCookie,body:{id:'sisir',data:'data:image/png;base64,'+Buffer.from('<svg onload=alert(1)>').toString('base64')}});
+ assert.equal(fake.status,400);
+ const up=await call(port,'/g/flash-goal/api/admin/prize-image',{method:'POST',host,origin,cookie:staffCookie,body:{id:'sisir',data:png}});
+ assert.equal(up.status,200);
+ const img=up.json.prizes.find(prize=>prize.id==='sisir').image;
+ assert.match(img,/^\/g\/flash-goal\/assets\/uploads\/sisir-[a-f0-9]{8}\.png$/);
+ const served=await call(port,img,{host,origin,cookie:visitor});
+ assert.equal(served.status,200);assert.equal(served.headers['content-type'],'image/png');
+ const publicState=await call(port,'/g/flash-goal/api/state',{host,origin,cookie:visitor});
+ assert.equal(publicState.json.prizes.find(prize=>prize.id==='sisir').image,img,'pengunjung melihat foto asli baru');
+ assert.equal((await call(port,'/g/flash-goal/assets/uploads/sisir-00000000.png',{host,origin,cookie:visitor})).status,404);
 });

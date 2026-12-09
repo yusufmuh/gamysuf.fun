@@ -1,5 +1,9 @@
 # Release Changelog — BIPY FLASH GOAL!
 
+## `v3.3.1` (Gamysuf Arcade `1.30.0`) — 2026-12-10 (Claude)
+- **Unggah foto asli hadiah dari panel admin** (tab Hadiah & stok → "Unggah foto asli"). Browser memperkecil foto ke WebP ≤ 900 px; server hanya menerima PNG/JPG/WebP asli (dicek dari byte awal), maks. 1,2 MB, khusus petugas. File disimpan di folder data (`gamysuf-data/games/flash-goal/uploads/`, aman dari deploy) dan disajikan di `/assets/uploads/<id>-<acak>.webp`.
+- Memori digabung: `AI-MEMORY/CORRECTIONS.md` (koreksi + status), toolset Claude di `TOOLS-AND-SKILLS.md`, template WhatsApp format pemilik.
+
 ## `v3.3.0` (Gamysuf Arcade `1.30.0`) — 2026-12-10 (Claude)
 - **Main resmi langsung main:** kolom No. pesanan, Total belanja dan centang non-COD dihapus dari game dan dari `engine.start()`. Perangkat booth cukup dibuka sekali dengan PIN petugas (cookie 12 jam); syarat belanja min. Rp50.000 non-COD dicek petugas di aplikasi Bpedia.
 - **Sheet1 log resmi 11 kolom:** `Kode · Waktu Didapatkan (WIB) · Cara Main · Poin · Gol · FLASH GOAL · Hadiah Didapatkan · Kelas · Kode Voucher · Min. Belanja · Diserahkan` (sama di CSV, XLSX, Apps Script, Service Account). Sheet2 tetap.

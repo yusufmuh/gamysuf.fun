@@ -16,8 +16,8 @@
 - **Rows 3–10 (`A3:K10`):** 8 active prizes.
   - **Two-Way Stock Edit:** Supervisor/staff can type any non-negative integer in **`Sheet1!K3:K10`** (`Ubah Stok Ke`). Every `30 s` (`pullMs = 30000`) or when clicking **Ambil ubahan stok** in Admin, `sheet.cjs` reads column `K`, updates `engine.state.prizes`, stamps `updatedAt`, pushes refreshed `Sheet1`, and clears column `K`.
 - **Row 12:** Section Banner `LOG PEMENANG GAME RESMI (BOOTH BPEDIA · MIN. BELANJA Rp50.000 NON-COD)`
-- **Row 13 (`A13:L13`):**
-  `Kode` | `Waktu Didapatkan (WIB)` | `No. Pesanan` | `Total Belanja` | `Cara Main` | `Poin` | `Gol` | `FLASH GOAL` | `Hadiah Didapatkan` | `Kelas` | `Kode Voucher` | `Diserahkan`
+- **Row 13 (`A13:K13`, sejak 3.3 tanpa data pesanan):**
+  `Kode` | `Waktu Didapatkan (WIB)` | `Cara Main` | `Poin` | `Gol` | `FLASH GOAL` | `Hadiah Didapatkan` | `Kelas` | `Kode Voucher` | `Min. Belanja` | `Diserahkan`
 - **Rows 14+:** Official booth play records (`FG-...`), newest first.
 
 ### `Sheet2` (`gid = 220987377`) — Mode Demo (Counts + Mandatory Timestamps)
