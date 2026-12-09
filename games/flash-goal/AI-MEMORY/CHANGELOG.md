@@ -1,0 +1,21 @@
+# Release Changelog — BIPY FLASH GOAL!
+
+## `v3.2.0` (Gamysuf Arcade `1.29.0`) — 2026-12-10
+- **Prize Catalog & Odds Overhaul (`10% / 40% / 50%`):**
+  - Updated `defaultPrizes()` to exact 8 prizes (`357` total stock): `BPFOLKA500` (4, Utama `10%`), `BPFOLKA100` (17, Spesial `40%`), `Cermin Lipat 3D Kecil` (48, Spesial `40%`), `Sisir` (52, Spesial `40%`), `Salsa Vinilash` (100, Biasa `50%`), `Salsa Eyebrows Ash Brown` (100, Biasa `50%`), `BPFOLKA25` (17, min Rp25.000, Biasa `50%`), `BPFOLKA50` (19, min Rp50.000, Biasa `50%`).
+  - Added 4 studio WebP product assets, re-rendered 4 `BPFOLKA*` voucher cards, synthesized 4 new neural MP3 announcements, and mapped all IDs in `audio.js`.
+  - Configured `migrateState` so `< 3.2` saved production states automatically adopt the new prize list and `10/40/50` odds while preserving history/audit logs.
+- **UI & UX Fixes (`#officialForm` & Admin `#sheet`):**
+  - Added clickable `Buka Sheet ↗` and `Atur Sheet di Admin ↗` pills on `#officialForm`, clearly labeled `PIN Petugas Booth (Khusus Staff)` separately from customer order fields, and added hash/query deep-linking (`/admin.html#sheet`).
+- **Two-Sheet Real-Time Sync (`Sheet1` Official & `Sheet2` Demo):**
+  - `Sheet1` tracks inventory (`Sisa Stok`, `Sudah Keluar`, `Update Terakhir (WIB)`, editable `Ubah Stok Ke` col `K`) and official non-COD winner logs.
+  - `Sheet2` tracks Mode Demo counts and mandatory `Waktu Didapatkan (WIB)` via `engine.recordDemo()` without decrementing official booth stock.
+  - Accelerated sync debounce (`800 ms`) and pull cycle (`30 s`), updated `.xlsx` tabs (`Ringkasan`, `Sheet1 Game Resmi`, `Sheet2 Mode Demo`), and populated live Google Spreadsheet `1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ`.
+
+## `v3.1.0` (Gamysuf Arcade `1.28.1`) — 2026-12-09
+- Replaced primitive Bipy meshes with Blender-rigged skeletal `.glb` actors (`bipy-striker.glb`, `bipy-keeper.glb`) and articulated stadium crowd (`crowd-fans.glb`).
+- Fixed symmetric node coloring for Blender duplicate indices (`Leg_1`, `Sleeve_1`, `RoundedBoot_1`, `Sole_1`) and normalized cache-busting query strings (`?v=3.1.1`) across modules/models.
+- Enabled live booth mode as default with quick PIN unlock on the intro screen.
+
+## `v3.0.0` (Gamysuf Arcade `1.27.0`) — 2026-12-08
+- Initial launch of **BIPY FLASH GOAL!** mounted under Gamysuf Hub (`/g/flash-goal/`) + `/events/bsi-flash-2027` + 26 neural Indonesian MP3 clips + MP4 broadcast intro + 5-tab Admin panel.
