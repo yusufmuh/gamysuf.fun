@@ -33,7 +33,7 @@ async function api(path,body){
  const options=body?{method:'POST',headers:{'Content-Type':'application/json','x-flashgoal-client':'web'},body:JSON.stringify(body),credentials:'same-origin'}:{credentials:'same-origin'};
  const response=await fetch(path,options);
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'Server sedang sibuk. Coba lagi.');
+ if(!response.ok)throw Object.assign(new Error(data.error||'Server sedang sibuk. Coba lagi.'),{status:response.status});
  return data;
 }
 
@@ -123,10 +123,11 @@ function renderIntro(){
 
  if($('boothUnlock'))show('boothUnlock',!state.staff);
  if($('boothUnlockedBar'))show('boothUnlockedBar',Boolean(state.staff));
+ if($('sheetLinks'))show('sheetLinks',Boolean(state.staff));
  const pill=$('sheetPill');
  if(pill){
   const ok=Boolean(state.sheet?.connected);
-  pill.textContent=ok?'Sheet siap · Sheet 1 & 2 ↗':'Atur Sheet di Admin ↗';
+  pill.textContent=ok?'Sheet tersambung ✓':'Sambungkan Sheet ↗';
   pill.classList.toggle('warn',!ok);
  }
  const viewLink=$('sheetViewLink');
@@ -135,11 +136,13 @@ function renderIntro(){
  const spend=rupiah(state.settings.minSpend);
  const lives=state.settings.shots||3;
  document.querySelector('.lead b').textContent=`${lives} nyawa = ${lives} tendangan.`;
+ const startBtn=$('playOfficialBtn');
+ if(startBtn)startBtn.textContent=state.staff?'Mulai Game Resmi':'Buka booth dulu';
  $('introNote').textContent=isOfficialTab
   ?(state.staff
-   ?(live?`Perangkat booth aktif · hasil & stok tercatat otomatis ke Sheet 1 Game Resmi (min. ${spend} non-COD).`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
-   :`Mode default: Game Resmi tercatat di Sheet 1 Google Sheet Game BSI × Bpedia. Masukkan PIN petugas untuk buka booth, atau klik Demo untuk latihan bebas.`)
-  :'Mode Demo tercatat otomatis di Sheet 2 beserta waktu mendapatkannya, tanpa mengurangi stok booth resmi.';
+   ?(live?`Syarat main: belanja min. ${spend} non-COD di aplikasi Bpedia (cek di HP pemain). Hasil langsung tercatat ke Sheet 1.`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
+   :`Game Resmi khusus perangkat booth Bpedia. Pengunjung online silakan klik Demo untuk main gratis.`)
+  :'Mode Demo: main sepuasnya, hasil tercatat di Sheet 2 beserta waktunya. Hadiah asli diambil di booth Bpedia.';
  renderPrizes();
 }
 
@@ -192,11 +195,10 @@ function countPoints(target){
  },30);
 }
 
-async function startGame(official,order){
+async function startGame(official){
  sound.unlock();
  const auto=selectedMode()==='auto';
  const body={requestId:requestId(),official,auto};
- if(official)body.order=order;
  const data=await api('/api/start',body);
  game={official:data.official,auto:data.auto,sessionId:data.sessionId,total:data.total,lives:data.lives,points:0,maxPoints:data.maxPoints,shots:[],next:data.next,busy:false,reply:null,fails:0};
  shownPoints=0;
@@ -456,10 +458,11 @@ function bindForms(){
   try{
    await api('/api/login',{pin});
    if(pinInput)pinInput.value='';
+   try{localStorage.setItem('fg-booth-device','1');}catch{}
    state=await api('/api/state');
    renderIntro();
-   $('orderNumber')?.focus();
-   toast('Booth aktif! Game Resmi langsung tercatat ke Google Sheet.');
+   $('playOfficialBtn')?.focus();
+   toast('Booth aktif! Pemain langsung main, hasil tercatat ke Google Sheet.');
   }catch(failure){
    if(err)err.textContent=failure.message;
   }
@@ -467,7 +470,7 @@ function bindForms(){
  $('quickUnlockBtn')?.addEventListener('click',unlockBooth);
  $('quickPin')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();unlockBooth();}});
  $('quickLockBtn')?.addEventListener('click',async()=>{
-  try{await api('/api/logout',{});state=await api('/api/state');renderIntro();toast('Sesi booth dikunci.');}
+  try{await api('/api/logout',{});try{localStorage.removeItem('fg-booth-device');}catch{}state=await api('/api/state');setSessionPlayMode('demo');toast('Sesi booth dikunci.');}
   catch(failure){toast(failure.message);}
  });
 
@@ -478,27 +481,19 @@ function bindForms(){
   $('showPrizes').setAttribute('aria-expanded',String(!box.hidden));
   $('showPrizes').textContent=box.hidden?'Lihat hadiah':'Tutup hadiah';
  });
- $('orderAmount').addEventListener('input',event=>{
-  const digits=event.target.value.replace(/\D/g,'').slice(0,9);
-  event.target.value=digits?Number(digits).toLocaleString('id-ID'):'';
- });
  $('officialForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const error=$('officialError');error.textContent='';
   if(!state.staff){
-   error.textContent='Masukkan PIN petugas di kolom atas dan klik Buka Booth, atau klik Demo untuk latihan.';
+   error.textContent='Petugas: masukkan PIN lalu klik Buka Booth. Pengunjung online: klik Demo untuk main.';
    $('quickPin')?.focus();
    return;
   }
-  const orderNo=$('orderNumber').value.trim();
-  const amount=Number($('orderAmount').value.replace(/\D/g,''));
-  if(orderNo.length<3){error.textContent='Isi nomor pesanan dari aplikasi Bpedia.';$('orderNumber').focus();return;}
-  if(!amount||amount<state.settings.minSpend){error.textContent=`Total belanja minimal ${rupiah(state.settings.minSpend)}.`;$('orderAmount').focus();return;}
-  if(!$('orderNonCod').checked){error.textContent='Pesanan COD tidak berhak main. Centang hanya jika pembayaran non-COD.';$('orderNonCod').focus();return;}
-  try{
-   await startGame(true,{number:orderNo,amount,nonCod:true});
-   event.target.reset();
-  }catch(failure){error.textContent=failure.message;}
+  try{await startGame(true);}
+  catch(failure){
+   error.textContent=failure.message;
+   if(failure.status===403){state=await api('/api/state').catch(()=>state);renderIntro();}
+  }
  });
 }
 
@@ -528,6 +523,9 @@ async function boot(){
  }
  try{state=await api('/api/state');}
  catch(error){toast(error.message);state={settings:{mode:'demo',shots:3,minSpend:50000,odds:{utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40}},prizes:[],staff:false};}
+ /* Perangkat booth (pernah dibuka PIN) mulai di Game Resmi; pengunjung online langsung di Demo. */
+ let boothDevice=false;try{boothDevice=localStorage.getItem('fg-booth-device')==='1';}catch{}
+ sessionPlayMode=state.staff||boothDevice?'official':'demo';
  bindForms();
  if(arena){bindInput($('arena'));window.addEventListener('resize',()=>arena.resize());loop();}
  else $('playDemo').disabled=true;

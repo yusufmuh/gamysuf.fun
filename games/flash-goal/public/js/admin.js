@@ -125,12 +125,12 @@ function renderPrizes(prizes){$('prizeRows').replaceChildren(...prizes.map(prize
 function renderHistory(){
  const body=$('historyRows');body.replaceChildren();
  const query=$('search').value.trim().toLowerCase();
- const items=data.history.filter(item=>!query||item.id.toLowerCase().includes(query)||String(item.order?.number||'').toLowerCase().includes(query));
- if(!items.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=9;cell.className='empty';cell.textContent=data.history.length?'Tidak ada yang cocok.':'Belum ada main resmi.';return;}
+ const items=data.history.filter(item=>!query||item.id.toLowerCase().includes(query)||String(item.prize?.name||'').toLowerCase().includes(query)||String(item.prize?.voucherCode||'').toLowerCase().includes(query));
+ if(!items.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=7;cell.className='empty';cell.textContent=data.history.length?'Tidak ada yang cocok.':'Belum ada main resmi.';return;}
  for(const item of items){
   const row=body.insertRow();
   const prize=item.prize?`${item.prize.name} (${TIER[item.prize.tier]||'-'})`:'Tanpa hadiah';
-  const cells=[item.id,time(item.at),item.order?.number||'-',rupiah(item.order?.amount),item.auto?'Tap otomatis':'Manual',num(item.points),`${item.goals}/${item.total}${item.flashGoals?` · ${item.flashGoals} flash`:''}`,prize];
+  const cells=[item.id,time(item.at),item.auto?'Tap otomatis':'Manual',num(item.points),`${item.goals}/${item.total}${item.flashGoals?` · ${item.flashGoals} flash`:''}`,prize];
   for(const text of cells){const cell=row.insertCell();cell.textContent=text;}
   const cell=row.insertCell();
   if(item.prize){

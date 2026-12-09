@@ -139,19 +139,19 @@ class SheetSync{
    if(row[0]&&row[10]!==''&&row[10]!==undefined&&snap.stock.some(p=>p.id===String(row[0])))pendingMap[String(row[0])]=row[10];
   }
   const s=snap.summary;
-  const officialEmpty=[['Belum ada pemenang Game Resmi — terisi otomatis realtime saat booth main','','','','','','','','','','','']];
+  const officialEmpty=[['Belum ada pemenang Game Resmi — terisi otomatis realtime saat booth main','','','','','','','','','','']];
   const sheet1Rows=[
-   ['BIPY FLASH GOAL! 3.2 · SHEET 1: GAME RESMI (TRACKING STOK & PEMENANG)','Update (WIB)',snap.updatedAt,'Main Resmi',s.plays,'Hari Ini',s.todayPlays,'Sisa Stok',s.stock,'Keluar Resmi',s.utama+s.spesial+s.hiburan],
+   ['BIPY FLASH GOAL! 3.3 · SHEET 1: GAME RESMI (TRACKING STOK & PEMENANG)','Update (WIB)',snap.updatedAt,'Main Resmi',s.plays,'Hari Ini',s.todayPlays,'Sisa Stok',s.stock,'Keluar Resmi',s.utama+s.spesial+s.hiburan],
    ['ID Hadiah','Nama Hadiah','Kelas (Peluang)','Jenis','Kode Voucher','Min. Belanja','Sisa Stok','Sudah Keluar','Update Terakhir (WIB)','Aktif','Ubah Stok Ke'],
    ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.minimumPurchase,p.stock,p.given,p.updatedAt,p.active,pendingMap[p.id]??'']),
    [''],
-   ['LOG PEMENANG GAME RESMI (PENUKARAN BOOTH · MIN. BELANJA Rp50.000 NON-COD)','','','','','','','','','','',''],
-   ['Kode','Waktu Didapatkan (WIB)','No. Pesanan','Total Belanja','Cara Main','Poin','Gol','FLASH GOAL','Hadiah Didapatkan','Kelas','Kode Voucher','Diserahkan'],
+   ['LOG PEMENANG GAME RESMI (BOOTH BPEDIA · TERCATAT OTOMATIS BESERTA WAKTU DIDAPATKAN)','','','','','','','','','',''],
+   ['Kode','Waktu Didapatkan (WIB)','Cara Main','Poin','Gol','FLASH GOAL','Hadiah Didapatkan','Kelas','Kode Voucher','Min. Belanja','Diserahkan'],
    ...(snap.report.length?snap.report:officialEmpty)
   ];
   const demoEmpty=[['Belum ada riwayat Mode Demo — terisi otomatis beserta waktu didapatkan saat demo dimainkan','','','','','','','','','']];
   const sheet2Rows=[
-   ['BIPY FLASH GOAL! 3.2 · SHEET 2: MODE DEMO (BESERTA WAKTU DIDAPATKAN)','Update (WIB)',snap.updatedAt,'Total Demo',s.demoPlays||0,'Info','Demo tidak mengurangi stok booth resmi'],
+   ['BIPY FLASH GOAL! 3.3 · SHEET 2: MODE DEMO (BESERTA WAKTU DIDAPATKAN)','Update (WIB)',snap.updatedAt,'Total Demo',s.demoPlays||0,'Info','Demo tidak mengurangi stok booth resmi'],
    ['ID Hadiah','Nama Hadiah','Kelas (Peluang)','Jenis','Kode Voucher','Keluar Demo','Terakhir Didapatkan (WIB)'],
    ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.demoGiven||0,p.demoLastAt||'-']),
    [''],
@@ -278,7 +278,7 @@ class SheetSync{
  }
 }
 
-const APPS_SCRIPT=`/* BIPY FLASH GOAL! 3.2 → Google Sheet (Sheet1 Game Resmi & Sheet2 Mode Demo).
+const APPS_SCRIPT=`/* BIPY FLASH GOAL! 3.3 → Google Sheet (Sheet1 Game Resmi & Sheet2 Mode Demo).
    Tempel seluruh kode ini di Ekstensi → Apps Script, simpan, lalu:
    Terapkan → Deployment baru → Jenis: Aplikasi web → Jalankan sebagai: Saya,
    Yang memiliki akses: Siapa saja. Salin URL Web App (/exec) ke panel petugas. */
@@ -301,7 +301,7 @@ function doPost(e) {
   } finally { kunci.releaseLock(); }
 }
 
-function doGet() { return jawab({ ok: true, info: 'BIPY FLASH GOAL! 3.2 siap menerima data Sheet1 (Resmi) & Sheet2 (Demo).' }); }
+function doGet() { return jawab({ ok: true, info: 'BIPY FLASH GOAL! 3.3 siap menerima data Sheet1 (Resmi) & Sheet2 (Demo).' }); }
 function jawab(isi) { return ContentService.createTextOutput(JSON.stringify(isi)).setMimeType(ContentService.MimeType.JSON); }
 function lembar(ss, nama, idx) {
   let sh = ss.getSheetByName(nama);
@@ -323,7 +323,7 @@ function tulis(ss, d) {
     });
   }
   sh1.clearContents();
-  const hdr1Summary = ['BIPY FLASH GOAL! 3.2 · SHEET 1: GAME RESMI', 'Update (WIB)', d.updatedAt || '', 'Main Resmi', s.plays || 0, 'Hari Ini', s.todayPlays || 0, 'Sisa Stok', s.stock || 0, 'Keluar Resmi', (s.utama || 0) + (s.spesial || 0) + (s.hiburan || 0)];
+  const hdr1Summary = ['BIPY FLASH GOAL! 3.3 · SHEET 1: GAME RESMI', 'Update (WIB)', d.updatedAt || '', 'Main Resmi', s.plays || 0, 'Hari Ini', s.todayPlays || 0, 'Sisa Stok', s.stock || 0, 'Keluar Resmi', (s.utama || 0) + (s.spesial || 0) + (s.hiburan || 0)];
   const hdr1Stock = ['ID Hadiah', 'Nama Hadiah', 'Kelas (Peluang)', 'Jenis', 'Kode Voucher', 'Min. Belanja', 'Sisa Stok', 'Sudah Keluar', 'Update Terakhir (WIB)', 'Aktif', 'Ubah Stok Ke'];
   sh1.getRange(1, 1, 1, hdr1Summary.length).setValues([hdr1Summary]).setFontWeight('bold').setBackground('#fce4ec').setFontColor('#4b1c2e');
   sh1.getRange(2, 1, 1, hdr1Stock.length).setValues([hdr1Stock]).setFontWeight('bold').setBackground(NAVY).setFontColor('#ffffff');
@@ -332,18 +332,17 @@ function tulis(ss, d) {
   const stok = (d.stock || []).map(p => [p.id, p.name, p.tier, p.kind, p.voucherCode || '', p.minimumPurchase || 0, p.stock, p.given, p.updatedAt || d.updatedAt || '', p.active, lama[p.id] !== undefined ? lama[p.id] : '']);
   if (stok.length) sh1.getRange(3, 1, stok.length, 11).setValues(stok);
   const logStart = 3 + stok.length + 1;
-  sh1.getRange(logStart, 1).setValue('LOG PEMENANG GAME RESMI (BOOTH · NON-COD MIN. Rp50.000)').setFontWeight('bold').setFontColor(NAVY);
-  const hdr1Log = ['Kode', 'Waktu Didapatkan (WIB)', 'No. Pesanan', 'Total Belanja', 'Cara Main', 'Poin', 'Gol', 'FLASH GOAL', 'Hadiah Didapatkan', 'Kelas', 'Kode Voucher', 'Diserahkan'];
+  sh1.getRange(logStart, 1).setValue('LOG PEMENANG GAME RESMI (BOOTH BPEDIA · BESERTA WAKTU DIDAPATKAN)').setFontWeight('bold').setFontColor(NAVY);
+  const hdr1Log = ['Kode', 'Waktu Didapatkan (WIB)', 'Cara Main', 'Poin', 'Gol', 'FLASH GOAL', 'Hadiah Didapatkan', 'Kelas', 'Kode Voucher', 'Min. Belanja', 'Diserahkan'];
   sh1.getRange(logStart + 1, 1, 1, hdr1Log.length).setValues([hdr1Log]).setFontWeight('bold').setBackground(NAVY).setFontColor('#ffffff');
-  const rows1 = (d.report && d.report.length) ? d.report : [['Belum ada pemenang Game Resmi', '', '', '', '', '', '', '', '', '', '', '']];
-  sh1.getRange(logStart + 2, 3, rows1.length, 1).setNumberFormat('@');
-  sh1.getRange(logStart + 2, 1, rows1.length, 12).setValues(rows1);
-  sh1.autoResizeColumns(1, 12);
+  const rows1 = (d.report && d.report.length) ? d.report : [['Belum ada pemenang Game Resmi', '', '', '', '', '', '', '', '', '', '']];
+  sh1.getRange(logStart + 2, 1, rows1.length, 11).setValues(rows1);
+  sh1.autoResizeColumns(1, 11);
 
   // SHEET 2: MODE DEMO — Rekap & Riwayat Demo beserta Waktu Didapatkan (WIB)
   const sh2 = lembar(ss, 'Sheet2', 1);
   sh2.clearContents();
-  const hdr2Summary = ['BIPY FLASH GOAL! 3.2 · SHEET 2: MODE DEMO', 'Update (WIB)', d.updatedAt || '', 'Total Demo', s.demoPlays || 0, 'Catatan', 'Tidak mengurangi stok resmi booth'];
+  const hdr2Summary = ['BIPY FLASH GOAL! 3.3 · SHEET 2: MODE DEMO', 'Update (WIB)', d.updatedAt || '', 'Total Demo', s.demoPlays || 0, 'Catatan', 'Tidak mengurangi stok resmi booth'];
   const hdr2Stock = ['ID Hadiah', 'Nama Hadiah', 'Kelas (Peluang)', 'Jenis', 'Kode Voucher', 'Jumlah Keluar Demo', 'Terakhir Didapatkan (WIB)'];
   sh2.getRange(1, 1, 1, hdr2Summary.length).setValues([hdr2Summary]).setFontWeight('bold').setBackground('#e8eaf6').setFontColor(NAVY);
   sh2.getRange(2, 1, 1, hdr2Stock.length).setValues([hdr2Stock]).setFontWeight('bold').setBackground(NAVY).setFontColor('#ffffff');

@@ -144,7 +144,7 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     if(route==='/api/start'){
      const official=body.official===true;
      if(official&&!staff(req))throw fail('Main resmi hanya dari perangkat petugas yang sudah login.',403);
-     return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,order:body.order,auto:body.auto===true}));
+     return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,auto:body.auto===true}));
     }
     if(route==='/api/play'){
      const isStaff=staff(req);

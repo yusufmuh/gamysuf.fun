@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Panel petugas · BIPY FLASH GOAL! 3.2</title>
+<title>Panel petugas · BIPY FLASH GOAL! 3.3</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
-<link rel="stylesheet" href="/css/admin.css?v=3.2.0">
-<script type="module" src="/js/admin.js?v=3.2.0"></script>
+<link rel="stylesheet" href="/css/admin.css?v=3.3.0">
+<script type="module" src="/js/admin.js?v=3.3.0"></script>
 </head>
 <body>
 <header class="top">
- <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.2</h1></div>
+ <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.3</h1></div>
  <nav><a class="btn ghost" href="/">Buka game</a><button type="button" class="btn ghost" id="logout" hidden>Keluar</button></nav>
 </header>
 
 <main>
  <section class="card login" id="loginCard" hidden aria-labelledby="loginTitle">
   <h2 id="loginTitle">Masuk dengan PIN booth</h2>
-  <p>PIN diatur pemilik di server (ADMIN_PIN). Setelah masuk, perangkat ini menjadi perangkat booth dan bisa memulai main resmi.</p>
+  <p>Setelah masuk, perangkat ini menjadi perangkat booth: pemain langsung main resmi tanpa isi nomor pesanan, dan stok bisa diatur di sini atau di Google Sheet.</p>
   <form id="loginForm">
    <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
    <button type="submit" class="btn">Masuk</button>
@@ -65,7 +65,7 @@
      </fieldset>
      <label>Jumlah nyawa<select name="shots"><option value="3">3 nyawa (3 tendangan)</option><option value="5">5 nyawa (5 tendangan)</option></select></label>
      <label>Kiper (mode Manual)<select name="keeper"><option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option></select></label>
-     <label>Minimal belanja (Rp)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
+     <label>Syarat belanja di booth (Rp, dicek petugas di aplikasi)<input name="minSpend" inputmode="numeric" maxlength="12"></label>
      <fieldset class="odds-set"><legend>Peluang kelas hadiah (%)</legend>
       <p class="hint">Standar aktif: Utama 10%, Spesial 40%, Biasa 50%. Petugas tetap dapat memvariasikan peluang dari poin 0 ke poin maksimal.</p>
       <div class="odds-grid">
@@ -100,13 +100,13 @@
     <div class="card-head">
      <h2>Riwayat main resmi</h2>
      <div class="row tight">
-      <input id="search" type="search" placeholder="Cari kode / no. pesanan" aria-label="Cari riwayat">
+      <input id="search" type="search" placeholder="Cari kode / hadiah" aria-label="Cari riwayat">
       <a class="btn" id="exportXlsx" href="/api/admin/export.xlsx">Unduh Excel (.xlsx)</a>
       <a class="btn ghost" id="exportCsv" href="/api/admin/export.csv">Unduh CSV</a>
      </div>
     </div>
     <div class="table-wrap"><table class="history">
-     <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>No. pesanan</th><th>Belanja</th><th>Cara main</th><th>Poin</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
+     <thead><tr><th>Kode</th><th>Waktu (WIB)</th><th>Cara main</th><th>Poin</th><th>Gol</th><th>Hadiah</th><th>Diserahkan</th></tr></thead>
      <tbody id="historyRows"></tbody>
     </table></div>
     <p class="hint">Centang "Diserahkan" saat hadiah sudah diberikan ke pemain. File Excel (.xlsx) memuat 3 sheet lengkap: Ringkasan, Sheet1 Game Resmi, dan Sheet2 Mode Demo (dengan waktu didapatkan).</p>

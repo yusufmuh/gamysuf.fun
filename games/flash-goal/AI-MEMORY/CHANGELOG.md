@@ -1,5 +1,12 @@
 # Release Changelog — BIPY FLASH GOAL!
 
+## `v3.3.0` (Gamysuf Arcade `1.30.0`) — 2026-12-10 (Claude)
+- **Main resmi langsung main:** kolom No. pesanan, Total belanja dan centang non-COD dihapus dari game dan dari `engine.start()`. Perangkat booth cukup dibuka sekali dengan PIN petugas (cookie 12 jam); syarat belanja min. Rp50.000 non-COD dicek petugas di aplikasi Bpedia.
+- **Sheet1 log resmi 11 kolom:** `Kode · Waktu Didapatkan (WIB) · Cara Main · Poin · Gol · FLASH GOAL · Hadiah Didapatkan · Kelas · Kode Voucher · Min. Belanja · Diserahkan` (sama di CSV, XLSX, Apps Script, Service Account). Sheet2 tetap.
+- **Pengunjung online mulai di tab Demo;** perangkat yang pernah dibuka PIN (localStorage `fg-booth-device`) mulai di Game Resmi. Link Sheet hanya tampil untuk petugas.
+- **Migrasi aman:** `migrateState` mempertahankan hadiah, stok dan peluang untuk state `3.2.x` dan `3.3.x`.
+- `hostinger-package-smoke.cjs` kini jalan di Linux/macOS juga (sebelumnya hanya `cmd.exe`).
+
 ## `v3.2.0` (Gamysuf Arcade `1.29.0`) — 2026-12-10
 - **Prize Catalog & Odds Overhaul (`10% / 40% / 50%`):**
   - Updated `defaultPrizes()` to exact 8 prizes (`357` total stock): `BPFOLKA500` (4, Utama `10%`), `BPFOLKA100` (17, Spesial `40%`), `Cermin Lipat 3D Kecil` (48, Spesial `40%`), `Sisir` (52, Spesial `40%`), `Salsa Vinilash` (100, Biasa `50%`), `Salsa Eyebrows Ash Brown` (100, Biasa `50%`), `BPFOLKA25` (17, min Rp25.000, Biasa `50%`), `BPFOLKA50` (19, min Rp50.000, Biasa `50%`).
