@@ -29,22 +29,16 @@ Note: Legacy `.webp` and `.mp3` assets (Game 8 fallback catalog) intentionally r
 
 ---
 
-## 3. Ready-to-Send WhatsApp Summary Template
+## 3. Ready-to-Send WhatsApp Summary Template (format pemilik, 10 Des 2026)
 
 ```text
-Selamat pagi/siang Pak Rudy & Bu Novita, izin update game booth Bpedia × BSI FLASH ("BIPY FLASH GOAL! 3.2"):
+Selamat pagi Pak Rudy @Pak Rudy WOT, Bu Novita dan mas razi @Raizel, berikut game untuk event *Bpedia × BSI FLASH 2027*
+🎮 *Game Baru Sudah LIVE: "BIPY FLASH GOAL! 3.3"*
+- *Main Langsung (Sudah Live):* https://gamysuf.fun/g/flash-goal/
+- *Google Sheet Laporan & Stok:* https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing
+- *Slide Konsep Canva:* https://canva.link/s4vfozr24xo5v6z
 
-🎮 Link Game Live: https://gamysuf.fun/g/flash-goal/
-⚙️ Panel Admin & Google Sheet: https://gamysuf.fun/g/flash-goal/admin.html#sheet
-📊 Spreadsheet Monitoring Stok & Hadiah: https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing
-
-✨ Fitur & Hadiah Terbaru (Total 357 pcs · 100% Pasti Dapat Hadiah):
-1. Main 3 nyawa = 3 tendangan penalti 3D (Tap Otomatis Gacha atau Manual arahkan ke zona petir FLASH).
-2. Game Resmi (wajib belanja min. Rp50.000 Non-COD) otomatis tercatat ke Sheet1; Mode Demo latihan tercatat beserta waktu didapatkan ke Sheet2 tanpa mengurangi stok booth.
-3. Katalog Hadiah:
-   • Hadiah Utama (10%): Voucher BPFOLKA500 (pot. Rp500rb, min. Rp750rb) Qty 4
-   • Hadiah Spesial (40%): Voucher BPFOLKA100 (pot. Rp100rb, min. Rp150rb) Qty 17, Cermin Lipat 3D Kecil Qty 48, Sisir Qty 52
-   • Hadiah Biasa (50%): Salsa Vinilash Qty 100, Salsa Eyebrows Ash Brown Qty 100, BPFOLKA25 (25%, min. Rp25rb) Qty 17, BPFOLKA50 (50%, min. Rp50rb) Qty 19
-
-Terima kasih 🙏
+🙏 Silakan dicoba langsung di HP/laptop dan mohon info bila ada penyesuaian stok hadiah sebelum Opening hari ini, 10 Des 2026. Terima kasih!
 ```
+
+Catatan: kirim setelah Sheet tersambung (Apps Script) supaya atasan melihat data realtime. Pengunjung yang membuka link dari HP otomatis masuk Mode Demo (tercatat di Sheet2 beserta waktu).

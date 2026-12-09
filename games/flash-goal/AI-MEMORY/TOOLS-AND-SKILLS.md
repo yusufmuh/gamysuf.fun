@@ -21,3 +21,20 @@ This file documents the engineering stack, external tools, and skills used to de
 - **Promo Video / Reels Pipeline:** `HyperFrames` (`heygen-com/hyperframes`), `Remotion Skills`, `Motion Skills`, `Whisper` for automated 9:16 TikTok/Instagram event recaps from booth winners.
 - **Growth & SEO / Market Intel:** `Claude SEO`, `OpenSEO`, `last30days`, `Firecrawl` for auditing landing pages & regional event trends.
 - **Persistent AI Cross-Tool Continuity:** Local Bpedia mirror stays synced in `C:\Users\Yusuf\coding\00 game\Bpedia-Flash-Goal-2.0` and `_Knowledge Base/06-AI-Handoff/`.
+
+## 3. Toolset Claude (sesi cloud, 10 Des 2026)
+
+Dipakai untuk 3.3 dan tersedia lagi untuk AI Claude berikutnya di proyek ini:
+
+| Alat | Kegunaan di proyek ini | Batasan |
+|---|---|---|
+| Shell Linux + Node 20 + `node --test` | Tes 97 kasus, paket & smoke Hostinger, server hub lokal (`node hub/server.cjs --local`, PIN lokal 123456). | Tidak ada `npm run qa` (butuh Electron di Windows). |
+| Playwright Chromium (`--use-angle=swiftshader`) | QA visual 3D lewat hub lokal: HP pengunjung, booth 1280×720 sampai hasil, admin, CSV. | Tidak bisa membuka `gamysuf.fun` publik (proxy cloud). |
+| `gh api` (REST) | PR, merge squash, deskripsi PR. | GraphQL/`gh pr` ditolak; force-push ke cabang yang sudah di-merge ditolak, pakai cabang `claude/…` baru. |
+| Konektor **Hostinger** | Status build (`hosting_get-deployment`), runtime log (`hosting_nodejs_runtime-logs`), daftar env, daftar file website. | Ganti env = ganti seluruh daftar; nilai env tersembunyi. |
+| Konektor **Google Sheets / Drive** (akun Bpedia) | Membaca/menulis Sheet `Game BSI x Bpedia`, mencari aset di Drive `BSI Event`. | Tidak bisa membuat/deploy Apps Script; server game tetap butuh Apps Script atau service account untuk sinkron realtime. |
+| Konektor Canva, Gmail, Claude Docs, Artifacts | Desain, draf email, dokumen. | Email hanya dikirim setelah pemilik menyetujui. |
+| Memori proyek Claude (`/channel_private/`) | Ringkasan lintas sesi; file ini adalah salinan publiknya untuk AI lain. | Jangan menyimpan PIN/password. |
+| Skill: docs, xlsx, pptx, pdf, frontend-design, superpowers (TDD, debugging, review), dataviz | Dokumen, laporan, desain UI, disiplin tes. | — |
+
+Yang **tidak** bisa dari cloud Claude: generasi gambar/video AI, Google TTS/Edge-TTS (host diblokir), membuka PC pemilik bila offline.
