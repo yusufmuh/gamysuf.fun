@@ -1,17 +1,19 @@
 'use strict';
 
-/* Mesin BIPY FLASH GOAL! 3.0: adu penalti futsal 3D dengan 3 nyawa (3 tendangan).
-   - Katalog hadiah mengikuti 8 hadiah resmi Game 8 (Bipy Bloom Festival /
-     08 bipy-angrybird) tanpa gacha fanservice, lengkap dengan kode voucher &
-     minimal belanja.
+/* Mesin BIPY FLASH GOAL! 3.3: adu penalti futsal 3D dengan 3 nyawa (3 tendangan).
+   - Katalog 8 hadiah booth Bpedia × BSI FLASH 2027 (BPFOLKA500/100/25/50,
+     Cermin Lipat 3D, Sisir, Salsa Vinilash, Salsa Eyebrows) dengan peluang
+     kelas bawaan 10% Utama / 40% Spesial / 50% Biasa, tanpa gacha fanservice.
    - Server menentukan hasil tiap tendangan (gol, FLASH GOAL, ditepis kiper,
      kena tiang, melenceng), menghitung poin, lalu SELALU memberi satu hadiah.
-   - Makin tinggi poin, makin besar peluang Hadiah Utama.
-   - Mendukung ekspor CSV & Excel (.xlsx) multi-tab + sinkron Google Sheet. */
+   - Main resmi hanya dari perangkat booth yang dibuka PIN petugas; pemain
+     langsung main tanpa mengetik nomor pesanan (dicek petugas di aplikasi).
+   - Mendukung ekspor CSV & Excel (.xlsx) multi-tab + sinkron Google Sheet
+     (Sheet1 Game Resmi, Sheet2 Mode Demo beserta waktu didapatkan). */
 const crypto=require('node:crypto');
 const {zipSync}=require('fflate');
 
-const VERSION='3.2.0';
+const VERSION='3.3.0';
 const DEFAULT_SHEET_LINK='https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing';
 const DEFAULT_SHEET_ID='1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -70,12 +72,12 @@ function defaultState(){
  return {version:VERSION,revision:1,settings:defaultSettings(),prizes:defaultPrizes(),history:[],demoHistory:[],audit:[],pending:null};
 }
 
-/* Migrasi otomatis ke v3.2.0: muat katalog hadiah & peluang terbaru (10/40/50)
+/* Migrasi otomatis (3.3 mempertahankan stok/hadiah/peluang yang sudah diubah petugas di 3.2): muat katalog hadiah & peluang terbaru (10/40/50)
    serta pisahkan riwayat Demo untuk Sheet 2 tanpa menghapus riwayat resmi & audit. */
 function migrateState(state){
  if(state.version===VERSION)return state;
  const prevSettings=state.settings||{};
- const sameSeries=String(state.version||'').startsWith('3.2');
+ const sameSeries=/^3\.[23]\./.test(String(state.version||''));
  const nextSettings={
   mode:'live',
   shots:[3,5].includes(Number(prevSettings.shots))?Number(prevSettings.shots):3,
@@ -226,25 +228,19 @@ class Engine{
   return {seq,period:FLASH_PERIOD,lit:FLASH_LIT};
  }
 
- start(requestId,{official=false,order=null,auto=false}={}){
+ start(requestId,{official=false,auto=false}={}){
   const key=`start:${validRequestId(requestId)}`;
   if(this.replies.has(key))return this.replies.get(key);
   this.prune();
   const settings=this.state.settings;
-  let orderInfo=null;
   if(official){
+   /* 3.3: pemain resmi langsung main setelah perangkat booth dibuka PIN petugas.
+      Syarat belanja min. Rp50.000 non-COD dicek petugas di aplikasi Bpedia,
+      bukan diketik ulang di game. */
    if(settings.mode!=='live')throw fail('Mode resmi belum aktif. Aktifkan di panel petugas.',409);
-   const number=cleanText(order?.number,40);
-   const amount=Math.round(Number(order?.amount));
-   if(number.length<3)throw fail('Isi nomor pesanan dari aplikasi Bpedia.');
-   if(!Number.isFinite(amount)||amount<settings.minSpend)throw fail(`Total belanja minimal Rp${settings.minSpend.toLocaleString('id-ID')}.`);
-   if(order?.nonCod!==true)throw fail('Pesanan COD tidak berhak main. Pastikan pembayaran non-COD.');
-   if(this.state.history.some(item=>item.official&&item.order?.number.toLowerCase()===number.toLowerCase()))throw fail('Nomor pesanan ini sudah dipakai main.',409);
-   for(const session of this.sessions.values())if(session.official&&!session.done&&session.order.number.toLowerCase()===number.toLowerCase())throw fail('Nomor pesanan ini sedang dipakai main.',409);
    if(!this.state.prizes.some(prize=>prize.active&&prize.stock>0))throw fail('Stok hadiah habis. Isi stok di panel petugas sebelum main resmi.',409);
-   orderInfo={number,amount,nonCod:true};
   }
-  const session={id:crypto.randomUUID(),official:Boolean(official),auto:auto===true,order:orderInfo,shots:[],flash:[],goals:0,flashGoals:0,points:0,total:settings.shots,keeper:settings.keeper,startedAt:this.now(),done:false};
+  const session={id:crypto.randomUUID(),official:Boolean(official),auto:auto===true,shots:[],flash:[],goals:0,flashGoals:0,points:0,total:settings.shots,keeper:settings.keeper,startedAt:this.now(),done:false};
   this.sessions.set(session.id,session);
   return this.remember(key,{demo:!session.official,official:session.official,auto:session.auto,sessionId:session.id,total:session.total,lives:session.total,points:0,maxPoints:this.maxPoints(session.total),keeper:session.keeper,next:{index:0,flash:this.flashFor(session,0)}});
  }
@@ -344,7 +340,7 @@ class Engine{
   if(session.official){
    this.commit(state=>{
     if(prize){const item=state.prizes.find(entry=>entry.id===prize.id);if(item){item.stock=Math.max(0,item.stock-1);item.updatedAt=session.finishedAt;}}
-    state.history.unshift({id,at:session.finishedAt,official:true,auto:session.auto,order:session.order,points:session.points,goals:session.goals,flashGoals:session.flashGoals,total:session.total,shots:session.shots.map(({zone,outcome,flash,points})=>({zone,outcome,flash,points})),prize:summary?{id:summary.id,name:summary.name,kind:summary.kind,tier:summary.tier,voucherCode:summary.voucherCode}:null,handed:false});
+    state.history.unshift({id,at:session.finishedAt,official:true,auto:session.auto,points:session.points,goals:session.goals,flashGoals:session.flashGoals,total:session.total,shots:session.shots.map(({zone,outcome,flash,points})=>({zone,outcome,flash,points})),prize:summary?{id:summary.id,name:summary.name,kind:summary.kind,tier:summary.tier,voucherCode:summary.voucherCode,minimumPurchase:summary.minimumPurchase}:null,handed:false});
     state.history=state.history.slice(0,5000);
    });
   }else{
@@ -473,9 +469,16 @@ class Engine{
   return this.adminView();
  }
 
+ minimumFor(prize){
+  if(!prize)return '';
+  if(Number.isFinite(Number(prize.minimumPurchase)))return Number(prize.minimumPurchase)||0;
+  const current=this.state.prizes.find(item=>item.id===prize.id);
+  return current?.minimumPurchase||0;
+ }
+
  reportRows(){
   const time=value=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(value);
-  return this.state.history.map(item=>[item.id,time(item.at),item.order?.number||'',item.order?.amount||'',item.auto?'Tap otomatis':'Manual',item.points??'',item.goals,item.flashGoals,item.prize?.name||'Tanpa hadiah',TIER_NAME[item.prize?.tier]||'',item.prize?.voucherCode||'',item.handed?'ya':'belum']);
+  return this.state.history.map(item=>[item.id,time(item.at),item.auto?'Tap otomatis':'Manual',item.points??'',item.goals,item.flashGoals,item.prize?.name||'Tanpa hadiah',TIER_NAME[item.prize?.tier]||'',item.prize?.voucherCode||'',this.minimumFor(item.prize),item.handed?'ya':'belum']);
  }
 
  demoReportRows(){
@@ -486,7 +489,7 @@ class Engine{
 
  historyCsv(){
   const cell=value=>{const text=String(value??'');return /[",\n;]/.test(text)||/^[=+\-@]/.test(text)?`"${text.replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')}"`:text;};
-  const rows=[['kode','waktu_wib','no_pesanan','total_belanja','cara_main','poin','gol','flash_goal','hadiah','kelas','kode_voucher','diserahkan'],...this.reportRows()];
+  const rows=[['kode','waktu_wib','cara_main','poin','gol','flash_goal','hadiah','kelas','kode_voucher','min_belanja','diserahkan'],...this.reportRows()];
   return '\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
  }
 
@@ -519,7 +522,7 @@ class Engine{
      ['ID','Hadiah','Kelas','Jenis','Kode Voucher','Min. Belanja','Sisa Stok','Sudah Keluar','Update Terakhir (WIB)','Aktif'],
      ...snap.stock.map(p=>[p.id,p.name,p.tier,p.kind,p.voucherCode,p.minimumPurchase,p.stock,p.given,p.updatedAt,p.active]),
      [],
-     ['Kode','Waktu Didapatkan (WIB)','No. Pesanan','Total Belanja','Cara Main','Poin','Gol','FLASH GOAL','Hadiah','Kelas','Kode Voucher','Diserahkan'],
+     ['Kode','Waktu Didapatkan (WIB)','Cara Main','Poin','Gol','FLASH GOAL','Hadiah','Kelas','Kode Voucher','Min. Belanja','Diserahkan'],
      ...snap.report
     ]
    },

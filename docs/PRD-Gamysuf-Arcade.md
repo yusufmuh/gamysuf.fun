@@ -120,6 +120,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**10 Desember 2026 · 1.30.0 / Flash Goal 3.3.0 (Claude).** Main resmi Flash Goal tidak lagi meminta nomor pesanan, total belanja atau centang non-COD: petugas membuka perangkat booth sekali dengan PIN, lalu pemain langsung main. Log Sheet1, CSV dan XLSX jadi 11 kolom tanpa data pesanan. Pengunjung online mulai di Demo (tercatat ke Sheet2 beserta waktu). Google Sheet realtime masih menunggu pemilik menempel Apps Script dari panel admin. Hostinger `ADMIN_PIN` harus 6–12 digit (hub menolak 4 digit).
+
 **6 November 2026 · 1.26.1 LIVE:** Game 9.4.1 membuat tiket saat hasil resmi selesai dan tidak menahan stok selama bermain. Retry mengembalikan tiket yang sama. Satu hasil lama Yusuf (8.608 poin, Kuas Doraemon) dipulihkan sebagai BP-2C6646D6B3, Sheet asli dan admin cocok: 484 alokasi / 483 sisa / 1 tercatat / 0 hold. Build final 01a1af0b-9e1c-7355-ac92-8412344268ba completed 11.09.36 WIB. Validasi 54 tes sumber, 89 tes portal dan UI fixture/produksi lulus. Lihat RELEASE-1.26.1.md.
 
 **5 November 2026, 11.07.27 WIB · LIVE portal1.26.0 / Game9.4.0.** Web dirapikan sesuai delapan komentar: liquid glass, CTA dan QR terpisah, video playback/retry, foto referensi asli dan badge warna host, dock berlabel, panah bidik pink, auto tengah bawah, tiga latar berganti. Pengguna membatalkan kebutuhan APK. Sumber50/hub89 tes, enam viewport hero dan tiga arena, dua skenario pemulihan video serta QA mount12 pemeriksaan lulus. Hostinger completed;366 pemeriksaan publik lulus,33 berkas publik dan16 media lulus, playback tiga FHD nyata pada browser publik gerak normal/reduced motion. Status publik dan paket: [RELEASE-1.26.0.md](RELEASE-1.26.0.md).
@@ -173,6 +175,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+**10 Desember 2026 · 1.30.0 (BIPY FLASH GOAL! 3.3, Claude):** Dibangun di atas 3.2 (commit `7fc9d36`). Engine, UI, admin, Sheet1, CSV/XLSX dan tes disesuaikan untuk main resmi tanpa input pesanan. Tes 97/97, smoke paket 10/10, QA Playwright lewat hub (HP pengunjung, booth 1280×720 sampai hasil, admin, CSV). Koreksi memori AI lain ada di `games/flash-goal/AI-MEMORY/CORRECTIONS.md`.
 
 **8 Desember 2026 · 1.27.0 (BIPY FLASH GOAL! 3.0):** Menambahkan Game 9 `/g/flash-goal/` untuk booth **Bpedia × BSI FLASH 2027** (BSD 10 & 16 Des 2026) di atas basis LIVE 1.26.1 / Sling 9.4.1 tanpa mengubah game lama. Katalog 100% menyamai 8 hadiah non-fanservice `08 bipy-angrybird` (Voucher Rp500rb/Rp100rb/50%/25%, Kuas Hello Kitty, Kuas Doraemon, Sponge Mickey, Animate Lip Serum) lengkap kode voucher & minimal belanja. Upgrade 3.0: perbaikan pewarnaan Bipy 3D (`Leg_1`/`Sleeve_1`), Giant 3D Jumbotron dinamis, 8 spotlight volumetrik, rangka atap, ±720 penonton + glowsticks, jejak bola komet, slow-mo hit-stop, video pembuka broadcast MP4, 26 suara neural Indonesia (komentator `ArdiNeural` + MC `GadisNeural`), ekspor Excel `.xlsx` 3-sheet + CSV, serta sinkron Google Sheet dua arah ke `1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ`. Validasi: 97/97 `npm test`, 10/10 Hostinger package smoke test, dan 11 tangkapan layar Playwright Chromium (desktop + HP + admin). Lihat `docs/RELEASE-1.27.0.md` dan folder memori `C:\Users\Yusuf\coding\00 game\Bpedia-Flash-Goal-2.0`.
 

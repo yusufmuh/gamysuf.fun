@@ -111,34 +111,44 @@ test('mode Manual membatasi klaim waktu zona FLASH sesuai waktu nyata server',()
  assert.equal(hit.shot.points,2000);
 });
 
-test('main resmi menjadi default (live), wajib min Rp50.000, non-COD, nomor pesanan unik, dan memotong stok + pindah kelas bila habis',()=>{
+test('main resmi menjadi default (live), langsung main tanpa nomor pesanan, memotong stok + pindah kelas bila habis',()=>{
  const engine=new Engine(new MemoryStore(),{rng:()=>0.01});
  assert.equal(engine.state.settings.mode,'live');
  engine.updateSettings({mode:'demo'});
- assert.throws(()=>engine.start('req-live-err1',{official:true,order:{number:'BP-001',amount:50000,nonCod:true}}),/Mode resmi belum aktif/);
+ assert.throws(()=>engine.start('req-live-err1',{official:true}),/Mode resmi belum aktif/);
  engine.updateSettings({mode:'live'});
- assert.throws(()=>engine.start('req-live-err2',{official:true,order:{number:'BP-001',amount:49999,nonCod:true}}),/minimal/);
- assert.throws(()=>engine.start('req-live-err3',{official:true,order:{number:'BP-001',amount:50000,nonCod:false}}),/COD/);
  // Kosongkan stok kelas utama untuk menguji fallback kelas otomatis
  const prizes=structuredClone(engine.state.prizes);
  for(const p of prizes)if(p.tier==='utama')p.stock=0;
  engine.updatePrizes(prizes);
- const s=engine.start('req-live-ok1',{official:true,auto:true,order:{number:'BP-2612-001',amount:75000,nonCod:true}});
+ const before=engine.state.prizes.reduce((sum,p)=>sum+p.stock,0);
+ const s=engine.start('req-live-ok1',{official:true,auto:true});
  let res;
  for(let i=0;i<3;i++)res=engine.shoot(`req-live-shot-${i}`,s.sessionId,{});
  assert.equal(res.done,true);
  assert.equal(res.result.official,true);
  assert.match(res.result.id,/^FG-/);
  assert.equal(res.result.prize.tier,'spesial','kelas utama kosong otomatis pindah ke spesial');
- assert.throws(()=>engine.start('req-live-dup1',{official:true,order:{number:'bp-2612-001',amount:75000,nonCod:true}}),/sudah dipakai/);
+ assert.equal(engine.state.prizes.reduce((sum,p)=>sum+p.stock,0),before-1,'stok resmi berkurang satu');
+ assert.equal(engine.state.history[0].order,undefined,'tidak ada data pesanan yang disimpan');
+ // Pemain berikutnya langsung main lagi tanpa input apa pun
+ const next=engine.start('req-live-ok2',{official:true,auto:false});
+ assert.equal(next.official,true);
+ // Semua stok habis: main resmi ditolak dengan pesan jelas
+ const empty=structuredClone(engine.state.prizes);for(const p of empty)p.stock=0;engine.updatePrizes(empty);
+ assert.throws(()=>engine.start('req-live-empty',{official:true}),/Stok hadiah habis/);
 });
 
 test('ekspor CSV & Excel (.xlsx) aman dari formula injection dan menghasilkan workbook valid',()=>{
  const engine=new Engine(new MemoryStore(),{rng:()=>0.5});
  engine.updateSettings({mode:'live'});
- const s=engine.start('req-exp-0001',{official:true,auto:true,order:{number:'=CMD("calc")',amount:65000,nonCod:true}});
+ const prizes=structuredClone(engine.state.prizes);
+ for(const p of prizes)p.name='=CMD("calc")';
+ engine.updatePrizes(prizes);
+ const s=engine.start('req-exp-0001',{official:true,auto:true});
  for(let i=0;i<3;i++)engine.shoot(`req-exp-s-${i}`,s.sessionId,{});
  const csv=engine.historyCsv();
+ assert.ok(csv.startsWith('\ufeffkode,waktu_wib,cara_main'),'kolom CSV tanpa nomor pesanan');
  assert.ok(csv.includes("'=CMD"),'formula CSV harus dinetralkan');
  const xlsx=engine.historyXlsx();
  assert.equal(xlsx.subarray(0,2).toString(),'PK','file XLSX harus ZIP valid');
@@ -149,8 +159,12 @@ test('ekspor CSV & Excel (.xlsx) aman dari formula injection dan menghasilkan wo
  assert.ok(entries['xl/worksheets/sheet3.xml']);
  const sheet2=Buffer.from(entries['xl/worksheets/sheet2.xml']).toString('utf8');
  assert.ok(sheet2.includes("'=CMD"),'formula XLSX harus dinetralkan');
+ assert.ok(!sheet2.includes('No. Pesanan'),'Sheet1 tidak lagi punya kolom nomor pesanan');
  const sheet3=Buffer.from(entries['xl/worksheets/sheet3.xml']).toString('utf8');
  assert.ok(sheet3.includes('Kode Demo'),'Sheet 2 Mode Demo harus ada di workbook');
+ const snap=engine.sheetSnapshot();
+ assert.equal(snap.report[0].length,11,'log resmi 11 kolom');
+ assert.match(snap.report[0][6],/^'=CMD/,'nama hadiah di Sheet dinetralkan');
 });
 
 test('SheetSync default mengarah ke Sheet resmi, mencegah SSRF, dan sinkron dua arah via Apps Script',async t=>{
@@ -218,5 +232,5 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  const xlsx=await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:staffCookie});
  assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
  const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
- assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.2'));
+ assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.3'));
 });
