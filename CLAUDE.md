@@ -4,7 +4,7 @@
 2. Kode game asli ada di folder saudara `01 spenweels`, `02 nyapit`, `03 bipy-beauty-drop`. Folder `games/` hanya salinan: ubah game di folder aslinya, lalu `npm run sync`.
 3. Aturan tetap:
    - Jangan pernah mengaktifkan PIN/password bawaan di cloud; PIN hanya dari env `ADMIN_PIN`.
-   - Pengunjung online selalu mesin demo pribadi; stok asli hanya untuk perangkat booth yang login.
+   - Pengunjung online selalu mesin demo pribadi; stok asli hanya untuk perangkat booth yang login. Pengecualian: Flash Goal sejak 3.5 (keputusan pemilik 10 Des 2026) membuka Game Resmi untuk semua pemain tanpa PIN; Demo tetap mesin pribadi.
    - XP/kartu hanya dihitung di server (gateway), bukan dari browser.
    - Tanpa script inline di halaman hub (CSP `script-src 'self'`).
    - Jangan pakai password akun pemilik; login GitHub/Hostinger dilakukan pemilik sendiri.

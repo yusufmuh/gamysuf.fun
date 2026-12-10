@@ -1,6 +1,6 @@
 'use strict';
 
-/* Server BIPY FLASH GOAL! 3.4
+/* Server BIPY FLASH GOAL! 3.5
    - Di Gamysuf Arcade: dipanggil hub/server.cjs dengan opsi cloud. auth.json
      ditulis hub dari ADMIN_PIN; pengunjung tanpa login selalu memakai mesin
      demo pribadi (cloud.engineFor), stok resmi tidak tersentuh.
@@ -119,7 +119,7 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     const secure=String(req.headers['x-forwarded-proto']||'').startsWith('https')||String(req.headers.origin||'').startsWith('https://');
     if(req.method==='GET'||req.method==='HEAD'){
      if(route==='/api/health')return send(200,{ok:true,game:'flash-goal',version:VERSION});
-     if(route==='/api/state'){const isStaff=staff(req);const st=sheet.status();return send(200,{...engineFor(req).view(),staff:isStaff,booth:isStaff,sheet:{connected:st.connected,mode:st.mode,lastOkAt:st.lastOkAt,link:st.link}});}
+     if(route==='/api/state'){const isStaff=staff(req);const st=sheet.status();return send(200,{...engine.view(),staff:isStaff,booth:isStaff,sheet:{connected:st.connected,mode:st.mode,lastOkAt:st.lastOkAt,link:st.link}});}
      if(route==='/api/admin/state'){requireStaff(req);return send(200,{...engine.adminView(),sheet:sheet.status()});}
      if(route==='/api/admin/sheet/script'){requireStaff(req);return send(200,sheet.script(),{'Content-Type':'text/plain; charset=utf-8'});}
      if(route==='/api/admin/export.csv'){
@@ -155,13 +155,13 @@ async function createApp({dataDir=path.join(__dirname,'.local-data'),port=0,host
     }
     if(route==='/api/logout'){const token=tokenOf(req);if(token)sessions.delete(token);return send(200,{ok:true},{'Set-Cookie':`${COOKIE}=; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=0`});}
     if(route==='/api/start'){
+     /* 3.5 (keputusan pemilik 10 Des 2026): Game Resmi terbuka untuk semua pemain tanpa PIN.
+        Main resmi selalu di mesin asli: stok berkurang dan tercatat ke Sheet1; Demo tetap mesin pribadi + Sheet2. */
      const official=body.official===true;
-     if(official&&!staff(req))throw fail('Main resmi hanya dari perangkat petugas yang sudah login.',403);
      return send(200,(official?engine:engineFor(req)).start(body.requestId,{official,auto:body.auto===true}));
     }
     if(route==='/api/play'){
-     const isStaff=staff(req);
-     const target=isStaff&&engine.sessions.has(body.sessionId)?engine:engineFor(req);
+     const target=engine.sessions.has(String(body.sessionId||''))?engine:engineFor(req);
      const reply=target.shoot(body.requestId,body.sessionId,body.aim||{});
      if(reply.done&&reply.result){
       if(reply.result.demo&&target!==engine)engine.recordDemo(reply.result);

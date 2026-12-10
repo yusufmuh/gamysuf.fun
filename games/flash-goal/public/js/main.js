@@ -100,8 +100,6 @@ function renderPrizes(){
  if(!state.prizes.length){const empty=document.createElement('p');empty.textContent='Daftar hadiah sedang disiapkan petugas.';box.append(empty);}
 }
 
-function boothDevice(){try{return localStorage.getItem('fg-booth-device')==='1';}catch{return false;}}
-
 function setSessionPlayMode(next){
  sessionPlayMode=next==='demo'?'demo':'official';
  renderIntro();
@@ -117,41 +115,19 @@ function renderIntro(){
   demoBtn.classList.toggle('is-on',!isOfficialTab);
   demoBtn.setAttribute('aria-pressed',String(!isOfficialTab));
  }
- /* 3.4: pemain tidak pernah melihat kotak PIN. Perangkat yang belum diaktifkan
-    petugas selalu punya tombol MAIN SEKARANG (Demo); kotak PIN terlipat di
-    "Khusus petugas" dan hanya terbuka sendiri di laptop booth yang sesinya habis. */
- const staff=Boolean(state.staff);
- show('officialForm',isOfficialTab);
- show('playOfficialBtn',isOfficialTab&&staff);
- show('playDemo',!isOfficialTab||!staff);
+ /* 3.5 (keputusan pemilik): tanpa PIN dan tanpa blok booth. Game Resmi langsung main
+    (stok berkurang, tercatat ke Sheet1); Demo tercatat ke Sheet2. */
+ show('playOfficialBtn',isOfficialTab);
+ show('playDemo',!isOfficialTab);
  $('playDemo').textContent='MAIN SEKARANG';
  if($('switchModeHint'))$('switchModeHint').textContent=isOfficialTab?'Switch ke Demo':'Kembali ke Game Resmi';
-
- show('visitorNote',isOfficialTab&&!staff);
- if($('boothUnlock')){
-  show('boothUnlock',isOfficialTab&&!staff);
-  if(!staff&&boothDevice())$('boothUnlock').open=true;
- }
- if($('boothUnlockedBar'))show('boothUnlockedBar',staff);
- if($('sheetLinks'))show('sheetLinks',Boolean(state.staff));
- const pill=$('sheetPill');
- if(pill){
-  const ok=Boolean(state.sheet?.connected);
-  pill.textContent=ok?'Sheet tersambung ✓':'Sambungkan Sheet ↗';
-  pill.classList.toggle('warn',!ok);
- }
- const viewLink=$('sheetViewLink');
- if(viewLink&&state.sheet?.link)viewLink.href=state.sheet.link;
+ if($('officialError'))$('officialError').textContent='';
 
  const spend=rupiah(state.settings.minSpend);
  const lives=state.settings.shots||3;
  document.querySelector('.lead b').textContent=`${lives} nyawa = ${lives} tendangan.`;
- const startBtn=$('playOfficialBtn');
- if(startBtn)startBtn.textContent='MAIN SEKARANG';
  $('introNote').textContent=isOfficialTab
-  ?(state.staff
-   ?(live?`Syarat main: belanja min. ${spend} non-COD di aplikasi Bpedia (cek di HP pemain). Hasil langsung tercatat ke Sheet 1.`:'Pengaturan Admin masih di mode Demo. Buka Admin → Pengaturan untuk aktifkan Mode Resmi.')
-   :(boothDevice()?'Sesi booth habis (12 jam). Petugas: buka "Khusus petugas" dan masukkan PIN sekali lagi.':'Main gratis sepuasnya di HP. Hasil Demo tercatat di Sheet 2 beserta waktunya.'))
+  ?(live?`Langsung main! Hadiah, stok dan waktu tercatat otomatis ke Google Sheet 1. Syarat di booth: belanja min. ${spend} non-COD di aplikasi Bpedia.`:'Game Resmi sedang dimatikan di Admin. Klik Switch ke Demo untuk main.')
   :'Mode Demo: main sepuasnya, hasil tercatat di Sheet 2 beserta waktunya. Hadiah asli diambil di booth Bpedia.';
  renderPrizes();
 }
@@ -454,35 +430,11 @@ function bindInput(canvas){
  });
 }
 
-/* ── Formulir main resmi (perangkat petugas) ─────────── */
+/* ── Tombol main (Game Resmi & Demo, tanpa PIN) ─────────── */
 function bindForms(){
  $('modeOfficialBtn')?.addEventListener('click',()=>setSessionPlayMode('official'));
  $('modeDemoBtn')?.addEventListener('click',()=>setSessionPlayMode('demo'));
  $('switchModeHint')?.addEventListener('click',()=>setSessionPlayMode(sessionPlayMode==='official'?'demo':'official'));
-
- async function unlockBooth(){
-  const err=$('officialError'),pinInput=$('quickPin');
-  if(err)err.textContent='';
-  const pin=String(pinInput?.value||'').trim();
-  if(!pin){if(err)err.textContent='Isi PIN petugas terlebih dahulu.';pinInput?.focus();return;}
-  try{
-   await api('/api/login',{pin});
-   if(pinInput)pinInput.value='';
-   try{localStorage.setItem('fg-booth-device','1');}catch{}
-   state=await api('/api/state');
-   renderIntro();
-   $('playOfficialBtn')?.focus();
-   toast('Booth aktif! Pemain langsung main, hasil tercatat ke Google Sheet.');
-  }catch(failure){
-   if(err)err.textContent=failure.message;
-  }
- }
- $('quickUnlockBtn')?.addEventListener('click',unlockBooth);
- $('quickPin')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();unlockBooth();}});
- $('quickLockBtn')?.addEventListener('click',async()=>{
-  try{await api('/api/logout',{});try{localStorage.removeItem('fg-booth-device');}catch{}state=await api('/api/state');setSessionPlayMode('demo');toast('Sesi booth dikunci.');}
-  catch(failure){toast(failure.message);}
- });
 
  $('playDemo').addEventListener('click',()=>startGame(false).catch(error=>toast(error.message)));
  $('playAgain').addEventListener('click',openIntro);
@@ -491,18 +443,13 @@ function bindForms(){
   $('showPrizes').setAttribute('aria-expanded',String(!box.hidden));
   $('showPrizes').textContent=box.hidden?'Lihat hadiah':'Tutup hadiah';
  });
- $('officialForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const error=$('officialError');error.textContent='';
-  if(!state.staff){
-   error.textContent='Petugas: masukkan PIN lalu klik Buka Booth. Pengunjung online: klik Demo untuk main.';
-   $('quickPin')?.focus();
-   return;
-  }
+ $('playOfficialBtn').addEventListener('click',async()=>{
+  const error=$('officialError');if(error)error.textContent='';
   try{await startGame(true);}
   catch(failure){
-   error.textContent=failure.message;
-   if(failure.status===403){state=await api('/api/state').catch(()=>state);renderIntro();}
+   if(error)error.textContent=failure.message;
+   state=await api('/api/state').catch(()=>state);renderIntro();
+   if(error)error.textContent=failure.message;
   }
  });
 }
@@ -534,7 +481,7 @@ async function boot(){
  try{state=await api('/api/state');}
  catch(error){toast(error.message);state={settings:{mode:'demo',shots:3,minSpend:50000,odds:{utamaMin:10,utamaMax:10,spesialMin:40,spesialMax:40}},prizes:[],staff:false};}
  /* Perangkat booth (pernah dibuka PIN) mulai di Game Resmi; pengunjung online langsung di Demo. */
- sessionPlayMode=state.staff||boothDevice()?'official':'demo';
+ sessionPlayMode='official';
  bindForms();
  /* 3.4: musik Bpedia menyala di sentuhan/klik/tombol pertama di mana pun, termasuk layar pembuka. */
  const firstTouch=()=>{sound.unlock();for(const type of ['pointerdown','keydown','touchstart'])window.removeEventListener(type,firstTouch,true);};

@@ -120,6 +120,8 @@ Target responsif: ponsel 280–430 px potret/lanskap; foldable 280×653, 344×88
 
 ## 10. Status (PERBARUI SETIAP BERHENTI)
 
+**10 Desember 2026 · 1.32.0 / Flash Goal 3.5.0 (Claude).** Keputusan pemilik: Game Resmi Flash Goal terbuka untuk semua pemain tanpa PIN dan tanpa blok booth. Setiap main resmi mengurangi stok asli dan tercatat ke Sheet1; Demo tetap tercatat ke Sheet2. PIN hanya untuk panel admin. Risiko pemakaian stok dari luar booth diterima pemilik.
+
 **10 Desember 2026 · 1.31.1 (Claude).** Atas permintaan pemilik, hub menerima `ADMIN_PIN` 4–12 digit (sebelumnya 6–12) dan PIN Hostinger diganti sesuai permintaan pemilik. Nilai PIN tidak dicatat di repo atau memori.
 
 **10 Desember 2026 · 1.31.0 / Flash Goal 3.4.0 (Claude).** Pemain tidak pernah melihat kotak PIN: tombol utama selalu MAIN SEKARANG, kotak PIN petugas dilipat dan hanya dipakai sekali di laptop booth (berlaku 12 jam). Musik latar diganti ke musik resmi Bpedia (master "3 menit") dan menyala di sentuhan pertama layar pembuka. Kerudung tulip Bipy dirapikan dan Bipy menoleh ke pemain sebelum menendang. Sheet menarik "Ubah Stok Ke" tiap 15 detik; kode Apps Script teruji lewat simulasi. Sheet realtime tetap menunggu pemilik menempel Apps Script dari panel admin (tab Google Sheet).
@@ -179,6 +181,8 @@ Matriks memakai browser dan viewport emulasi; perangkat fisik tetap dapat memili
 - Push ke branch produksi dapat memicu deployment. Bukti lokal, commit, paket, dan produksi harus dicatat sesuai tahapnya.
 
 ## 11. Log serah-terima
+
+**10 Desember 2026 · 1.32.0 (Flash Goal 3.5, Claude):** `/api/start` resmi tanpa login, `/api/state` memakai mesin asli, blok booth dihapus dari `index.html`/`main.js`, CLAUDE.md diberi pengecualian. Tes 99/99 termasuk main resmi pengunjung tanpa PIN mengurangi stok.
 
 **10 Desember 2026 · 1.31.1 (Claude):** Regex PIN hub `\d{4,12}`, tes hub baru (4 digit diterima, 3 digit mengunci). PIN lama tidak diketahui siapa pun di tim saat Opening, jadi pemilik meminta PIN baru.
 

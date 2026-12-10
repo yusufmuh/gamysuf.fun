@@ -1,5 +1,11 @@
 # Release Changelog — BIPY FLASH GOAL!
 
+## `v3.5.0` (Gamysuf Arcade `1.32.0`) — 2026-12-10 (Claude)
+- **Keputusan pemilik: Game Resmi tanpa PIN untuk semua pemain.** Blok "Game Resmi · Booth Bpedia" (catatan pengunjung, kotak PIN petugas, Aktifkan Booth, bar Booth aktif, link Sheet) dihapus dari halaman game. Semua perangkat mulai di tab Game Resmi; tombol MAIN SEKARANG langsung main.
+- `/api/start` resmi tidak lagi meminta login; `/api/play` memakai mesin asli bila sesi ada di mesin asli. `/api/state` memakai tampilan mesin asli (stok asli). Demo tetap mesin pribadi dan tercatat ke Sheet2.
+- PIN hanya untuk `admin.html` (hadiah, stok, peluang, Google Sheet).
+- Risiko yang diterima pemilik: siapa pun yang membuka link dari mana saja bisa memakai stok resmi.
+
 ## Hub `1.31.1` — 2026-12-10 (Claude)
 - `ADMIN_PIN` hub boleh 4–12 digit (dulu 6–12), atas permintaan pemilik. Tes `tests/hub.test.cjs` ditambah.
 

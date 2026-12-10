@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Panel petugas · BIPY FLASH GOAL! 3.4</title>
+<title>Panel petugas · BIPY FLASH GOAL! 3.5</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
-<link rel="stylesheet" href="/css/admin.css?v=3.4.0">
-<script type="module" src="/js/admin.js?v=3.4.0"></script>
+<link rel="stylesheet" href="/css/admin.css?v=3.5.0">
+<script type="module" src="/js/admin.js?v=3.5.0"></script>
 </head>
 <body>
 <header class="top">
- <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.4</h1></div>
+ <div><p class="eyebrow">Booth Bpedia × BSI FLASH 2027</p><h1>Panel petugas BIPY FLASH GOAL! 3.5</h1></div>
  <nav><a class="btn ghost" href="/">Buka game</a><button type="button" class="btn ghost" id="logout" hidden>Keluar</button></nav>
 </header>
 
 <main>
  <section class="card login" id="loginCard" hidden aria-labelledby="loginTitle">
   <h2 id="loginTitle">Masuk dengan PIN booth</h2>
-  <p>Setelah masuk, perangkat ini menjadi perangkat booth: pemain langsung main resmi tanpa isi nomor pesanan, dan stok bisa diatur di sini atau di Google Sheet.</p>
+  <p>Panel ini hanya untuk admin: atur hadiah, stok, peluang dan Google Sheet. Pemain tidak perlu PIN, mereka langsung main di halaman game.</p>
   <form id="loginForm">
    <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
    <button type="submit" class="btn">Masuk</button>
@@ -77,7 +77,7 @@
      </fieldset>
      <div class="row"><button type="submit" class="btn">Simpan pengaturan</button><span class="saved" id="settingsSaved" role="status"></span></div>
     </form>
-    <p class="hint">Poin per tendangan: gol 1.000, FLASH GOAL 2.000, kena tiang 200, ditangkap kiper 100, melenceng 0. Syarat main resmi dicek server: nomor pesanan unik, belanja ≥ minimal, wajib non-COD.</p>
+    <p class="hint">Poin per tendangan: gol 1.000, FLASH GOAL 2.000, kena tiang 200, ditangkap kiper 100, melenceng 0. Syarat belanja dicek petugas di aplikasi Bpedia; game tidak meminta data pesanan.</p>
    </div>
   </section>
 

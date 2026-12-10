@@ -225,6 +225,20 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  assert.ok(me.json.playsByGame['flash-goal']>=1);
  assert.ok(me.json.cards.some(c=>c.key===`flash-goal:${end.json.result.prize.id}`));
 
+ // 3.5: pengunjung main Game Resmi tanpa PIN → mesin asli, stok berkurang, masuk riwayat resmi (Sheet1)
+ const real=hub.mounts.get('flash-goal').app.engine;
+ const stockBefore=real.state.prizes.reduce((sum,p)=>sum+p.stock,0);
+ const offStart=await call(port,'/g/flash-goal/api/start',{method:'POST',host,origin,cookie:visitor,body:{requestId:'hub-fg-official-01',official:true,auto:true}});
+ assert.equal(offStart.status,200);assert.equal(offStart.json.official,true);
+ let offEnd;
+ for(let i=0;i<3;i++)offEnd=await call(port,'/g/flash-goal/api/play',{method:'POST',host,origin,cookie:visitor,body:{requestId:`hub-fg-off-shot-0${i}`,sessionId:offStart.json.sessionId}});
+ assert.equal(offEnd.status,200);assert.equal(offEnd.json.done,true);assert.ok(offEnd.json.result.prize);
+ assert.equal(real.state.history.length,1,'main resmi tanpa PIN masuk riwayat resmi');
+ assert.equal(real.state.prizes.reduce((sum,p)=>sum+p.stock,0),stockBefore-1,'stok resmi berkurang satu');
+ const visitorState=await call(port,'/g/flash-goal/api/state',{host,origin,cookie:visitor});
+ assert.equal(visitorState.json.staff,false);
+ assert.equal(visitorState.json.prizes.reduce((sum,p)=>sum+(p.stock??0),0)>=0,true);
+
  // Login petugas dengan ADMIN_PIN → buka XLSX & Sheet script
  const login=await call(port,'/g/flash-goal/api/login',{method:'POST',host,origin,cookie:visitor,body:{pin:'246810'}});
  assert.equal(login.status,200);
@@ -232,7 +246,7 @@ test('server Flash Goal lewat Gamysuf Hub: isolasi demo, PIN ADMIN_PIN, ekspor X
  const xlsx=await call(port,'/g/flash-goal/api/admin/export.xlsx',{host,origin,cookie:staffCookie});
  assert.equal(xlsx.status,200);assert.equal(xlsx.bytes.subarray(0,2).toString(),'PK');
  const script=await call(port,'/g/flash-goal/api/admin/sheet/script',{host,origin,cookie:staffCookie});
- assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.4'));
+ assert.equal(script.status,200);assert.ok(script.text.includes('BIPY FLASH GOAL! 3.5'));
 
  // Foto hadiah asli: hanya petugas, hanya PNG/JPG/WebP asli, lalu tampil lewat hub
  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
