@@ -16,7 +16,7 @@ File ini mengoreksi catatan AI sebelumnya (3.0–3.2) dan menyatukan memori proy
 | Pengunjung online membuka game langsung di tab Game Resmi. | Sejak 3.3 pengunjung mulai di **Demo**. Perangkat yang pernah dibuka PIN (`localStorage fg-booth-device`) mulai di Game Resmi. Link Google Sheet hanya tampil untuk petugas. |
 | BGM `bpedia-festival-bgm.mp3` adalah "musik Bpedia". | Asal berkas itu tidak tercatat. Musik resmi Bpedia adalah `bpedia-main-bgm.mp3` (master pemilik `02_Brand Guidline/10_music/3 menit.mp4`, lihat `docs/ASSETS-Heart-Parade.md`). Sejak 3.4 Flash Goal memakai berkas resmi itu dan memutarnya di sentuhan pertama layar pembuka (dulu baru menyala saat tombol main). |
 | Bipy Blender "selaras artwork resmi". | Pemilik menilai bentuknya aneh: kelopak samping kerudung mekar seperti tanduk dan dari kamera belakang yang terlihat hanya gumpalan pink. Sejak 3.4 `tuckHood()` merapatkan kelopak dan Bipy menoleh ke pemain saat menunggu tap. |
-| Pemain melihat kotak PIN di tab Game Resmi. | Sejak 3.4 kotak PIN dilipat di "Khusus petugas"; pemain selalu melihat tombol MAIN SEKARANG. |
+| Pemain melihat kotak PIN di tab Game Resmi. | Sejak 3.4 kotak PIN dilipat; sejak 3.5 (keputusan pemilik) blok booth dan PIN dihapus total dari halaman game. Game Resmi terbuka untuk semua pemain, PIN hanya untuk admin. Ini sengaja menyimpang dari aturan CLAUDE.md "stok asli hanya untuk perangkat booth" (pengecualian dicatat di CLAUDE.md). |
 | `package-lock.json` versi = versi paket. | `package-lock.json` masih `1.26.1` (tidak ikut dinaikkan sejak 1.27). Tidak memengaruhi build Hostinger. |
 
 ## 2. Status yang masih terbuka (10 Des 2026, pagi Opening)

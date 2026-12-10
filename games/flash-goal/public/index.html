@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BIPY FLASH GOAL! 3.4 · Bpedia × BSI FLASH 2027</title>
+<title>BIPY FLASH GOAL! 3.5 · Bpedia × BSI FLASH 2027</title>
 <meta name="description" content="Adu penalti futsal 3D ala PES/FIFA bersama Bipy di booth Bpedia × BSI FLASH 2027. Tiga nyawa, pasti dapat hadiah, makin tinggi poin makin besar peluang Hadiah Utama!">
 <meta name="theme-color" content="#0a1440">
 <link rel="icon" href="/assets/bipy/bipy-star.webp">
 <link rel="preload" href="/assets/fonts/Anton-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/game.css?v=3.4.0">
-<script type="module" src="/js/main.js?v=3.4.0"></script>
+<link rel="stylesheet" href="/css/game.css?v=3.5.0">
+<script type="module" src="/js/main.js?v=3.5.0"></script>
 </head>
 <body>
 <div class="app" id="app" data-state="loading">
@@ -85,35 +85,14 @@
     <label class="mode-card"><input type="radio" name="mode" value="manual"><span><b>Manual (Arahkan)</b><small>Bidik sendiri ke gawang. Incar zona petir FLASH = pasti gol!</small></span></label>
    </fieldset>
 
-   <form class="official" id="officialForm" novalidate>
-    <div class="official-head">
-     <h2>Game Resmi · Booth Bpedia</h2>
-     <div class="sheet-links" id="sheetLinks" hidden>
-      <a class="sheet-pill view" id="sheetViewLink" href="https://docs.google.com/spreadsheets/d/1n58ZWzUSLd-dvONGHAFO_P8ycQYPgwPD0WM15_cWLGQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Buka Sheet ↗</a>
-      <a class="sheet-pill warn" id="sheetPill" href="/admin.html#sheet">Atur Sheet ↗</a>
-     </div>
-    </div>
-    <p class="visitor-note" id="visitorNote" hidden><b>Pengunjung langsung main, tanpa PIN.</b> Di HP, klik <b>Main Sekarang</b> (mode Demo). Game Resmi berhadiah asli dimainkan di laptop booth Bpedia.</p>
-    <details class="staff-unlock" id="boothUnlock" hidden>
-     <summary>Khusus petugas: aktifkan laptop booth</summary>
-     <div class="booth-unlock">
-      <label class="pin-wrap"><span>PIN petugas, cukup sekali di pagi hari (berlaku 12 jam). Pemain tidak perlu PIN.</span><input id="quickPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN petugas"></label>
-      <button type="button" class="btn btn-gold" id="quickUnlockBtn">Aktifkan Booth</button>
-     </div>
-    </details>
-    <div class="booth-ready" id="boothUnlockedBar" hidden>
-     <span><b>Booth aktif.</b> Pemain cukup klik MAIN SEKARANG. Hadiah, stok &amp; waktu tercatat ke Google Sheet.</span>
-     <button type="button" class="link-btn" id="quickLockBtn">Kunci</button>
-    </div>
-    <p class="form-error" id="officialError" role="alert"></p>
-   </form>
 
    <div class="actions intro-actions">
-    <button type="submit" form="officialForm" class="btn btn-primary" id="playOfficialBtn">MAIN SEKARANG</button>
+    <button type="button" class="btn btn-primary" id="playOfficialBtn">MAIN SEKARANG</button>
     <button type="button" class="btn btn-primary" id="playDemo" hidden>MAIN SEKARANG</button>
     <button type="button" class="btn btn-ghost" id="switchModeHint">Switch ke Demo</button>
     <button type="button" class="btn btn-ghost" id="showPrizes" aria-expanded="false" aria-controls="prizeBox">Lihat hadiah</button>
    </div>
+   <p class="form-error" id="officialError" role="alert"></p>
    <p class="note" id="introNote">Syarat main di booth: belanja min. Rp50.000 non-COD di aplikasi Bpedia, tunjukkan ke petugas.</p>
   </div>
 
